@@ -57,6 +57,7 @@ h2{font-size:28px}
 .ribbon text{font-family:var(--font-display);font-weight:600;font-size:18px;fill:var(--ink)}
 .ticker{display:flex;align-items:center;gap:var(--s-4);background:var(--ink);color:#fff;padding:var(--s-4) var(--gutter);overflow:hidden;direction:rtl}
 .ticker strong{flex:none;font-family:var(--font-display);color:var(--lavender)}
+.ticker-clip{flex:1;min-width:0;overflow:hidden}
 .ticker-track{display:flex;white-space:nowrap;animation:scroll 28s linear infinite;width:max-content}
 .ticker-track span{padding-inline-end:12px}
 .ticker-track i{font-style:normal;color:var(--coral);margin-inline:10px;font-size:10px}
@@ -123,3 +124,5 @@ h2{font-size:28px}
   .how-head{grid-column:1/-1}
   .foot-in{grid-template-columns:1fr auto;align-items:end}
 }
+
+.hero .glow-bg{top:-20px}
