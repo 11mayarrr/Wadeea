@@ -16,3 +16,4 @@ h1{font-size:30px;margin-block:4px var(--s-4)}
 .skel{aspect-ratio:.8;border-radius:var(--r-md);background:linear-gradient(90deg,var(--bg-warm),#fff,var(--bg-warm));background-size:200% 100%;animation:sk 1.4s linear infinite}
 @keyframes sk{to{background-position:-200% 0}}
 .bottom-nav{grid-template-columns:repeat(3,1fr)}
+.claim-link{margin-top:var(--s-2);font-weight:600;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}

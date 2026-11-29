@@ -44,7 +44,9 @@ POST /rest/v1/rpc/device_verify_code
 POST /rest/v1/rpc/device_door   {"p_locker":"WD-01","p_secret":"…","p_state":"open"}
 POST /rest/v1/rpc/device_door   {"p_locker":"WD-01","p_secret":"…","p_state":"closed"}
 POST /rest/v1/rpc/device_door   {"p_locker":"WD-01","p_secret":"…","p_state":"left_open"}   اختياري، باب مفتوح مدة طويلة
-→ {"ok":true,"item_id":"<uuid>"}      item_id يجي عند فتح باب برمز صالح، وعند إغلاق باب إيداع
+→ {"ok":true,"item_id":"<uuid>","purpose":"deposit"|"pickup"}   (الرد بدون item_id إذا ما في رمز صالح)
+   purpose=pickup يعني صاحب الغرض يستلم: لا تنتظر صورة، الغرض يصير "رجع لصاحبه" عند فتح الباب.
+   item_id يجي عند فتح باب برمز صالح، وعند إغلاق باب إيداع
 ```
 أرسل `open` خلال 15 ثانية من فتح القفل، وإلا الرمز ما ينسب للغرض.
 
@@ -87,6 +89,14 @@ POST /rest/v1/rpc/device_photo_failed
 → {"ok":true,"retry":false}                    فشل 3 مرات، الغرض يصير متاح مع علامة "يحتاج مراجعة"
 ```
 `p_path` هو المسار داخل الـbucket بدون اسم الـbucket.
+
+### حساس وجود الغرض (اختياري، بعد تشغيل migration_002)
+```
+POST /rest/v1/rpc/device_item_detected
+{"p_locker":"WD-01","p_secret":"…","p_detected":true}
+→ {"ok":true}
+```
+يتخزن ويسجل فقط. ما يغيّر حالة أي غرض حالياً.
 
 ## تغيير السر
 في Supabase SQL Editor:

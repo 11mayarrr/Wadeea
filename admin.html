@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2320115E'/%3E%3Crect x='7' y='7' width='8' height='8' rx='2' fill='%23fff'/%3E%3Crect x='17' y='7' width='8' height='8' rx='2' fill='%239483CD'/%3E%3Crect x='7' y='17' width='8' height='8' rx='2' fill='%239483CD'/%3E%3Crect x='17' y='17' width='8' height='8' rx='2' fill='%23920202'/%3E%3C/svg%3E">
+<title>وديعة · المشرف</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/found.css">
+</head>
+<body>
+<div class="wrap">
+<h1 style="margin-top:16px">لوحة المشرف</h1>
+<form id="login" class="stack" novalidate>
+  <div class="field"><label class="label" for="pw">كلمة سر المشرف</label><input id="pw" class="input" type="password" autocomplete="current-password" dir="ltr"><span class="error-msg" id="login-e" hidden></span></div>
+  <button class="btn btn-primary" type="submit">دخول</button>
+</form>
+<div id="panel" hidden>
+  <div class="tabs" role="tablist" aria-label="الأقسام">
+    <button class="chip" role="tab" data-t="claims" aria-pressed="true">طلبات الاستلام</button>
+    <button class="chip" role="tab" data-t="items" aria-pressed="false">الأغراض</button>
+    <button class="chip" role="tab" data-t="events" aria-pressed="false">سجل الصندوق</button>
+    <button class="chip" id="logout" type="button" aria-pressed="false">خروج</button>
+  </div>
+  <p class="hint" id="note" role="status"></p>
+  <div id="list" class="stack" style="padding-top:0"></div>
+</div>
+</div>
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>
