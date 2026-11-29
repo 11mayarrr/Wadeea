@@ -1,5 +1,5 @@
 // Admin: verify claims (hidden details vs claimant answer), review items, view locker events.
-import { supabase, configured, photoUrl } from './supabase.js';
+import { supabase, configured, photoUrl, isRealPhoto } from './supabase.js';
 import { toast, busy, shake } from './ui.js';
 
 const KEY = 'wadeea_admin';
@@ -16,7 +16,7 @@ async function call(fn, extra = {}) {
 }
 function logout() { secret = ''; try { sessionStorage.removeItem(KEY); } catch {} clearInterval(timer); $('panel').hidden = true; $('login').hidden = false; }
 const pill = (s) => `<span class="pill ${s === 'approved' || s === 'available' || s === 'picked_up' ? 'pill-ok' : s === 'pending' ? 'pill-pending' : ''}">${ST[s] || s}</span>`;
-const img = (p) => (p && !p.startsWith('seed/') ? `<img src="${photoUrl(p)}" alt="صورة الغرض" style="max-height:140px;border-radius:12px;object-fit:cover">` : '');
+const img = (p) => (isRealPhoto(p) ? `<img src="${photoUrl(p)}" alt="صورة الغرض" style="max-height:140px;border-radius:12px;object-fit:cover">` : '');
 
 function claimCard(c) {
   const acts = c.status === 'pending' ? `<div class="field"><label class="label" for="n-${c.id}">ملاحظة (اختيارية، تظهر لصاحب الطلب إذا رفضت)</label><input id="n-${c.id}" class="input" maxlength="200"></div>
@@ -33,18 +33,21 @@ function itemCard(i) {
 }
 const evRow = (e) => `<div class="mono">${new Date(e.created_at).toLocaleTimeString('en-GB')} · ${esc(e.type)} · ${esc(e.locker_id || '')} ${e.data && Object.keys(e.data).length ? esc(JSON.stringify(e.data)) : ''}</div>`;
 
-async function load(keep) {
+let seq = 0;
+async function load(keep, auto) {
+  if (auto && $('list').contains(document.activeElement)) return; // don't wipe a note being typed
+  const my = ++seq;
   if (!keep) $('note').textContent = '';
   try {
-    if (tab === 'claims') { const d = await call('admin_list_claims'); $('list').innerHTML = d.length ? d.map(claimCard).join('') : '<p class="hint">ما فيه طلبات الحين. استرح شوي.</p>'; }
-    else if (tab === 'items') { const d = await call('admin_list_items'); $('list').innerHTML = d.length ? [...d].sort((a, b) => b.needs_review - a.needs_review).map(itemCard).join('') : '<p class="hint">ما فيه أغراض.</p>'; }
-    else { const d = await call('admin_events'); $('list').innerHTML = d.map(evRow).join('') || '<p class="hint">ما فيه أحداث.</p>'; }
+    if (tab === 'claims') { const d = await call('admin_list_claims'); if (my !== seq) return; $('list').innerHTML = d.length ? d.map(claimCard).join('') : '<p class="hint">ما فيه طلبات الحين. استرح شوي.</p>'; }
+    else if (tab === 'items') { const d = await call('admin_list_items'); if (my !== seq) return; $('list').innerHTML = d.length ? [...d].sort((a, b) => b.needs_review - a.needs_review).map(itemCard).join('') : '<p class="hint">ما فيه أغراض.</p>'; }
+    else { const d = await call('admin_events'); if (my !== seq) return; $('list').innerHTML = d.map(evRow).join('') || '<p class="hint">ما فيه أحداث.</p>'; }
   } catch { $('note').textContent = 'تعذّر التحميل. حاول مرة ثانية.'; }
 }
-function enter() { $('login').hidden = true; $('panel').hidden = false; load(); clearInterval(timer); timer = setInterval(load, 10000); }
+function enter() { $('login').hidden = true; $('panel').hidden = false; load(); clearInterval(timer); timer = setInterval(() => load(true, true), 10000); }
 
 document.querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click', () => {
-  tab = b.dataset.t; document.querySelectorAll('[data-t]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); load();
+  tab = b.dataset.t; document.querySelectorAll('[data-t]').forEach((x) => { x.setAttribute('aria-pressed', String(x === b)); x.setAttribute('aria-selected', String(x === b)); }); load();
 }));
 $('logout').addEventListener('click', logout);
 $('list').addEventListener('click', async (e) => {

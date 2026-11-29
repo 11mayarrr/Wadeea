@@ -119,11 +119,18 @@ function expired() {
   toast('انتهت صلاحية الرمز. اطلب رمز جديد.', { type: 'err' });
 }
 
+let polling = false;
 async function pollDeposit() {
+  if (polling) return; polling = true;
+  try { await pollDepositOnce(); } finally { polling = false; }
+}
+async function pollDepositOnce() {
   // sequential on purpose: reading the locker after the status keeps door_state at least as new as the status
   const { data: d } = await supabase.rpc('deposit_status', { p_item_id: item.item_id, p_token: item.token });
   const lk = await pollLocker();
-  if (!d || d.error) return;
+  if (!d) return;
+  if (d.error === 'not_found') { stopAll(); sessionStorage.removeItem(KEY); $('open-msg').textContent = 'ما لقينا الغرض. ابدأ من جديد.'; $('show-code').hidden = true; return; }
+  if (d.error) return;
   if (d.status === 'available') return finish(d.ref);
   if (d.status === 'expired') { stopAll(); sessionStorage.removeItem(KEY); $('open-msg').textContent = 'انتهت صلاحية الطلب. ابدأ من جديد.'; $('show-code').hidden = true; return; }
   if (d.status === 'depositing') {

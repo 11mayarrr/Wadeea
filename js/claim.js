@@ -36,8 +36,9 @@ function tick() {
 }
 
 async function poll() {
-  const { data: d } = await supabase.rpc('claim_status', { p_claim_id: claim.claim_id, p_token: claim.token });
-  if (!d || d.error) { stop(); localStorage.removeItem(KEY); show('gone'); return; }
+  const { data: d, error: netErr } = await supabase.rpc('claim_status', { p_claim_id: claim.claim_id, p_token: claim.token });
+  if (netErr || !d) return; // temporary network problem: keep the claim and try again on the next poll
+  if (d.error) { stop(); localStorage.removeItem(KEY); show('gone'); return; }
   $('item-ref').textContent = d.ref;
   if (d.status === 'pending') show('pending');
   else if (d.status === 'approved') { show('approved'); pollLocker(); }

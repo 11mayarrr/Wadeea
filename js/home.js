@@ -1,5 +1,5 @@
 // Home: reads public_items + locker_status from Supabase; falls back to mock data until js/supabase.js is configured.
-import { supabase, configured, photoUrl } from './supabase.js';
+import { supabase, configured, photoUrl, isRealPhoto } from './supabase.js';
 import { categoryPhoto } from './icons.js';
 
 const steps = [
@@ -44,7 +44,7 @@ function render({ items, locker, real }) {
   const recent = items.slice(0, 8);
   $('recent').innerHTML = recent.length
     ? recent.map((r, i) => {
-        const hasPhoto = real && r.photo_path && !r.photo_path.startsWith('seed/');
+        const hasPhoto = real && isRealPhoto(r.photo_path);
         const bg = `url('${hasPhoto ? photoUrl(r.photo_path) : categoryPhoto(r.category)}') center/cover, ${grads[i % grads.length]}`;
         return `<a href="items.html" class="bubble" aria-label="${esc(r.name)}" title="${esc(r.name)}" style="--s:${sizes[i % sizes.length]}px;background:${bg}"></a>`;
       }).join('')

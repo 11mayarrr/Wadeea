@@ -22,6 +22,7 @@ async function photo() {
   return path;
 }
 
+let autoTimer = null;
 const actions = {
   hb: () => dev('device_heartbeat'),
   code: () => dev('device_verify_code', { p_code: $('code').value }),
@@ -29,7 +30,7 @@ const actions = {
   closed: async () => { const r = await dev('device_door', { p_state: 'closed' }); if (r?.item_id) $('itemid').value = r.item_id; },
   saved: async () => { if (!needItem()) return; const p = await photo(); if (p) await dev('device_photo_saved', { p_item_id: $('itemid').value, p_path: p }); },
   failed: async () => { if (needItem()) await dev('device_photo_failed', { p_item_id: $('itemid').value }); },
-  auto: () => { setInterval(actions.hb, 20000); actions.hb(); $('log').textContent = 'Heartbeat كل 20 ثانية شغّال.\n' + $('log').textContent; }
+  auto: () => { if (autoTimer) return; autoTimer = setInterval(actions.hb, 20000); actions.hb(); $('log').textContent = 'Heartbeat كل 20 ثانية شغّال.\n' + $('log').textContent; }
 };
 document.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', async () => { b.disabled = true; try { await actions[b.dataset.a](); } finally { b.disabled = false; } }));
 

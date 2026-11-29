@@ -36,6 +36,7 @@ POST /rest/v1/rpc/device_verify_code
 → {"ok":true,"item_id":"<uuid>","unlock_ms":10000}      افتح القفل unlock_ms
 → {"ok":false,"reason":"invalid"}                        رمز خطأ
 → {"ok":false,"reason":"locked"}                         5 محاولات غلط، قفل دقيقتين
+→ {"ok":false,"reason":"expired"}                        الرمز صحيح لكن انتهت صلاحيته (اعرض "انتهى الرمز")
 ```
 الرمز صالح 5 دقايق ومرة وحدة. بعد 5 محاولات غلط يقفل الكيباد دقيقتين.
 
@@ -48,7 +49,7 @@ POST /rest/v1/rpc/device_door   {"p_locker":"WD-01","p_secret":"…","p_state":"
    purpose=pickup يعني صاحب الغرض يستلم: لا تنتظر صورة، الغرض يصير "رجع لصاحبه" عند فتح الباب.
    item_id يجي عند فتح باب برمز صالح، وعند إغلاق باب إيداع
 ```
-أرسل `open` خلال 15 ثانية من فتح القفل، وإلا الرمز ما ينسب للغرض.
+أرسل `open` خلال 60 ثانية من نجاح `device_verify_code`، ولازم يكون الرمز اتحقق منه على الكيباد أول، وإلا الباب ما ينسب لأي غرض.
 
 ### آلة الحالات
 | الحالة | LCD | الانتقال |
@@ -68,7 +69,7 @@ POST /rest/v1/rpc/device_photo_job   {"p_locker":"WD-01","p_secret":"…"}
 → {}                         ما في شي
 → {"item_id":"<uuid>"}       التقط صورة
 ```
-### رفع الصورة (JPEG، أقل من 1MB)
+### رفع الصورة (JPEG، أقل من 2MB، واسم الملف `<item_id>-<millis>.jpg` فقط وإلا يُرفض)
 ```
 POST /storage/v1/object/deposit-photos/<item_id>-<millis>.jpg
 apikey: <ANON>

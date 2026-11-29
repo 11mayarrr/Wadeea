@@ -1,5 +1,5 @@
 // Items page: public_items grid, search by name, category filter, empty/error/loading states.
-import { supabase, configured, photoUrl } from './supabase.js';
+import { supabase, configured, photoUrl, isRealPhoto } from './supabase.js';
 import { categoryPhoto } from './icons.js';
 
 const CATS = ['الكل', 'إلكترونيات', 'بطاقات ومفاتيح', 'ملابس وشنط', 'كتب وأدوات', 'أخرى'];
@@ -22,7 +22,7 @@ function draw() {
   const list = items.filter((i) => (cat === 'الكل' || i.category === cat) && (!q || i.name.includes(q)));
   $('count').textContent = `${list.length} غرض`;
   $('grid').innerHTML = list.map((i) => {
-    const has = i.photo_path && !i.photo_path.startsWith('seed/');
+    const has = isRealPhoto(i.photo_path);
     const art = has ? `<div class="card-img" role="img" aria-label="صورة الغرض مموّهة" style="background-image:url('${photoUrl(i.photo_path)}')"><i></i></div>`
       : `<div class="card-img" role="img" aria-label="${esc(i.category)}" style="background-image:url('${categoryPhoto(i.category)}')"></div>`;
     return `<article class="card">${art}<div class="card-b"><b>${esc(i.name)}</b><span>${esc(i.category)}</span><span>${esc(i.found_location)}</span><a class="claim-link" href="claim.html?ref=${encodeURIComponent(i.ref)}">هذا غرضي</a></div></article>`;
