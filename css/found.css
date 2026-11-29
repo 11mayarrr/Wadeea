@@ -1,0 +1,14 @@
+.wrap{max-width:480px;margin:0 auto;padding:12px 20px 40px}
+.bar{display:flex;align-items:center;gap:8px;margin-inline:-8px}
+.bar-t{font-size:14px;font-weight:600;color:var(--text-2)}
+.stepper{margin-top:18px}
+#form{display:flex;flex-direction:column;gap:20px;padding-top:26px}
+.script{font-family:var(--font-script);font-weight:700;font-size:20px;color:var(--brand)}
+h1{margin:0;font-family:var(--font-display);font-size:28px;line-height:1.25}
+.cat{border:0;padding:0;margin:0}.cat legend{padding:0;margin-bottom:10px}
+.chips .chip:last-child:nth-child(odd){grid-column:1/-1}
+.file{padding:14px 16px;height:auto}
+.preview{width:100%;max-height:240px;object-fit:cover;border-radius:16px}
+.cta{position:sticky;bottom:0;padding:14px 0 6px;background:linear-gradient(180deg,rgba(255,255,255,0),#fff 30%)}
+.btn[disabled]{opacity:.6;cursor:wait}
+#saved{padding-top:40px;display:flex;flex-direction:column;gap:8px}
