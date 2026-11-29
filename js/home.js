@@ -1,5 +1,6 @@
 // Home: reads public_items + locker_status from Supabase; falls back to mock data until js/supabase.js is configured.
 import { supabase, configured, photoUrl } from './supabase.js';
+import { categoryBg, categoryIcon } from './icons.js';
 
 const steps = [
   { n: '01', t: 'صف الغرض', d: 'اسمه ونوعه ووين لقيته. التفاصيل الدقيقة تخليها لصاحبه يثبت فيها إنه له.' },
@@ -43,10 +44,9 @@ function render({ items, locker, real }) {
   const recent = items.slice(0, 8);
   $('recent').innerHTML = recent.length
     ? recent.map((r, i) => {
-        const bg = real && r.photo_path && !r.photo_path.startsWith('seed/')
-          ? `url('${photoUrl(r.photo_path)}') center/cover, ${grads[i % grads.length]}`
-          : grads[i % grads.length];
-        return `<a href="items.html" class="bubble" aria-label="${esc(r.name)}" title="${esc(r.name)}" style="--s:${sizes[i % sizes.length]}px;background:${bg}"></a>`;
+        const hasPhoto = real && r.photo_path && !r.photo_path.startsWith('seed/');
+        const bg = hasPhoto ? `url('${photoUrl(r.photo_path)}') center/cover, ${categoryBg(r.category)}` : categoryBg(r.category);
+        return `<a href="items.html" class="bubble" aria-label="${esc(r.name)}" title="${esc(r.name)}" style="--s:${sizes[i % sizes.length]}px;background:${bg}">${hasPhoto ? '' : categoryIcon(r.category, Math.round(sizes[i % sizes.length] / 3))}</a>`;
       }).join('')
     : '<p class="empty">ما فيه أغراض الحين. كن أول من يسلّم غرض!</p>';
   $('see-all').textContent = `شوف الكل (${items.length})`;

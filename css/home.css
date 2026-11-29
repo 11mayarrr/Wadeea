@@ -133,3 +133,5 @@ h2{font-size:28px}
 main{overflow-x:clip}
 .t-coral{background:var(--brand)}
 .brand img{display:block;height:36px;width:auto}
+.t-photo{padding:0;overflow:hidden}.t-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.bubble{display:flex;align-items:center;justify-content:center}

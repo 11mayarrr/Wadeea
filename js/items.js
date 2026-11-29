@@ -1,5 +1,6 @@
 // Items page: public_items grid, search by name, category filter, empty/error/loading states.
 import { supabase, configured, photoUrl } from './supabase.js';
+import { categoryBg, categoryIcon } from './icons.js';
 
 const CATS = ['الكل', 'إلكترونيات', 'بطاقات ومفاتيح', 'ملابس وشنط', 'كتب وأدوات', 'أخرى'];
 const $ = (id) => document.getElementById(id);
@@ -20,8 +21,10 @@ function draw() {
   const list = items.filter((i) => (cat === 'الكل' || i.category === cat) && (!q || i.name.includes(q)));
   $('count').textContent = `${list.length} غرض`;
   $('grid').innerHTML = list.map((i) => {
-    const img = i.photo_path && !i.photo_path.startsWith('seed/') ? `background-image:url('${photoUrl(i.photo_path)}')` : '';
-    return `<article class="card"><div class="card-img" role="img" aria-label="صورة الغرض مموّهة" style="${img}">${img ? '<i></i>' : ''}</div><div class="card-b"><b>${esc(i.name)}</b><span>${esc(i.category)}</span><span>${esc(i.found_location)}</span><a class="claim-link" href="claim.html?ref=${encodeURIComponent(i.ref)}">هذا غرضي</a></div></article>`;
+    const has = i.photo_path && !i.photo_path.startsWith('seed/');
+    const art = has ? `<div class="card-img" role="img" aria-label="صورة الغرض مموّهة" style="background-image:url('${photoUrl(i.photo_path)}')"><i></i></div>`
+      : `<div class="card-img card-ic" role="img" aria-label="${esc(i.category)}" style="background:${categoryBg(i.category)}">${categoryIcon(i.category, 56)}</div>`;
+    return `<article class="card">${art}<div class="card-b"><b>${esc(i.name)}</b><span>${esc(i.category)}</span><span>${esc(i.found_location)}</span><a class="claim-link" href="claim.html?ref=${encodeURIComponent(i.ref)}">هذا غرضي</a></div></article>`;
   }).join('');
   $('state').innerHTML = list.length ? '' : (items.length
     ? '<p>ما لقينا غرض يطابق بحثك.</p>'
