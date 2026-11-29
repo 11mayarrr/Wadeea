@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>وديعة · محاكي الجهاز</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2320115E'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/found.css">
+</head>
+<body>
+<div class="wrap">
+<h1>محاكي الجهاز</h1>
+<p class="hint">أداة تطوير: تستبدل ESP32 بأزرار. تستخدم سر الجهاز التجريبي.</p>
+
+<div class="locker" id="locker" style="margin-block:16px">
+  <div class="locker-top"><span class="locker-id" id="lk-id">WD-01</span><span class="pill" id="lk-pill"><span class="dot"></span><span id="lk-st">...</span></span></div>
+  <span class="locker-loc" id="lk-info"></span>
+</div>
+
+<div class="dev-grid">
+  <div class="field"><label class="label" for="secret">سر الجهاز</label><input id="secret" class="input" value="wadeea-dev-secret" dir="ltr"></div>
+  <div class="field"><label class="label" for="itemid">رقم الغرض (يتعبى تلقائياً)</label><input id="itemid" class="input" dir="ltr"></div>
+  <button class="btn btn-secondary" data-a="hb" type="button">1 · Heartbeat</button>
+  <div class="field"><label class="label" for="code">الرمز</label><input id="code" class="input" inputmode="numeric" maxlength="4" dir="ltr"></div>
+  <button class="btn btn-secondary" data-a="code" type="button">2 · Enter code</button>
+  <button class="btn btn-secondary" data-a="open" type="button">3 · Door open</button>
+  <button class="btn btn-secondary" data-a="closed" type="button">4 · Door closed</button>
+  <button class="btn btn-primary" data-a="saved" type="button">5 · Photo saved</button>
+  <button class="btn btn-secondary" data-a="failed" type="button">Photo failed</button>
+  <button class="btn btn-ghost" data-a="auto" type="button">تشغيل أوتوماتيك (يبقي الجهاز متصل)</button>
+</div>
+<h2 style="font-size:18px;margin-top:20px">السجل</h2>
+<pre id="log" class="log" dir="ltr" role="log"></pre>
+</div>
+<script type="module" src="js/dev-device.js"></script>
+</body>
+</html>

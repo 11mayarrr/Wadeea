@@ -1,0 +1,18 @@
+main{padding-block:var(--s-5)}
+h1{font-size:30px;margin-block:4px var(--s-4)}
+.filters{display:flex;gap:var(--s-2);overflow-x:auto;padding-block:var(--s-4) var(--s-2)}
+.filters .chip{flex:none;min-height:44px;padding-inline:16px;border-radius:var(--r-pill)}
+.count{margin-block:var(--s-3)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3)}
+@media(min-width:720px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{display:flex;flex-direction:column;border:1px solid var(--line-solid);border-radius:var(--r-md);overflow:hidden;background:#fff;color:var(--ink)}
+.card-img{aspect-ratio:1;background:var(--glass) center/cover;position:relative;overflow:hidden}
+.card-img i{position:absolute;inset:0;background:inherit;filter:blur(9px);transform:scale(1.15)}
+.card-b{padding:var(--s-3);display:flex;flex-direction:column;gap:2px}
+.card-b b{font-family:var(--font-display);font-size:16px}
+.card-b span{font-size:13px;color:var(--text-2)}
+.state{text-align:center;color:var(--text-2);padding:var(--s-7) 0}
+.state a{display:inline-block;margin-top:var(--s-3)}
+.skel{aspect-ratio:.8;border-radius:var(--r-md);background:linear-gradient(90deg,var(--bg-warm),#fff,var(--bg-warm));background-size:200% 100%;animation:sk 1.4s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.bottom-nav{grid-template-columns:repeat(3,1fr)}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="تصفّح الأغراض المودعة في صناديق وديعة.">
+<meta name="theme-color" content="#20115E">
+<meta property="og:title" content="وديعة">
+<meta property="og:description" content="تصفّح الأغراض المودعة في صناديق وديعة.">
+<meta property="og:locale" content="ar_SA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2320115E'/%3E%3Crect x='7' y='7' width='8' height='8' rx='2' fill='%23fff'/%3E%3Crect x='17' y='7' width='8' height='8' rx='2' fill='%239483CD'/%3E%3Crect x='7' y='17' width='8' height='8' rx='2' fill='%239483CD'/%3E%3Crect x='17' y='17' width='8' height='8' rx='2' fill='%23920202'/%3E%3C/svg%3E">
+<title>وديعة · الأغراض</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/items.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>وديعة</a>
+  <nav class="top-nav" aria-label="الرئيسي"><a href="items.html" aria-current="page">الأغراض</a><a href="index.html#how">كيف تشتغل</a><a href="index.html#locker">الصناديق</a></nav>
+  <a class="top-login" href="found.html">سلّم غرض</a>
+</header>
+<main class="wrap">
+  <span class="script kicker">لقينا مؤخراً.</span>
+  <h1>الأغراض اللي في الصناديق</h1>
+  <form class="search" role="search" id="sf">
+    <label for="q" class="sr-only">ابحث بالاسم</label>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+    <input id="q" type="search" placeholder="سماعة، بطاقة جامعية، مفتاح…" autocomplete="off">
+  </form>
+  <div class="filters" id="filters" role="group" aria-label="النوع"></div>
+  <p class="hint count" id="count" role="status"></p>
+  <div class="grid" id="grid"></div>
+  <div class="state" id="state"></div>
+</main>
+<nav class="bottom-nav" aria-label="التنقل الرئيسي">
+  <a href="index.html">الرئيسية</a><a href="items.html" aria-current="page">الأغراض</a><a href="found.html">سلّم غرض</a>
+</nav>
+<script type="module" src="js/items.js"></script>
+</body>
+</html>
