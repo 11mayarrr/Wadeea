@@ -49,6 +49,7 @@ function render({ items, locker, real }) {
         return `<a href="items.html" class="bubble" aria-label="${esc(r.name)}" title="${esc(r.name)}" style="--s:${sizes[i % sizes.length]}px;background:${bg}"></a>`;
       }).join('')
     : '<p class="empty">ما فيه أغراض الحين. كن أول من يسلّم غرض!</p>';
+  if ($('avail-n')) $('avail-n').textContent = real ? items.length : '—';
   $('see-all').textContent = `شوف الكل (${items.length})`;
 
   const line = recent.map((r) => esc(r.name)).slice(0, 7).join(' <i aria-hidden="true">●</i> ') || 'ما فيه أغراض بعد';

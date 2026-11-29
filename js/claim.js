@@ -76,7 +76,7 @@ $('form').addEventListener('submit', async (e) => {
   busy(b, false); $('submit-t').textContent = 'أرسل الطلب';
   const fail = (m) => { err('form', m); shake($('form-e')); toast(m, { type: 'err' }); };
   if (error) return fail('ما انرسل الطلب. تأكد من الاتصال وحاول مرة ثانية.');
-  if (data.error) return fail(data.error === 'too_many' ? 'فيه طلبات كثيرة على هذا الغرض. جرّب لاحقاً.' : 'الغرض ما عاد متاح.');
+  if (data.error) return fail(({ too_many: 'فيه طلبات كثيرة على هذا الغرض. جرّب لاحقاً.', already_claimed: 'قدمت طلب على هذا الغرض قبل. انتظر قرار المشرف.', rate_limited: 'الطلبات كثيرة الحين. جرّب بعد دقايق.' })[data.error] || 'الغرض ما عاد متاح.');
   submitted = true; claim = data; localStorage.setItem(KEY, JSON.stringify(data)); start();
 });
 

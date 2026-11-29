@@ -156,3 +156,4 @@ main{overflow-x:clip}
 }
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
 @keyframes art-in{from{opacity:0;transform:translateY(20px) scale(.94)}}
+.bottom-nav{grid-template-columns:repeat(3,1fr)}

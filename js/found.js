@@ -5,7 +5,7 @@ import { toast, busy, shake, bindCopy, enter, celebrate, ring, liveValidate, cou
 const CATS = [['إلكترونيات', 'var(--brand)'], ['بطاقات ومفاتيح', 'var(--coral)'], ['ملابس وشنط', 'var(--ink)'], ['كتب وأدوات', 'var(--lavender)'], ['أخرى', 'var(--neutral)']];
 const KEY = 'wadeea_item', DKEY = 'wadeea_draft';
 const $ = (id) => document.getElementById(id);
-let cat = '', blob = null, prevUrl = '';
+let cat = '', blob = null, blurBlob = null, prevUrl = '';
 
 $('chips').innerHTML = CATS.map(([c, d]) => `<button type="button" class="chip" aria-pressed="false" data-c="${c}"><span class="dot" style="background:${d}"></span>${c}</button>`).join('');
 $('chips').addEventListener('click', (e) => {
@@ -55,7 +55,19 @@ async function compress(file) {
   return out.size <= 500 * 1024 ? out : null;
 }
 
-function clearPhoto() { blob = null; if (prevUrl) URL.revokeObjectURL(prevUrl); prevUrl = ''; $('preview-wrap').hidden = true; $('preview').removeAttribute('src'); }
+// The public photo is a heavily blurred copy made in the browser, so the clear original never leaves the device.
+async function blurred(file) {
+  const bmp = await createImageBitmap(file);
+  const k = 28 / Math.max(bmp.width, bmp.height);
+  const s = document.createElement('canvas'); s.width = Math.max(1, Math.round(bmp.width * k)); s.height = Math.max(1, Math.round(bmp.height * k));
+  s.getContext('2d').drawImage(bmp, 0, 0, s.width, s.height);
+  const up = 480 / Math.max(s.width, s.height), c = document.createElement('canvas');
+  c.width = Math.round(s.width * up); c.height = Math.round(s.height * up);
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(s, 0, 0, c.width, c.height);
+  return new Promise((r) => c.toBlob(r, 'image/jpeg', 0.8));
+}
+
+function clearPhoto() { blob = null; blurBlob = null; if (prevUrl) URL.revokeObjectURL(prevUrl); prevUrl = ''; $('preview-wrap').hidden = true; $('preview').removeAttribute('src'); }
 $('photo-rm').addEventListener('click', () => { clearPhoto(); $('photo').value = ''; $('photo').focus(); toast('تم حذف الصورة.', { ms: 1800 }); });
 $('photo').addEventListener('change', async (e) => {
   const f = e.target.files[0]; clearPhoto(); err('photo', '');
@@ -63,6 +75,7 @@ $('photo').addEventListener('change', async (e) => {
   if (!f.type.startsWith('image/')) return err('photo', 'اختر ملف صورة.');
   try {
     blob = await compress(f);
+    blurBlob = blob ? await blurred(f) : null;
     if (!blob) return err('photo', 'الصورة كبيرة. جرّب صورة ثانية.');
     prevUrl = URL.createObjectURL(blob); $('preview').src = prevUrl; $('preview-wrap').hidden = false;
   } catch { err('photo', 'ما قدرنا نقرأ الصورة. جرّب ثانية.'); }
@@ -181,7 +194,7 @@ $('form').addEventListener('submit', async (e) => {
   const btn = $('submit'); busy(btn, true); $('submit-t').textContent = 'جاري الحفظ…';
   try {
     const path = `${crypto.randomUUID()}.jpg`;
-    const up = await supabase.storage.from('item-photos').upload(path, blob, { contentType: 'image/jpeg' });
+    const up = await supabase.storage.from('item-photos').upload(path, blurBlob || blob, { contentType: 'image/jpeg' });
     if (up.error) throw up.error;
     const { data, error } = await supabase.rpc('create_item', { p_name: v.name, p_category: cat, p_description: v.desc, p_found_location: v.loc, p_photo_path: path });
     if (error) throw error;
