@@ -127,3 +127,8 @@ h2{font-size:28px}
 
 .hero .glow-bg{top:-20px}
 .empty{color:var(--text-2);padding:var(--s-4) 0}
+
+/* glow no longer clipped by the hero box */
+.hero{overflow:visible}
+main{overflow-x:clip}
+.t-coral{background:var(--brand)}
