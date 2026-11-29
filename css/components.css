@@ -1,12 +1,13 @@
 /* Buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-2);min-height:54px;min-width:var(--tap);padding-inline:var(--s-5);border-radius:var(--r-pill);border:2px solid transparent;font:inherit;font-size:16px;font-weight:600;cursor:pointer;text-decoration:none;transition:transform .15s,background .15s}
 .btn:hover{transform:translateY(-2px)}
-.btn-primary{background:var(--brand);color:#fff;box-shadow:0 14px 30px -12px rgba(91,43,217,.7)}
+.btn-primary{background:var(--brand);color:#fff;box-shadow:0 14px 30px -12px rgba(32,17,94,.7)}
 .btn-primary:hover{background:var(--brand-hover);color:#fff}
 .btn-secondary{background:var(--glass);color:var(--brand);border-color:var(--lavender)}
 .btn-ghost{background:#fff;color:var(--ink);border-color:var(--line-solid)}
 .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
 .btn-cta{justify-content:space-between;padding-inline:22px 6px;width:100%}
+.btn-secondary.btn-cta{background:var(--glass)}
 .btn-cta .btn-arrow{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:#fff;color:var(--brand)}
 .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:var(--tap);height:var(--tap);border-radius:50%;border:1px solid var(--line-solid);background:#fff;color:var(--ink);cursor:pointer}
 
@@ -26,7 +27,7 @@
 .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-2)}
 .chip{display:flex;align-items:center;gap:10px;min-height:58px;padding:0 14px;border-radius:18px;border:1px solid var(--line-solid);background:var(--bg-warm);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer;text-align:start}
 .chip .dot{width:10px;height:10px;border-radius:50%;background:var(--brand)}
-.chip[aria-pressed="true"]{border:2px solid var(--brand);background:var(--glass)}
+.chip[aria-pressed="true"]{border:2px solid var(--brand);background:#42237B;color:#fff}
 
 /* Status pills */
 .pill{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:2px 12px;border-radius:var(--r-pill);font-size:13px;font-weight:600;background:var(--neutral-bg);color:var(--neutral)}

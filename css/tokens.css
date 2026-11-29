@@ -1,7 +1,7 @@
 :root{
   --bg:#FFFFFF; --bg-warm:#EDEAF4; --ink:#07060C; --text-2:#47425C;
-  --brand:#5B2BD9; --brand-hover:#4820B8; --lavender:#A48DF0; --glass:#DDD3FA;
-  --coral:#E5532A;
+  --brand:#20115E; --brand-hover:#33198A; --lavender:#9483CD; --glass:#DDD3FA;
+  --coral:#920202;
   --glow-1:#7C3AED; --glow-2:#DB2777; --glow-3:#F59E0B;
   --glow:linear-gradient(90deg,var(--glow-1),var(--glow-2),var(--glow-3));
   --line:rgba(7,6,12,0.14); --line-solid:#CFCADB;
