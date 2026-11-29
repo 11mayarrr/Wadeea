@@ -2,7 +2,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 export const SUPABASE_URL = 'https://fzgzjdoqpszwgkinlsiu.supabase.co';
-export const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+export const SUPABASE_ANON_KEY = 'sb_publishable_PoCCybL-eafqeGfMhpmVmg_WcyKroGl';
 
 export const configured = !SUPABASE_URL.startsWith('YOUR_') && !SUPABASE_ANON_KEY.startsWith('YOUR_');
 export const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
