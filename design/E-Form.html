@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>وديعة · E Fusion · سلّم غرض</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;600;700&family=Aref+Ruqaa:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+a{color:#6D3BF5}a:hover{color:#5528D6}
+:focus-visible{outline:3px solid #6D3BF5;outline-offset:3px}
+input::placeholder{color:#6E6A7C}
+</style>
+</helmet>
+<div dir="rtl" style="width: 375px; height: 812px; position: relative; overflow: hidden; background: #FFFFFF; font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; color: #0B0A10">
+<div aria-hidden="true" style="position: absolute; top: -120px; left: -80px; width: 340px; height: 300px; border-radius: 50%; background: radial-gradient(closest-side, rgba(139,92,246,0.35), rgba(236,72,153,0.18) 55%, rgba(255,255,255,0) 100%); filter: blur(10px)"></div>
+
+<header style="position: relative; display: flex; align-items: center; gap: 8px; padding: 12px 12px 0">
+<a href="E-Home.dc.html" aria-label="رجوع" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #E4E2EA; background: #FFFFFF; color: #0B0A10">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+<span style="font-size: 14px; font-weight: 600; color: #55516A">سلّم غرض · خطوة 1 من 3</span>
+</header>
+
+<ol aria-label="الخطوات" style="position: relative; list-style: none; margin: 0; padding: 18px 20px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<li aria-current="step" style="display: flex; flex-direction: column; gap: 6px"><span style="height: 6px; border-radius: 3px; background: linear-gradient(90deg, #8B5CF6, #EC4899)"></span><span style="font-size: 12px; font-weight: 600; color: #6D3BF5">الوصف</span></li>
+<li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 6px; border-radius: 3px; background: #E4E2EA"></span><span style="font-size: 12px; color: #55516A">فتح الصندوق</span></li>
+<li style="display: flex; flex-direction: column; gap: 6px"><span style="height: 6px; border-radius: 3px; background: #E4E2EA"></span><span style="font-size: 12px; color: #55516A">تم</span></li>
+</ol>
+
+<form style="position: relative; padding: 26px 20px 0; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-family: 'Aref Ruqaa', serif; font-weight: 700; font-size: 20px; color: #6D3BF5">خطوة سهلة.</span>
+<h1 style="margin: 0; font-family: 'Readex Pro', sans-serif; font-weight: 700; font-size: 28px; line-height: 1.25">وش الغرض اللي لقيته؟</h1>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="e-name" style="font-size: 14px; font-weight: 600">اسم الغرض <span style="font-weight: 400; color: #55516A">(مطلوب)</span></label>
+<input id="e-name" type="text" value="سماعة لاسلكية" style="min-height: 54px; padding: 0 16px; border-radius: 16px; border: 2px solid #6D3BF5; background: #FFFFFF; font: inherit; font-size: 16px; color: #0B0A10; box-shadow: 0 0 0 4px #EEE8FF; outline: none">
+<span style="font-size: 13px; line-height: 1.6; color: #55516A">لا تكتب التفاصيل الدقيقة (اللون الداخلي، الملصقات). نسأل عنها صاحبه نتأكد إنه له.</span>
+</div>
+
+<fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 10px">
+<legend style="padding: 0; margin-bottom: 10px; font-size: 14px; font-weight: 600">النوع <span style="font-weight: 400; color: #55516A">(مطلوب)</span></legend>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="4">
+<button type="button" aria-pressed="{{c.on}}" onClick="{{c.pick}}" style="display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 0 14px; border-radius: 18px; border: {{c.border}}; background: {{c.bg}}; color: {{c.fg}}; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; text-align: start">
+<span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: {{c.dot}}"></span>{{c.label}}</button>
+</sc-for>
+</div>
+</fieldset>
+</form>
+
+<div style="position: absolute; bottom: 0; inset-inline: 0; padding: 14px 20px 26px; background: linear-gradient(180deg, rgba(255,255,255,0), #FFFFFF 30%)">
+<a href="E-States.dc.html" style="display: flex; align-items: center; justify-content: space-between; min-height: 58px; padding-inline: 22px 6px; border-radius: 999px; background: #6D3BF5; color: #FFFFFF; text-decoration: none; font-size: 16px; font-weight: 600; box-shadow: 0 14px 30px -12px rgba(109,59,245,0.7)">التالي: افتح الصندوق
+<span style="display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 50%; background: #FFFFFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6D3BF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":375,"height":812}}'>
+class Component extends DCLogic {
+state = { picked: 'elec' };
+renderVals() {
+const list = [
+{ id: 'elec', label: 'إلكترونيات', dot: '#6D3BF5' },
+{ id: 'cards', label: 'بطاقات ومفاتيح', dot: '#FF6B3D' },
+{ id: 'clothes', label: 'ملابس وشنط', dot: '#0B0A10' },
+{ id: 'books', label: 'كتب وأدوات', dot: '#C9B8FF' }
+];
+return {
+cats: list.map((c) => {
+const on = this.state.picked === c.id;
+return { ...c, on: on ? 'true' : 'false', border: on ? '2px solid #6D3BF5' : '1px solid #E4E2EA', bg: on ? '#EEE8FF' : '#F6F5F2', fg: '#0B0A10', pick: () => this.setState({ picked: c.id }) };
+})
+};
+}
+}
+</script>
+</body>
+</html>

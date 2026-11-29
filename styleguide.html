@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>وديعة · دليل التصميم</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<style>
+main{max-width:720px;margin:0 auto;padding:var(--s-5) var(--s-4) var(--s-8);position:relative}
+section{margin-top:var(--s-7);display:flex;flex-direction:column;gap:var(--s-4)}
+section>h2{font-size:20px;border-bottom:1px solid var(--line);padding-bottom:var(--s-2)}
+.row{display:flex;flex-wrap:wrap;gap:var(--s-3);align-items:center}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:var(--s-2)}
+.sw{border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden;font-size:12px}
+.sw i{display:block;height:48px}.sw span{display:block;padding:6px 8px;direction:ltr;text-align:start}
+</style>
+</head>
+<body>
+<div class="glow-bg" aria-hidden="true"></div>
+<main>
+<span class="script" style="font-size:20px">دليل التصميم</span>
+<h1 style="font-size:32px">وديعة <span class="glow-word">يلقاه.</span></h1>
+
+<section><h2>الألوان</h2>
+<div class="swatches">
+<div class="sw"><i style="background:var(--brand)"></i><span>brand #6D3BF5</span></div>
+<div class="sw"><i style="background:var(--lavender)"></i><span>lavender #C9B8FF</span></div>
+<div class="sw"><i style="background:var(--glass)"></i><span>glass #EEE8FF</span></div>
+<div class="sw"><i style="background:var(--coral)"></i><span>coral #FF6B3D</span></div>
+<div class="sw"><i style="background:var(--ink)"></i><span>ink #0B0A10</span></div>
+<div class="sw"><i style="background:var(--bg-warm)"></i><span>bg-warm #F6F5F2</span></div>
+<div class="sw"><i style="background:var(--glow)"></i><span>glow</span></div>
+<div class="sw"><i style="background:var(--error)"></i><span>error #B42318</span></div>
+</div></section>
+
+<section><h2>الخطوط</h2>
+<span class="script" style="font-size:24px">ببساطة.</span>
+<h2 style="font-size:28px;border:0">وش الغرض اللي لقيته؟</h2>
+<p>نص أساسي بخط IBM Plex Sans Arabic، مقروء وواضح على الجوال والكمبيوتر.</p>
+<div class="row"><span class="numeral">01</span><span class="numeral">02</span><span class="numeral">03</span></div></section>
+
+<section><h2>الأزرار</h2>
+<div class="row">
+<button class="btn btn-primary">سلّم غرض لقيته</button>
+<button class="btn btn-secondary">أدوّر على غرضي</button>
+<button class="btn btn-ghost">إلغاء</button>
+<button class="btn btn-primary" disabled>معطّل</button>
+</div>
+<a href="#" class="btn btn-primary btn-cta">التالي: افتح الصندوق
+<span class="btn-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></a>
+</section>
+
+<section><h2>الحقول</h2>
+<div class="field"><label class="label" for="n">اسم الغرض <small>(مطلوب)</small></label>
+<input id="n" class="input" value="سماعة لاسلكية">
+<span class="hint">لا تكتب التفاصيل الدقيقة (اللون الداخلي، الملصقات). نسأل عنها صاحبه نتأكد إنه له.</span></div>
+<div class="field"><label class="label" for="e">مكان العثور</label>
+<input id="e" class="input" aria-invalid="true" aria-describedby="e-err" placeholder="مثال: جنب المكتبة">
+<span id="e-err" class="error-msg">هذا الحقل مطلوب</span></div>
+<div class="field"><label class="label" for="s">التصنيف</label>
+<select id="s" class="select"><option>إلكترونيات</option><option>بطاقات ومفاتيح</option><option>ملابس وشنط</option><option>كتب وأدوات</option><option>أخرى</option></select></div>
+<div class="field"><label class="label" for="d">الوصف</label><textarea id="d" class="textarea" placeholder="وصف مختصر"></textarea></div>
+<fieldset style="border:0;padding:0;margin:0"><legend class="label" style="margin-bottom:10px">التصنيف <small>(مطلوب)</small></legend>
+<div class="chips">
+<button type="button" class="chip" aria-pressed="true"><span class="dot"></span>إلكترونيات</button>
+<button type="button" class="chip" aria-pressed="false"><span class="dot" style="background:var(--coral)"></span>بطاقات ومفاتيح</button>
+<button type="button" class="chip" aria-pressed="false"><span class="dot" style="background:var(--ink)"></span>ملابس وشنط</button>
+<button type="button" class="chip" aria-pressed="false"><span class="dot" style="background:var(--lavender)"></span>كتب وأدوات</button>
+</div></fieldset>
+<script>document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true')})</script>
+</section>
+
+<section><h2>الحالات (Pills)</h2>
+<div class="row">
+<span class="pill pill-ok live"><span class="dot"></span>متاح</span>
+<span class="pill pill-pending"><span class="dot"></span>بانتظار الإيداع</span>
+<span class="pill"><span class="dot"></span>غير متصل</span>
+</div></section>
+
+<section><h2>بطاقة زجاجية</h2>
+<div class="glass"><h3 style="font-size:18px">اتجه للصندوق</h3><p style="color:var(--text-2)">اضغط «أظهر الرمز» لما توصل عند الصندوق.</p></div></section>
+
+<section><h2>بطاقة الصندوق</h2>
+<div class="locker">
+<div class="locker-top"><span class="locker-id">WD-01</span><span class="pill pill-ok live"><span class="dot"></span>متصل</span></div>
+<div class="locker-loc">مبنى 3 · الدور الأرضي</div>
+<div class="locker-hint">جنب مدخل المكتبة</div>
+</div>
+<div class="locker offline">
+<div class="locker-top"><span class="locker-id">WD-01</span><span class="pill"><span class="dot"></span>غير متصل</span></div>
+<div class="locker-loc">مبنى 3 · الدور الأرضي</div>
+</div></section>
+
+<section><h2>المراحل</h2>
+<ol class="stepper" aria-label="الخطوات"><li aria-current="step">الوصف</li><li>فتح الصندوق</li><li>تم</li></ol>
+<ol class="stepper" aria-label="الخطوات"><li class="done">الوصف</li><li aria-current="step">فتح الصندوق</li><li>تم</li></ol></section>
+
+<section><h2>رمز الإيداع</h2>
+<div class="code" role="img" aria-label="الرمز 4 8 2 7"><span class="code-digit">4</span><span class="code-digit">8</span><span class="code-digit">2</span><span class="code-digit">7</span></div>
+<div class="code-timer">4:59</div></section>
+</main>
+</body>
+</html>
