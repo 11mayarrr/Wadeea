@@ -132,3 +132,4 @@ h2{font-size:28px}
 .hero{overflow:visible}
 main{overflow-x:clip}
 .t-coral{background:var(--brand)}
+.brand img{display:block;height:36px;width:auto}
