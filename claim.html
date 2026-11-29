@@ -21,7 +21,7 @@
   <p class="hint">الغرض: <b id="item-ref"></b>. اكتب تفاصيل ما تظهر في الصورة العامة (اللون الداخلي، الملصقات، محتواه). يراجعها المشرف قبل ما يصدر لك رمز الاستلام.</p>
   <div class="field"><label class="label" for="cname">اسمك <small>(مطلوب)</small></label><input id="cname" class="input" maxlength="80" autocomplete="name" aria-describedby="cname-e"><span class="error-msg" id="cname-e" hidden></span></div>
   <div class="field"><label class="label" for="sid">الرقم الجامعي <small>(مطلوب)</small></label><input id="sid" class="input" maxlength="30" inputmode="numeric" dir="ltr" aria-describedby="sid-e"><span class="error-msg" id="sid-e" hidden></span></div>
-  <div class="field"><label class="label" for="details">تفاصيل تثبت إنه لك <small>(مطلوب)</small></label><textarea id="details" class="textarea" maxlength="600" aria-describedby="details-e"></textarea><span class="error-msg" id="details-e" hidden></span></div>
+  <div class="field"><label class="label" for="details">تفاصيل تثبت إنه لك <small>(مطلوب)</small></label><textarea id="details" class="textarea" maxlength="600" aria-describedby="details-e"></textarea><span class="counter" id="details-c" aria-hidden="true"></span><span class="error-msg" id="details-e" hidden></span></div>
   <span class="error-msg" id="form-e" role="alert" hidden></span>
   <div class="cta"><button class="btn btn-primary btn-cta" id="submit" type="submit"><span id="submit-t">أرسل الطلب</span><span class="btn-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></button></div>
 </form>
@@ -32,12 +32,14 @@
 </section>
 
 <section id="approved" hidden class="stack">
+  <div class="ok-badge" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/></svg></div>
   <span class="script">تمت الموافقة.</span><h1>استلم غرضك</h1>
   <div class="locker" id="locker"><div class="locker-top"><span class="locker-id" id="lk-id">WD-01</span><span class="pill" id="lk-pill" role="status"><span class="dot"></span><span id="lk-st">...</span></span></div><span class="locker-loc" id="lk-loc"></span><span class="locker-hint" id="lk-hint"></span></div>
   <p class="hint" id="open-msg" role="status"></p>
   <div id="code-box" hidden>
     <div class="code" id="code" role="img"></div>
-    <div class="code-timer" id="timer">5:00</div>
+    <button class="btn btn-ghost copy-btn" id="copy-code" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>انسخ الرمز</span></button>
+    <div class="ring" id="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-bg" cx="50" cy="50" r="44"/><circle class="ring-fg" id="ring-fg" cx="50" cy="50" r="44" pathLength="1"/></svg><div class="code-timer" id="timer">5:00</div></div>
     <ol class="steps"><li>اكتب الرمز على الصندوق</li><li>افتح الباب</li><li>خذ غرضك</li><li>سكّر الباب</li></ol>
   </div>
   <button class="btn btn-primary btn-cta" id="show-code" type="button"><span id="show-t">أظهر الرمز</span><span class="btn-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></button>
@@ -49,7 +51,7 @@
 </section>
 
 <section id="picked" hidden class="stack">
-  <div class="ok-badge" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <div class="ok-badge" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/></svg></div>
   <span class="script">الحمد لله على السلامة.</span><h1>تم تسليم غرضك</h1>
   <a class="btn btn-primary" href="index.html">الرئيسية</a>
 </section>

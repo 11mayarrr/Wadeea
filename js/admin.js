@@ -1,5 +1,6 @@
 // Admin: verify claims (hidden details vs claimant answer), review items, view locker events.
 import { supabase, configured, photoUrl } from './supabase.js';
+import { toast, busy, shake } from './ui.js';
 
 const KEY = 'wadeea_admin';
 const $ = (id) => document.getElementById(id);
@@ -35,7 +36,7 @@ const evRow = (e) => `<div class="mono">${new Date(e.created_at).toLocaleTimeStr
 async function load(keep) {
   if (!keep) $('note').textContent = '';
   try {
-    if (tab === 'claims') { const d = await call('admin_list_claims'); $('list').innerHTML = d.length ? d.map(claimCard).join('') : '<p class="hint">ما فيه طلبات.</p>'; }
+    if (tab === 'claims') { const d = await call('admin_list_claims'); $('list').innerHTML = d.length ? d.map(claimCard).join('') : '<p class="hint">ما فيه طلبات الحين. استرح شوي.</p>'; }
     else if (tab === 'items') { const d = await call('admin_list_items'); $('list').innerHTML = d.length ? [...d].sort((a, b) => b.needs_review - a.needs_review).map(itemCard).join('') : '<p class="hint">ما فيه أغراض.</p>'; }
     else { const d = await call('admin_events'); $('list').innerHTML = d.map(evRow).join('') || '<p class="hint">ما فيه أحداث.</p>'; }
   } catch { $('note').textContent = 'تعذّر التحميل. حاول مرة ثانية.'; }
@@ -48,17 +49,18 @@ document.querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click',
 $('logout').addEventListener('click', logout);
 $('list').addEventListener('click', async (e) => {
   const b = e.target.closest('[data-d]'); if (!b) return;
-  b.disabled = true;
+  busy(b, true);
   try {
     const r = await call('admin_decide_claim', { p_claim_id: b.dataset.id, p_approve: b.dataset.d === '1', p_note: document.getElementById('n-' + b.dataset.id)?.value || null });
-    $('note').textContent = r.error ? ({ already_decided: 'تم اتخاذ قرار قبل.', not_available: 'الغرض ما عاد متاح.', already_approved: 'فيه طلب ثاني معتمد لنفس الغرض.' }[r.error] || 'صار خطأ.') : 'تم الحفظ.';
-  } catch { $('note').textContent = 'تعذّر الحفظ.'; }
+    const m = r.error ? ({ already_decided: 'تم اتخاذ قرار قبل.', not_available: 'الغرض ما عاد متاح.', already_approved: 'فيه طلب ثاني معتمد لنفس الغرض.' }[r.error] || 'صار خطأ.') : (b.dataset.d === '1' ? 'تم اعتماد الطلب. صاحبه يقدر يستلم.' : 'تم رفض الطلب.');
+    $('note').textContent = m; toast(m, { type: r.error ? 'err' : 'ok' });
+  } catch { $('note').textContent = 'تعذّر الحفظ.'; toast('تعذّر الحفظ.', { type: 'err' }); }
   load(true);
 });
 $('login').addEventListener('submit', async (e) => {
   e.preventDefault(); if (!configured) return;
   secret = $('pw').value; $('login-e').hidden = true;
   try { await call('admin_list_items'); try { sessionStorage.setItem(KEY, secret); } catch {} enter(); }
-  catch { $('login-e').hidden = false; $('login-e').textContent = 'كلمة السر غلط.'; }
+  catch { $('login-e').hidden = false; $('login-e').textContent = 'كلمة السر غلط.'; shake($('pw')); }
 });
 if (configured && secret) enter();

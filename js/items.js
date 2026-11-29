@@ -5,6 +5,7 @@ import { categoryPhoto } from './icons.js';
 const CATS = ['الكل', 'إلكترونيات', 'بطاقات ومفاتيح', 'ملابس وشنط', 'كتب وأدوات', 'أخرى'];
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const EI = '<span class="empty-ic"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
 const params = new URLSearchParams(location.search);
 let items = [], cat = CATS.includes(params.get('cat')) ? params.get('cat') : 'الكل';
 $('q').value = params.get('q') || '';
@@ -27,8 +28,8 @@ function draw() {
     return `<article class="card">${art}<div class="card-b"><b>${esc(i.name)}</b><span>${esc(i.category)}</span><span>${esc(i.found_location)}</span><a class="claim-link" href="claim.html?ref=${encodeURIComponent(i.ref)}">هذا غرضي</a></div></article>`;
   }).join('');
   $('state').innerHTML = list.length ? '' : (items.length
-    ? '<p>ما لقينا غرض يطابق بحثك.</p>'
-    : '<p>ما فيه أغراض الحين.</p><a class="btn btn-primary" href="found.html">سلّم غرض لقيته</a>');
+    ? `<div class="empty-card">${EI}<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M9 11h4"/></svg></span><p class="empty-t">ما لقينا شي بهالاسم</p><p>جرّب كلمة ثانية أو غيّر النوع.</p></div>`
+    : `<div class="empty-card">${EI}<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 12h6"/></svg></span><p class="empty-t">الصندوق فاضي الحين</p><p>إذا لقيت شي، سلّمه وخلّ صاحبه يلقاه.</p><a class="btn btn-primary" href="found.html">سلّم غرض لقيته</a></div>`);
 }
 
 async function load() {

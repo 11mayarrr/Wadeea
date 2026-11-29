@@ -15,3 +15,13 @@ img,svg{max-width:100%}
   background:radial-gradient(closest-side,rgba(124,58,237,.35),rgba(219,39,119,.18) 55%,rgba(255,255,255,0));filter:blur(10px);animation:drift 14s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translate(30px,20px) scale(1.08)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Page-to-page transitions: cross-document View Transitions, soft fade fallback elsewhere */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-old(root){animation:vt-out .16s ease both}
+  ::view-transition-new(root){animation:vt-in .26s ease both}
+  @supports not (view-transition-name:a){body{animation:vt-in .26s ease backwards}}
+}
+@keyframes vt-out{to{opacity:0}}
+@keyframes vt-in{from{opacity:0}}

@@ -1,18 +1,40 @@
 // Found steps 1-2: validate, compress photo (<=500KB), upload to item-photos, call create_item, keep {item_id, token} in sessionStorage.
 import { supabase, configured } from './supabase.js';
+import { toast, busy, shake, bindCopy, enter, celebrate, ring, liveValidate, counter } from './ui.js';
 
 const CATS = [['إلكترونيات', 'var(--brand)'], ['بطاقات ومفاتيح', 'var(--coral)'], ['ملابس وشنط', 'var(--ink)'], ['كتب وأدوات', 'var(--lavender)'], ['أخرى', 'var(--neutral)']];
-const KEY = 'wadeea_item';
+const KEY = 'wadeea_item', DKEY = 'wadeea_draft';
 const $ = (id) => document.getElementById(id);
-let cat = '', blob = null;
+let cat = '', blob = null, prevUrl = '';
 
 $('chips').innerHTML = CATS.map(([c, d]) => `<button type="button" class="chip" aria-pressed="false" data-c="${c}"><span class="dot" style="background:${d}"></span>${c}</button>`).join('');
 $('chips').addEventListener('click', (e) => {
   const b = e.target.closest('.chip'); if (!b) return;
   cat = b.dataset.c;
   document.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-  err('cat', '');
+  err('cat', ''); saveDraft();
 });
+
+// ---------- Drafts (text only, never the photo) ----------
+function saveDraft() { try { sessionStorage.setItem(DKEY, JSON.stringify({ name: $('name').value, desc: $('desc').value, loc: $('loc').value, cat })); } catch {} }
+function clearDraft() { try { sessionStorage.removeItem(DKEY); } catch {} }
+function pickCat(c) { cat = c; document.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.c === c))); }
+try {
+  const d = JSON.parse(sessionStorage.getItem(DKEY) || 'null');
+  if (d && (d.name || d.desc || d.loc || d.cat) && !sessionStorage.getItem(KEY)) {
+    $('name').value = d.name || ''; $('desc').value = d.desc || ''; $('loc').value = d.loc || ''; if (d.cat) pickCat(d.cat);
+    toast('رجّعنا لك اللي كتبته. كمّل من وين وقفت.', { ms: 3000 });
+  }
+} catch {}
+['name', 'desc', 'loc'].forEach((id) => $(id).addEventListener('input', saveDraft));
+counter('name'); counter('desc');
+
+const rules = {
+  name: () => ($('name').value.trim().length >= 2 ? '' : 'اكتب اسم الغرض (حرفين على الأقل).'),
+  desc: () => ($('desc').value.trim().length >= 5 ? '' : 'اكتب وصف مختصر (٥ حروف على الأقل).'),
+  loc: () => ($('loc').value.trim().length >= 2 ? '' : 'اكتب وين لقيته.')
+};
+liveValidate(rules, err);
 
 function err(id, msg) {
   const m = $(id + '-e'), f = $(id); m.hidden = !msg; m.textContent = msg;
@@ -33,20 +55,22 @@ async function compress(file) {
   return out.size <= 500 * 1024 ? out : null;
 }
 
+function clearPhoto() { blob = null; if (prevUrl) URL.revokeObjectURL(prevUrl); prevUrl = ''; $('preview-wrap').hidden = true; $('preview').removeAttribute('src'); }
+$('photo-rm').addEventListener('click', () => { clearPhoto(); $('photo').value = ''; $('photo').focus(); toast('تم حذف الصورة.', { ms: 1800 }); });
 $('photo').addEventListener('change', async (e) => {
-  const f = e.target.files[0]; blob = null; $('preview').hidden = true; err('photo', '');
+  const f = e.target.files[0]; clearPhoto(); err('photo', '');
   if (!f) return;
   if (!f.type.startsWith('image/')) return err('photo', 'اختر ملف صورة.');
   try {
     blob = await compress(f);
     if (!blob) return err('photo', 'الصورة كبيرة. جرّب صورة ثانية.');
-    $('preview').src = URL.createObjectURL(blob); $('preview').hidden = false;
+    prevUrl = URL.createObjectURL(blob); $('preview').src = prevUrl; $('preview-wrap').hidden = false;
   } catch { err('photo', 'ما قدرنا نقرأ الصورة. جرّب ثانية.'); }
 });
 
 // ---------- Step 2: open the locker ----------
 const LID = 'WD-01';
-let item = null, expiresAt = 0, timers = [], codeShown = false;
+let item = null, expiresAt = 0, total = 300, timers = [], codeShown = false, curCode = '';
 const MSG = {
   busy: 'الصندوق مشغول الحين. جرّب بعد دقيقة.',
   offline: 'الصندوق غير متصل. جرّب بعد شوي، أو سلّم الغرض لمكتب شؤون الطلاب.',
@@ -61,7 +85,11 @@ function setStep(n) {
   });
 }
 function stopAll() { timers.forEach(clearInterval); timers = []; }
-function showSaved(it) { item = it; $('form').hidden = true; $('open').hidden = false; setStep(2); startPolling(); }
+function showSaved(it, fresh) {
+  item = it; $('form').hidden = true; $('open').hidden = false; setStep(2); startPolling();
+  enter($('open'), { focus: fresh });
+  if (fresh) toast('تم حفظ الوصف. باقي خطوة وحدة!');
+}
 
 async function pollLocker() {
   const { data } = await supabase.from('locker_status').select('*').eq('id', LID).maybeSingle();
@@ -75,18 +103,20 @@ async function pollLocker() {
 
 function drawCode(code) {
   $('code').innerHTML = [...code].map((d) => `<span class="code-digit">${d}</span>`).join('');
-  $('code').setAttribute('aria-label', 'الرمز ' + [...code].join(' '));
+  $('code').setAttribute('aria-label', 'الرمز ' + [...code].join(' ')); curCode = code;
 }
+bindCopy($('copy-code'), () => curCode);
 function tick() {
   const left = Math.max(0, Math.round((expiresAt - Date.now()) / 1000));
   $('timer').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-  $('timer').classList.toggle('low', left <= 30);
+  $('timer').classList.toggle('low', left <= 30); ring($('ring'), left, total);
   if (left === 0 && codeShown) expired();
 }
 function expired() {
   codeShown = false;
   $('code-box').hidden = true; $('open-msg').textContent = 'انتهت صلاحية الرمز.';
   $('show-t').textContent = 'اطلب رمز جديد'; $('show-code').hidden = false; $('show-code').disabled = false;
+  toast('انتهت صلاحية الرمز. اطلب رمز جديد.', { type: 'err' });
 }
 
 async function pollDeposit() {
@@ -97,7 +127,7 @@ async function pollDeposit() {
   if (d.status === 'available') return finish(d.ref);
   if (d.status === 'expired') { stopAll(); sessionStorage.removeItem(KEY); $('open-msg').textContent = 'انتهت صلاحية الطلب. ابدأ من جديد.'; $('show-code').hidden = true; return; }
   if (d.status === 'depositing') {
-    $('show-code').hidden = true; $('code-box').hidden = false; codeShown = false; $('timer').hidden = true;
+    $('show-code').hidden = true; $('code-box').hidden = false; codeShown = false; $('ring').hidden = true;
     $('live-st').textContent = lk && lk.door_state === 'closed' ? 'نوثّق الإيداع…' : 'الصندوق مفتوح. حط الغرض وسكّر الباب.';
   } else if (codeShown) {
     $('live-st').textContent = 'بانتظار الرمز';
@@ -108,37 +138,40 @@ function startPolling() {
   timers.push(setInterval(pollDeposit, 2000), setInterval(tick, 1000));
 }
 function finish(ref) {
+  if (!$('done').hidden) return;
   stopAll(); sessionStorage.removeItem(KEY);
   $('open').hidden = true; $('done').hidden = false; $('ref').textContent = ref; setStep(3);
   document.querySelectorAll('#stepper li').forEach((li) => li.classList.add('done'));
+  enter($('done')); toast('تم الإيداع. الله يجزاك خير!'); celebrate(document.querySelector('#done .ok-badge'));
 }
 
 $('show-code').addEventListener('click', async () => {
-  const btn = $('show-code'); btn.disabled = true; $('open-msg').textContent = '';
+  const btn = $('show-code'); busy(btn, true); $('open-msg').textContent = '';
   const { data, error } = await supabase.rpc('request_deposit_code', { p_item_id: item.item_id, p_token: item.token });
-  if (error) { btn.disabled = false; $('open-msg').textContent = 'تعذّر الاتصال. حاول مرة ثانية.'; return; }
-  if (data.error) { btn.disabled = false; $('open-msg').textContent = MSG[data.error] || 'صار خطأ. حاول مرة ثانية.'; return; }
-  drawCode(data.code); expiresAt = new Date(data.expires_at).getTime(); codeShown = true;
-  $('timer').hidden = false; $('live-st').textContent = 'بانتظار الرمز';
-  $('code-box').hidden = false; btn.hidden = true; tick();
+  if (error) { busy(btn, false); $('open-msg').textContent = 'تعذّر الاتصال. حاول مرة ثانية.'; toast('تعذّر الاتصال. حاول مرة ثانية.', { type: 'err' }); return; }
+  if (data.error) { busy(btn, false); $('open-msg').textContent = MSG[data.error] || 'صار خطأ. حاول مرة ثانية.'; toast(MSG[data.error] || 'صار خطأ. حاول مرة ثانية.', { type: 'err' }); return; }
+  busy(btn, false);
+  drawCode(data.code); expiresAt = new Date(data.expires_at).getTime(); total = Math.max(1, Math.round((expiresAt - Date.now()) / 1000)); codeShown = true;
+  $('ring').hidden = false; $('live-st').textContent = 'بانتظار الرمز';
+  $('code-box').hidden = false; btn.hidden = true; tick(); toast('هذا رمزك. اكتبه على الصندوق.', { ms: 2600 });
 });
 
-try { const s = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (s && configured) showSaved(s); } catch {}
+try { const s = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (s && configured) showSaved(s, false); } catch {}
 
 $('form').addEventListener('submit', async (e) => {
   e.preventDefault(); err('form', '');
   const v = { name: $('name').value.trim(), desc: $('desc').value.trim(), loc: $('loc').value.trim() };
   let bad = null;
-  const chk = (id, ok, msg) => { err(id, ok ? '' : msg); if (!ok && !bad) bad = id; };
-  chk('name', v.name, 'اكتب اسم الغرض.');
-  chk('cat', cat, 'اختر نوع الغرض.');
-  chk('desc', v.desc, 'اكتب وصف مختصر.');
-  chk('loc', v.loc, 'اكتب وين لقيته.');
-  chk('photo', blob, 'أضف صورة للغرض.');
-  if (bad) return ($(bad) || document.querySelector('.chip')).focus();
+  const chk = (id, msg) => { err(id, msg); if (msg) { shake($(id + '-e').parentElement); if (!bad) bad = id; } };
+  chk('name', rules.name());
+  chk('cat', cat ? '' : 'اختر نوع الغرض.');
+  chk('desc', rules.desc());
+  chk('loc', rules.loc());
+  chk('photo', blob ? '' : 'أضف صورة للغرض.');
+  if (bad) { toast('فيه حقول تحتاج تعبئة.', { type: 'err', ms: 2800 }); return ($(bad) || document.querySelector('.chip')).focus(); }
   if (!configured) return err('form', 'الموقع غير مربوط بـ Supabase بعد. عدّل js/supabase.js.');
 
-  const btn = $('submit'); btn.disabled = true; $('submit-t').textContent = 'جاري الحفظ…';
+  const btn = $('submit'); busy(btn, true); $('submit-t').textContent = 'جاري الحفظ…';
   try {
     const path = `${crypto.randomUUID()}.jpg`;
     const up = await supabase.storage.from('item-photos').upload(path, blob, { contentType: 'image/jpeg' });
@@ -146,9 +179,9 @@ $('form').addEventListener('submit', async (e) => {
     const { data, error } = await supabase.rpc('create_item', { p_name: v.name, p_category: cat, p_description: v.desc, p_found_location: v.loc, p_photo_path: path });
     if (error) throw error;
     sessionStorage.setItem(KEY, JSON.stringify(data));
-    showSaved(data);
+    clearDraft(); showSaved(data, true); busy(btn, false);
   } catch {
     err('form', 'ما انحفظ الغرض. تأكد من الاتصال وحاول مرة ثانية.');
-    btn.disabled = false; $('submit-t').textContent = 'التالي: افتح الصندوق';
+    busy(btn, false); $('submit-t').textContent = 'التالي: افتح الصندوق'; shake($('form-e')); toast('ما انحفظ الغرض. حاول مرة ثانية.', { type: 'err' });
   }
 });
