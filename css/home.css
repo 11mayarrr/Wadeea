@@ -126,3 +126,4 @@ h2{font-size:28px}
 }
 
 .hero .glow-bg{top:-20px}
+.empty{color:var(--text-2);padding:var(--s-4) 0}
