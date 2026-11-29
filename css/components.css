@@ -1,7 +1,7 @@
 /* Buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-2);min-height:54px;min-width:var(--tap);padding-inline:var(--s-5);border-radius:var(--r-pill);border:2px solid transparent;font:inherit;font-size:16px;font-weight:600;cursor:pointer;text-decoration:none;transition:transform .15s,background .15s}
 .btn:hover{transform:translateY(-2px)}
-.btn-primary{background:var(--brand);color:#fff;box-shadow:0 14px 30px -12px rgba(109,59,245,.7)}
+.btn-primary{background:var(--brand);color:#fff;box-shadow:0 14px 30px -12px rgba(91,43,217,.7)}
 .btn-primary:hover{background:var(--brand-hover);color:#fff}
 .btn-secondary{background:var(--glass);color:var(--brand);border-color:var(--lavender)}
 .btn-ghost{background:#fff;color:var(--ink);border-color:var(--line-solid)}
@@ -37,12 +37,12 @@
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(21,128,61,.5)}100%{box-shadow:0 0 0 8px rgba(21,128,61,0)}}
 
 /* Glass card */
-.glass{background:rgba(238,232,255,.6);border:1px solid rgba(201,184,255,.6);border-radius:var(--r-md);padding:var(--s-5);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .2s}
+.glass{background:rgba(221,211,250,.65);border:1px solid rgba(164,141,240,.7);border-radius:var(--r-md);padding:var(--s-5);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .2s}
 .glass:hover{transform:translateY(-2px)}
 
 /* Locker card (wallet pass) */
 .locker{position:relative;overflow:hidden;border-radius:var(--r-lg);padding:var(--s-5);background:var(--ink);color:#fff;display:flex;flex-direction:column;gap:var(--s-4)}
-.locker::before{content:"";position:absolute;inset-inline-end:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(closest-side,rgba(139,92,246,.7),rgba(236,72,153,.25) 60%,transparent);pointer-events:none}
+.locker::before{content:"";position:absolute;inset-inline-end:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(closest-side,rgba(124,58,237,.7),rgba(219,39,119,.25) 60%,transparent);pointer-events:none}
 .locker>*{position:relative}
 .locker-top{display:flex;justify-content:space-between;align-items:center}
 .locker-id{font-family:var(--font-display);font-weight:700;font-size:28px}

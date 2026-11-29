@@ -12,6 +12,6 @@ img,svg{max-width:100%}
 .glow-word{font-family:var(--font-script);font-weight:700;background:var(--glow);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .glow-bg{position:absolute;inset-inline-end:-80px;top:-120px;width:340px;height:300px;border-radius:50%;pointer-events:none;
-  background:radial-gradient(closest-side,rgba(139,92,246,.35),rgba(236,72,153,.18) 55%,rgba(255,255,255,0));filter:blur(10px);animation:drift 14s ease-in-out infinite alternate}
+  background:radial-gradient(closest-side,rgba(124,58,237,.35),rgba(219,39,119,.18) 55%,rgba(255,255,255,0));filter:blur(10px);animation:drift 14s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translate(30px,20px) scale(1.08)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
