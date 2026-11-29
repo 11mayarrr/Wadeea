@@ -47,10 +47,29 @@
   <div class="cta"><button class="btn btn-primary btn-cta" id="submit" type="submit"><span id="submit-t">التالي: افتح الصندوق</span><span class="btn-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></button></div>
 </form>
 
-<section id="saved" hidden>
-  <span class="script">تم حفظ الوصف.</span>
-  <h1>رقم الغرض <span class="numeral" id="ref"></span></h1>
-  <p class="hint">الخطوة التالية (فتح الصندوق) تجي في المرحلة 5.</p>
+<section id="open" hidden>
+  <div><span class="script">قرّبنا.</span><h1>اتجه للصندوق</h1></div>
+  <div class="locker" id="locker">
+    <div class="locker-top"><span class="locker-id" id="lk-id">WD-01</span><span class="pill" id="lk-pill" role="status"><span class="dot"></span><span id="lk-st">...</span></span></div>
+    <span class="locker-loc" id="lk-loc"></span>
+    <span class="locker-hint" id="lk-hint"></span>
+  </div>
+  <p class="hint" id="open-msg" role="status"></p>
+
+  <div id="code-box" hidden>
+    <div class="code" id="code" role="img"></div>
+    <div class="code-timer" id="timer">5:00</div>
+    <ol class="steps"><li>اكتب الرمز على الصندوق</li><li>افتح الباب</li><li>حط الغرض</li><li>سكّر الباب</li></ol>
+    <p class="live-st" id="live-st" role="status"></p>
+  </div>
+  <button class="btn btn-primary btn-cta" id="show-code" type="button"><span id="show-t">أظهر الرمز</span><span class="btn-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></button>
+</section>
+
+<section id="done" hidden>
+  <span class="script">تم الإيداع.</span>
+  <h1>شكراً لك! <span class="numeral" id="ref"></span></h1>
+  <p class="hint">شاشة الإنهاء الكاملة تجي في المرحلة 7.</p>
+  <a class="btn btn-secondary btn-cta" href="index.html">الرئيسية</a>
 </section>
 </main>
 </div>
