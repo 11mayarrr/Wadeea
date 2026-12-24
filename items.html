@@ -3,40 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="تصفّح الأغراض المودعة في صناديق وديعة.">
-<meta name="theme-color" content="#20115E">
+<title>الأغراض، وديعة</title>
+<meta name="description" content="الأغراض اللي وصلت صندوق وديعة ومكتب المفقودات.">
+<meta name="theme-color" content="#FFFEFB">
 <meta property="og:title" content="وديعة">
-<meta property="og:description" content="تصفّح الأغراض المودعة في صناديق وديعة.">
+<meta property="og:description" content="الأغراض اللي وصلت صندوق وديعة ومكتب المفقودات.">
 <meta property="og:locale" content="ar_SA">
 <link rel="icon" type="image/svg+xml" href="assets/logo/wadeea-icon.svg">
-<title>وديعة · الأغراض</title>
 <link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/thmanyah.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/components.css">
-<link rel="stylesheet" href="css/home.css">
 <link rel="stylesheet" href="css/items.css">
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="index.html" aria-label="وديعة، الرئيسية"><img src="assets/logo/wadeea-full.svg" alt="" width="85" height="36"></a>
-  <nav class="top-nav" aria-label="الرئيسي"><a href="items.html" aria-current="page">الأغراض</a><a href="index.html#how">كيف تشتغل</a><a href="index.html#locker">الصناديق</a></nav>
-  <a class="top-login" href="found.html">سلّم غرض</a>
+<header class="top wrap">
+  <a class="brand" href="index.html" aria-label="وديعة، الرئيسية"><img src="assets/logo/wadeea-full.svg" alt="" width="80" height="34"></a>
+  <nav aria-label="الرئيسي"><a href="items.html" aria-current="page">الأغراض</a><a href="index.html#how">كيف تشتغل</a><a href="index.html#faq">أسئلة</a></nav>
+  <a class="top-mine" href="claim.html">طلبي</a>
+  <a class="btn btn-small btn-primary" href="found.html">سلّم غرض</a>
 </header>
-<main class="wrap">
-  <span class="script kicker">لقينا مؤخراً.</span>
-  <h1>الأغراض اللي في الصناديق</h1>
-  <form class="search" role="search" id="sf">
-    <label for="q" class="sr-only">ابحث بالاسم</label>
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
-    <input id="q" type="search" placeholder="سماعة، بطاقة جامعية، مفتاح…" autocomplete="off">
-  </form>
-  <div class="filters" id="filters" role="group" aria-label="النوع"></div>
-  <p class="hint count" id="count" role="status"></p>
-  <div class="grid" id="grid"></div>
-  <div class="state" id="state"></div>
+<main class="wrap list">
+  <h1>وش ضاع منك؟</h1>
+  <form class="search" role="search" id="sf"><label for="q" class="sr-only">اسم الغرض أو مكانه</label><input id="q" type="search" placeholder="اسم الغرض أو المكان" autocomplete="off" enterkeyhint="search"><button class="btn btn-primary" type="submit">دوّر</button></form>
+  <div class="chips" id="filters" role="group" aria-label="النوع"></div>
+  <p class="hint" id="count" role="status"></p>
+  <ul class="items" id="grid"></ul>
+  <div id="state"></div>
 </main>
-<nav class="bottom-nav" aria-label="التنقل الرئيسي">
-  <a href="index.html">الرئيسية</a><a href="items.html" aria-current="page">الأغراض</a><a href="found.html">سلّم غرض</a>
+<footer class="foot"><div class="wrap">
+  <img src="assets/logo/wadeea-full.svg" alt="وديعة" width="80" height="34">
+  <nav aria-label="روابط"><a href="items.html">الأغراض</a><a href="found.html">سلّم غرض</a><a href="claim.html">طلبي</a><a href="index.html#faq">أسئلة</a><a href="admin.html">دخول المشرف</a></nav>
+</div></footer>
+<nav class="tabbar" aria-label="التنقل">
+  <a href="index.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>الرئيسية</a><a href="items.html" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>الأغراض</a><a href="found.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>سلّم غرض</a><a href="claim.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-4 4-6 7.5-6s6.300 2 7.500 6"/></svg>طلبي</a>
 </nav>
 <script type="module" src="js/items.js"></script>
 </body>

@@ -1,72 +1,37 @@
-// Home: reads public_items + locker_status from Supabase; falls back to mock data until js/supabase.js is configured.
-import { supabase, configured, photoUrl, isRealPhoto } from './supabase.js';
-import { categoryPhoto } from './icons.js';
-
-const steps = [
-  { n: '01', t: 'صف الغرض', d: 'اسمه ونوعه ووين لقيته. التفاصيل الدقيقة تخليها لصاحبه يثبت فيها إنه له.' },
-  { n: '02', t: 'خذ رمز الصندوق', d: 'يطلع لك رمز من 4 أرقام، يشتغل 5 دقايق.' },
-  { n: '03', t: 'حطّه في الخانة', d: 'اكتب الرمز على الصندوق، حط الغرض، وسكّر الباب. خلاص.' }
-];
-const CATS = ['إلكترونيات', 'بطاقات ومفاتيح', 'ملابس وشنط', 'كتب وأدوات'];
-const grads = [
-  'radial-gradient(circle at 40% 35%,#8A8A90,#2E2E33 75%)', 'radial-gradient(circle at 40% 35%,#fff,#D4D0E0 70%)', 'var(--coral)',
-  'radial-gradient(circle at 40% 35%,#A0A0A6,#3C3C42 75%)', 'radial-gradient(circle at 40% 35%,#E6DDFF,#8B6CF6 75%)',
-  'radial-gradient(circle at 40% 35%,#5A6890,#1E2645 75%)', 'radial-gradient(circle at 40% 35%,#FFD9B8,#F2A066 75%)'
-];
-const sizes = [96, 120, 144, 168, 200, 160, 132, 104];
-const mock = {
-  items: ['شاحن لابتوب', 'سماعة بيضاء', 'مفتاح سيارة', 'بطاقة جامعية', 'مطارة ماء', 'جاكيت كحلي', 'نظارة شمسية', 'كتاب']
-    .map((name, i) => ({ name, category: CATS[i % 4] })),
-  locker: { id: 'WD-01', location: 'مبنى 3 · الدور الأرضي', location_hint: 'جنب مدخل المكتبة', online: true, busy: false }
-};
+// Home: the live box, the latest items, and a reminder for an unfinished deposit or a claim.
+import { supabase, configured, readBox, NOT_LINKED } from './supabase.js';
+import { mountBox, setBox, boxState, fromStatus } from './box.js';
+import { itemCard } from './cards.js';
+import { myClaims, savedDeposit } from './mine.js';
 
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const bx = mountBox($('bx'));
 
-async function load() {
-  if (!configured) return mock;
-  const [items, lockers] = await Promise.all([
-    supabase.from('public_items').select('id,ref,name,category,photo_path,deposited_at').order('deposited_at', { ascending: false }).limit(60),
-    supabase.from('locker_status').select('*').eq('id', 'WD-01').maybeSingle()
-  ]);
-  if (items.error || lockers.error) throw items.error || lockers.error;
-  return { items: items.data, locker: lockers.data || mock.locker, real: true };
+async function box() {
+  let d = null;
+  try { d = await readBox(); } catch {}
+  const s = boxState(d);
+  setBox(bx, fromStatus(d));
+  $('lk-pill').className = 'pill ' + s.c; $('lk-t').textContent = s.t;
+  $('lk-loc').textContent = d ? [d.location, d.location_hint].filter(Boolean).join('، ') : configured ? '' : NOT_LINKED;
 }
 
-function render({ items, locker, real }) {
-  $('steps').innerHTML = steps.map((s) => `<li><span class="numeral">${s.n}</span><div><h3>${s.t}</h3><p>${s.d}</p></div></li>`).join('');
-
-  $('cats').innerHTML = CATS.map((t, i) => {
-    const n = items.filter((x) => x.category === t).length;
-    return `<a class="cat${i === 0 ? ' on' : ''}" href="items.html?cat=${encodeURIComponent(t)}"><span class="cat-n">0${i + 1}/</span><span class="cat-t">${t}</span><span class="cat-c">${n} غرض</span></a>`;
-  }).join('');
-
-  const recent = items.slice(0, 8);
-  $('recent').innerHTML = recent.length
-    ? recent.map((r, i) => {
-        const hasPhoto = real && isRealPhoto(r.photo_path);
-        const bg = `url('${hasPhoto ? photoUrl(r.photo_path) : categoryPhoto(r.category)}') center/cover, ${grads[i % grads.length]}`;
-        return `<a href="items.html" class="bubble" aria-label="${esc(r.name)}" title="${esc(r.name)}" style="--s:${sizes[i % sizes.length]}px;background:${bg}"></a>`;
-      }).join('')
-    : '<p class="empty">ما فيه أغراض الحين. كن أول من يسلّم غرض!</p>';
-  if ($('avail-n')) $('avail-n').textContent = real ? items.length : '—';
-  $('see-all').textContent = `شوف الكل (${items.length})`;
-
-  const line = recent.map((r) => esc(r.name)).slice(0, 7).join(' <i aria-hidden="true">●</i> ') || 'ما فيه أغراض بعد';
-  $('ticker').innerHTML = `<span>${line} <i aria-hidden="true">●</i> </span><span aria-hidden="true">${line} <i>●</i> </span>`;
-
-  $('lk-id').textContent = locker.id;
-  $('lk-loc').textContent = locker.location || '';
-  $('lk-hint').textContent = locker.location_hint || '';
-  const state = !locker.online ? ['غير متصل', ''] : locker.busy ? ['مشغول الحين', 'pill-pending'] : ['متاح للتسليم', 'pill-ok live'];
-  const pill = $('lk-status');
-  pill.className = `pill ${state[1]}`;
-  $('lk-status-t').textContent = state[0];
-  $('locker').classList.toggle('offline', !locker.online);
+async function recent() {
+  const empty = (t, p, btn = '') => { $('recent').innerHTML = ''; $('recent-empty').innerHTML = `<div class="empty"><h3>${t}</h3><p>${p}</p>${btn}</div>`; };
+  if (!configured) return empty('الموقع ما انربط للحين', NOT_LINKED);
+  const { data, error } = await supabase.from('public_items').select('*').order('deposited_at', { ascending: false }).limit(3);
+  if (error) return empty('ما قدرنا نحمّل الأغراض', 'تأكد من النت، وحدّث الصفحة.');
+  if (!data.length) return empty('ما فيه أغراض الحين', 'أول ما يوصل غرض للصندوق يطلع هنا.', '<a class="btn btn-small" href="found.html">سلّم غرض لقيته</a>');
+  $('recent').innerHTML = data.slice(0, 3).map(itemCard).join('');
 }
 
-load().then(render).catch((e) => {
-  console.error(e);
-  render(mock);
-  $('recent').insertAdjacentHTML('afterend', '<p class="empty" role="alert">تعذّر تحميل البيانات، نعرض بيانات تجريبية.</p>');
-});
+function resume() {
+  const dep = savedDeposit(), claims = myClaims();
+  if (!dep && !claims.length) return;
+  $('resume').hidden = false;
+  $('resume').href = dep ? 'found.html' : 'claim.html';
+  $('resume').innerHTML = dep ? '<b>باقي تحط الغرض في الصندوق</b><span>كمّل</span>' : `<b>${claims.length > 1 ? 'عندك طلبات استلام' : 'عندك طلب استلام'}</b><span>شوف وين وصل</span>`;
+}
+
+resume(); box(); recent();
+if (configured) setInterval(() => { if (!document.hidden) box(); }, 5000);

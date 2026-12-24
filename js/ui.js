@@ -1,4 +1,4 @@
-// Shared UI helpers: toast (aria-live), busy buttons, shake, copy, confetti, step enter, countdown ring, live validation.
+// Shared UI helpers: toast (aria-live), busy buttons, shake, confetti, step enter, live validation.
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const CHECK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const WARN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 7v6M12 17h.01"/></svg>';
@@ -31,24 +31,6 @@ export function shake(el) {
   setTimeout(() => el.classList.remove('shake'), 600);
 }
 
-export async function copyText(text) {
-  try { await navigator.clipboard.writeText(text); return true; } catch {}
-  try {
-    const t = document.createElement('textarea');
-    t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0;top:0';
-    document.body.appendChild(t); t.select();
-    const ok = document.execCommand('copy'); t.remove(); return ok;
-  } catch { return false; }
-}
-export function bindCopy(btn, getText) {
-  const label = btn.querySelector('span'), orig = label.textContent;
-  btn.addEventListener('click', async () => {
-    const ok = await copyText(getText());
-    toast(ok ? 'تم نسخ الرمز' : 'ما قدرنا ننسخ. انسخ الرمز يدوياً.', { type: ok ? 'ok' : 'err', ms: 2200 });
-    if (ok) { label.textContent = 'تم النسخ'; btn.classList.add('copied'); setTimeout(() => { label.textContent = orig; btn.classList.remove('copied'); }, 1800); }
-  });
-}
-
 // Animated section change: fade/slide in, scroll to top, move focus to the heading.
 export function enter(sec, { focus = true } = {}) {
   sec.classList.remove('step-in'); void sec.offsetWidth; sec.classList.add('step-in');
@@ -65,7 +47,7 @@ export function celebrate(anchor) {
   const box = document.createElement('div');
   box.className = 'confetti'; box.setAttribute('aria-hidden', 'true');
   box.style.left = r.left + r.width / 2 + 'px'; box.style.top = r.top + r.height / 2 + 'px';
-  const cols = ['var(--brand)', 'var(--lavender)', 'var(--glow-1)', 'var(--glow-2)', 'var(--glow-3)', 'var(--ok)'];
+  const cols = ['var(--brand)', 'var(--lavender)', 'var(--glass)'];
   for (let i = 0; i < 22; i++) {
     const a = (i / 22) * Math.PI * 2 + Math.random() * 0.4, d = 70 + Math.random() * 90, s = 6 + Math.random() * 6;
     const p = document.createElement('i');
@@ -74,13 +56,6 @@ export function celebrate(anchor) {
   }
   document.body.appendChild(box);
   setTimeout(() => box.remove(), 1800);
-}
-
-// Countdown ring: <div class="ring"><svg>..<circle class="ring-fg" pathLength="1">..</svg>...</div>
-export function ring(el, left, total) {
-  const fg = el.querySelector('.ring-fg');
-  if (fg) fg.style.strokeDashoffset = String(1 - Math.max(0, Math.min(1, left / (total || 300))));
-  el.classList.toggle('low', left <= 30);
 }
 
 // Inline validation: rules = {fieldId: () => 'message' | ''}; validates on blur, re-checks while typing once invalid.

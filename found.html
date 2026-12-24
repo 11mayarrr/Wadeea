@@ -3,88 +3,69 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="سلّم غرض لقيته في صندوق وديعة بثلاث خطوات.">
-<meta name="theme-color" content="#20115E">
+<title>سلّم غرض، وديعة</title>
+<meta name="description" content="سلّم غرض لقيته في صندوق وديعة.">
+<meta name="theme-color" content="#FFFEFB">
 <meta property="og:title" content="وديعة">
-<meta property="og:description" content="سلّم غرض لقيته في صندوق وديعة بثلاث خطوات.">
+<meta property="og:description" content="سلّم غرض لقيته في صندوق وديعة.">
 <meta property="og:locale" content="ar_SA">
 <link rel="icon" type="image/svg+xml" href="assets/logo/wadeea-icon.svg">
-<title>وديعة · سلّم غرض</title>
 <link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/thmanyah.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/components.css">
-<link rel="stylesheet" href="css/found.css">
+<link rel="stylesheet" href="css/flow.css">
 </head>
 <body>
-<div class="wrap">
-<header class="bar">
-  <a class="icon-btn" href="index.html" aria-label="رجوع"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
-  <span class="bar-t">سلّم غرض · خطوة <span id="stepn">1</span> من 3</span>
-</header>
-<ol class="stepper" aria-label="الخطوات" id="stepper"><li aria-current="step">الوصف</li><li>فتح الصندوق</li><li>تم</li></ol>
+<header class="bar wrap"><a class="icon-btn" href="index.html" aria-label="رجوع"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a><span>سلّم غرض</span></header>
+<main class="wrap">
+<form id="form" class="flow" novalidate>
+  <div><h1>وش لقيت؟</h1><p class="hint">دقيقة وحدة، وبعدها تاخذ رمز الصندوق.</p></div>
+  <div class="notice" id="box-note" role="status" hidden><b id="box-note-t"></b><p id="box-note-p"></p></div>
 
-<main>
-<form id="form" novalidate>
-  <div><span class="script">خطوة سهلة.</span><h1>وش الغرض اللي لقيته؟</h1></div>
-
-  <div class="field"><label class="label" for="name">اسم الغرض <small>(مطلوب)</small></label>
-    <input id="name" class="input" maxlength="80" autocomplete="off" aria-describedby="name-h name-e">
-    <span class="counter" id="name-c" aria-hidden="true"></span>
-    <span class="hint" id="name-h">لا تكتب التفاصيل الدقيقة (اللون الداخلي، الملصقات). نسأل عنها صاحبه نتأكد إنه له.</span>
-    <span class="error-msg" id="name-e" hidden></span></div>
-
-  <fieldset class="field cat"><legend class="label">النوع <small>(مطلوب)</small></legend>
-    <div class="chips" id="chips"></div>
-    <span class="error-msg" id="cat-e" hidden></span></fieldset>
-
-  <div class="field"><label class="label" for="desc">وصف مختصر <small>(مطلوب)</small></label>
-    <textarea id="desc" class="textarea" maxlength="500" aria-describedby="desc-e"></textarea>
-    <span class="counter" id="desc-c" aria-hidden="true"></span>
-    <span class="error-msg" id="desc-e" hidden></span></div>
-
-  <div class="field"><label class="label" for="loc">وين لقيته؟ <small>(مطلوب)</small></label>
-    <input id="loc" class="input" maxlength="120" placeholder="مثال: جنب المكتبة" autocomplete="off" aria-describedby="loc-e">
-    <span class="error-msg" id="loc-e" hidden></span></div>
-
-  <div class="field"><label class="label" for="photo">صورة الغرض <small>(مطلوبة)</small></label>
-    <input id="photo" class="input file" type="file" accept="image/*" aria-describedby="photo-e">
-    <div class="preview-wrap" id="preview-wrap" hidden><img id="preview" class="preview" alt="معاينة الصورة"><button type="button" class="preview-rm" id="photo-rm" aria-label="إزالة الصورة"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="field"><span class="label" id="photo-l">صورة الغرض</span>
+    <label class="shoot" for="photo" id="shoot"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg><span>صوّره أو اختر صورة</span></label>
+    <input id="photo" class="sr-only" type="file" accept="image/*" aria-labelledby="photo-l" aria-describedby="photo-e">
+    <div class="shot" id="preview-wrap" hidden><img id="preview" alt="الصورة بعد التمويه"><button type="button" class="icon-btn" id="photo-rm" aria-label="حذف الصورة"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><p class="hint">الناس يشوفونها كذا، مموّهة.</p></div>
     <span class="error-msg" id="photo-e" hidden></span></div>
 
+  <div class="field"><label class="label" for="name">اسم الغرض</label>
+    <input id="name" class="input" maxlength="80" autocomplete="off" placeholder="مثل: سماعة" aria-describedby="name-e"><span class="error-msg" id="name-e" hidden></span></div>
+
+  <fieldset class="field"><legend class="label" style="margin-bottom:8px;padding:0">نوعه</legend>
+    <div class="chips" id="chips"></div><span class="error-msg" id="cat-e" hidden></span></fieldset>
+
+  <div class="field"><label class="label" for="loc">وين لقيته؟</label>
+    <input id="loc" class="input" maxlength="120" placeholder="مثل: جنب المكتبة" autocomplete="off" aria-describedby="loc-e"><span class="error-msg" id="loc-e" hidden></span></div>
+
+  <div class="field"><label class="label" for="desc">وصفه بالتفصيل</label>
+    <span class="hint" id="desc-h">ما يشوفه إلا المشرف. اكتب شي يعرفه صاحبه: خدش، ملصق، لون من داخل.</span>
+    <textarea id="desc" class="textarea" maxlength="500" aria-describedby="desc-h desc-e"></textarea><span class="counter" id="desc-c" aria-hidden="true"></span><span class="error-msg" id="desc-e" hidden></span></div>
+
   <span class="error-msg" id="form-e" role="alert" hidden></span>
-  <div class="cta"><button class="btn btn-primary btn-cta" id="submit" type="submit"><span id="submit-t">التالي: افتح الصندوق</span><span class="btn-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></button></div>
+  <button class="btn btn-primary btn-block" id="submit" type="submit"><span id="submit-t">احفظ وخذني للصندوق</span></button>
 </form>
 
-<section id="open" hidden>
-  <div><span class="script">قرّبنا.</span><h1>اتجه للصندوق</h1></div>
-  <div class="locker" id="locker">
-    <div class="locker-top"><span class="locker-id" id="lk-id">WD-01</span><span class="pill" id="lk-pill" role="status"><span class="dot"></span><span id="lk-st">...</span></span></div>
-    <span class="locker-loc" id="lk-loc"></span>
-    <span class="locker-hint" id="lk-hint"></span>
+<section id="open" class="stage" hidden>
+  <div class="stage-main">
+    <h1 id="open-h">روح للصندوق</h1>
+    <p class="where"><b id="lk-loc">مكان الصندوق</b><span id="lk-hint"></span></p>
+    <div class="notice" id="open-msg" role="status" hidden><b></b><p></p></div>
+    <div id="code-box" hidden><div class="code" id="code" role="img"></div><div class="left"><i id="left-bar"></i></div><p class="left-t">باقي <b id="left-t">5:00</b></p></div>
+    <button class="btn btn-primary btn-block" id="show-code" type="button">أنا عند الصندوق، عطني الرمز</button>
+    <ol class="todo" id="todo"><li>اكتب الرمز على الصندوق وافتح الباب</li><li>حط الغرض وسكّر الباب</li><li>الصندوق يصوّر الغرض ويحفظه</li></ol>
+    <button class="link" id="cancel" type="button">ابدأ بغرض ثاني</button>
   </div>
-  <p class="hint" id="open-msg" role="status"></p>
-
-  <div id="code-box" hidden>
-    <div class="code" id="code" role="img"></div>
-    <button class="btn btn-ghost copy-btn" id="copy-code" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>انسخ الرمز</span></button>
-    <div class="ring" id="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-bg" cx="50" cy="50" r="44"/><circle class="ring-fg" id="ring-fg" cx="50" cy="50" r="44" pathLength="1"/></svg><div class="code-timer" id="timer">5:00</div></div>
-    <ol class="steps"><li>اكتب الرمز على الصندوق</li><li>افتح الباب</li><li>حط الغرض</li><li>سكّر الباب</li></ol>
-    <p class="live-st" id="live-st" role="status"></p>
-  </div>
-  <button class="btn btn-primary btn-cta" id="show-code" type="button"><span id="show-t">أظهر الرمز</span><span class="btn-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></button>
+  <aside class="stage-box"><div id="bx"></div><span class="pill" id="lk-pill" role="status"><span class="dot"></span><span id="lk-t">نتصل بالصندوق</span></span></aside>
 </section>
 
-<section id="done" hidden>
-  <div class="ok-badge" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/></svg></div>
-  <span class="script">تم الإيداع.</span>
-  <h1>الغرض الحين في الصندوق</h1>
-  <p class="ref-line">رقم الغرض <span class="numeral" id="ref"></span></p>
-  <p class="hint">شكراً لك. صاحب الغرض يقدر يلاقيه ويستلمه من نفس الصندوق.</p>
-  <a class="btn btn-primary btn-cta" href="index.html"><span>الرئيسية</span><span class="btn-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></a>
-  <a class="btn btn-secondary btn-cta" href="found.html"><span>سلّم غرض ثاني</span><span class="btn-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></a>
+<section id="done" class="flow" hidden>
+  <h1>وصل الغرض. شكرًا لك.</h1>
+  <p class="big-ref"><span>رقم الغرض</span><b id="ref" dir="ltr"></b></p>
+  <p class="hint">صار ظاهر في صفحة الأغراض، وصاحبه يقدر يطلبه ويستلمه من نفس الصندوق.</p>
+  <div class="row"><a class="btn btn-primary" href="index.html">الرئيسية</a><a class="btn" href="found.html">سلّم غرض ثاني</a></div>
 </section>
 </main>
-</div>
 <script type="module" src="js/found.js"></script>
 </body>
 </html>

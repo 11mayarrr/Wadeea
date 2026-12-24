@@ -1,0 +1,8 @@
+/* خط ثمانية (font.thmanyah.com). الترخيص يمنع رفع ملفات الخط للتنزيل، فالملفات نفسها مو موجودة هنا.
+   الحين: يشتغل على أي جهاز مثبّت عليه الخط.
+   عشان يشتغل عند كل الزوار: نزّل الخط من font.thmanyah.com ثم شغّل  python3 tools/embed_thmanyah.py مجلد-الخط
+   السكربت يكتب هذا الملف من جديد والخط مدموج داخله. */
+@font-face{font-family:'Thmanyah Sans';font-weight:400;font-display:swap;src:local('thmanyah sans Regular'),local('thmanyahsans-Regular')}
+@font-face{font-family:'Thmanyah Sans';font-weight:500;font-display:swap;src:local('thmanyah sans Medium'),local('thmanyahsans-Medium')}
+@font-face{font-family:'Thmanyah Sans';font-weight:700;font-display:swap;src:local('thmanyah sans Bold'),local('thmanyahsans-Bold')}
+@font-face{font-family:'Thmanyah Serif Display';font-weight:900;font-display:swap;src:local('thmanyah serif display Black'),local('thmanyahserifdisplay-Black')}

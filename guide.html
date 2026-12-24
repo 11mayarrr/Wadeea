@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>دليل تشغيل وديعة</title>
-<meta name="claude:search" content="دليل عربي خطوة خطوة لتشغيل مشروع وديعة، صندوق المفقودات الذكي. فيه رسمة تفاعلية تشرح كيف يتكلم الموقع مع Supabase والصندوق، وخطوات البدء مقسمة على سبع مراحل مع علامات إنجاز، وتوصيل القطع، وجدول اختبار. Step-by-step setup guide, project checklist, smart lost and found box, ESP32. خلفية فاتحة ولون بنفسجي واحد.">
+<title>خطوات تشغيل وديعة</title>
+<meta name="claude:search" content="دليل عربي خطوة خطوة لتشغيل مشروع وديعة، صندوق المفقودات الذكي. فيه رسمة تفاعلية تشرح كيف يتكلم الموقع مع Supabase والصندوق، وخطوات من الصفر لمشروع Supabase جديد وربط الـESP32 بالمنصة، ومعها الكود كامل وزر نسخ، وتوصيل الأسلاك، وحل المشاكل. Step-by-step setup guide, project checklist, smart lost and found box, ESP32. خلفية فاتحة ولون بنفسجي واحد.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
@@ -108,6 +108,22 @@ ol.files{margin:8px 0 0;padding-inline-start:22px}
 .tests li{display:grid;gap:0 24px;padding-block:12px;border-top:1px solid var(--line)}
 .tests li:first-child{border-top:0}
 .tests b{font-weight:600}
+.vals{display:grid;gap:14px;margin-top:12px;border:1.5px solid var(--accent);border-radius:14px;padding:16px 18px}
+.vals label{font-weight:600;display:block;font-size:16px}
+.vals input{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:400 16px var(--mono);direction:ltr;text-align:left;padding:0 14px}
+.vals input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--tint)}
+.vals input[aria-invalid=true]{border-color:#A32018}
+.vals small{color:#A32018;font-size:15px;display:block}
+.vals small.keep{color:var(--soft)}
+.miss{padding:10px 16px;border-bottom:1px solid var(--line);font-size:15px;margin:0;max-width:none;background:#fff}
+.codebox pre.long{max-height:420px;overflow:auto}
+.tbl{width:100%;border-collapse:collapse;margin:8px 0 20px;font-size:16px}
+.tbl th,.tbl td{text-align:start;padding:10px 0 10px 14px;border-top:1px solid var(--line);vertical-align:top}
+.tbl th{font-weight:600;color:var(--soft);border-top:0;font-size:15px}
+.tbl td:last-child,.tbl th:last-child{padding-inline-end:0}
+.tbl td:first-child code,.tbl.w code{white-space:nowrap}
+.tbl.w td{padding-block:6px}
+.tbl b{font-weight:600}
 .src{font-size:15px;color:var(--soft)}
 .src ul{padding-inline-start:20px;margin:8px 0 0}
 @media(min-width:760px){
@@ -121,13 +137,32 @@ ol.files{margin:8px 0 0;padding-inline-start:22px}
   .parts span:last-child{grid-column:auto}
   .tests li{grid-template-columns:1fr 1.2fr}
 }
+
+/* ملف الـPDF */
+.print .nav,.print .seg,.print .dots,.print .map,.print .bar,.print .count,.print .note.js,.print .copy,.print .sim,.print .vals,.print .miss{display:none!important}
+.pf{display:none}.print .pf{display:block}
+.print{--bg:#fff}.print body{font-size:15px;line-height:1.75}
+.print section{border-top:0;padding-block:0 26px}
+.print .stage{border-top:0!important;border-bottom:0!important;break-before:page}
+.print .stage>summary{padding-block:0 12px}.print .frac{display:none}
+.print .step,.print .parts li,.print .tests li,.print .tbl tr,.print .gaps li,.print figure,.print .fs{break-inside:avoid}
+.print .codebox pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:9.6px;line-height:1.55;overflow:visible;max-height:none;padding:10px 12px}
+.print .codebox{overflow:visible;border-radius:0;border-inline:0}
+.print .codebox:not(.full){break-inside:avoid}
+.print .fs{padding-block:0 8px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.print .fs svg{max-width:262px;margin-inline:auto;display:block}
+.print .fs h3{margin-top:4px;font-size:17px}.print .fs p{font-size:14px;line-height:1.65}
+.print .tbl.w{break-inside:avoid}.print #stages .stage:first-child{break-before:auto}.print .src{break-before:page}
+.print h2,.print h3{break-after:avoid}
+.pb{break-before:page}
 </style>
+<script>if(/[?&]print/.test(location.search))document.documentElement.classList.add('print')</script>
 </head>
 <body>
 <header class="wrap">
   <div class="head">
-    <h1>كيف نشغّل وديعة، من الصفر</h1>
-    <p class="lead">وديعة صندوق مفقودات: اللي تلقى غرض تحطه فيه برمز، وصاحبته تستلمه برمز ثاني. نفهم الفكرة من الرسمة أول، وبعدها ننزل للخطوات.</p>
+    <h1>كيف نشغّل وديعة من الصفر</h1>
+    <p class="lead">وديعة صندوق مفقودات: اللي تلقى غرض تحطه فيه برمز، وصاحبته تستلمه برمز ثاني. نفهم الفكرة من الرسمة أول، وبعدها ننزل للخطوات. الكود كله مكتوب وجاهز، بس نغيّر قيمنا ونرفعه.</p>
   </div>
   <div class="sim">
     <svg class="scene" id="scene" viewBox="0 0 340 322" role="img" aria-label="رسمة: الجوال والصندوق، وSupabase بينهم"></svg>
@@ -144,42 +179,1619 @@ ol.files{margin:8px 0 0;padding-inline-start:22px}
 </header>
 
 <main>
+<section class="pf"><div class="wrap" id="flowprint"></div></section>
 <section><div class="wrap">
   <h2>القاعدة اللي نبني عليها كل شي</h2>
   <p>الموقع والصندوق <b>ما يكلمون بعض أبدًا</b>. كل واحد يكلم Supabase بس، وهو اللي يقرر: الرمز صح أو غلط، والباب يفتح أو لا. عشان كذا نقدر نجرّب الموقع بدون صندوق، ونجرّب الصندوق بدون موقع.</p>
 </div></section>
 
 <section><div class="wrap">
-  <h2>الفلو قوي، وباقي له 3 تعديلات</h2>
-  <p>جرّبنا قاعدة البيانات الحالية بسيناريوهات حقيقية. هذي الأشياء اللي لازم نعدّلها قبل العرض، والرسمة فوق تشرح الفلو بعد التعديل.</p>
+  <h2>لو صار شي مو متوقع</h2>
+  <p>هذي المواقف كلها جرّبناها في الكود، والنظام يتصرف فيها لحاله.</p>
   <ul class="gaps" id="gaps"></ul>
-  <p class="done"><b>اللي جاهز ومضبوط:</b> الصورة تنعرض للناس مموّهة، والمشرفة توافق قبل أي استلام، والباب ما ينحسب إلا إذا انكتب الرمز صح، ولو تعطلت الكاميرا يرجع الصندوق يشتغل بعد 10 دقايق.</p>
 </div></section>
 
 <section id="steps"><div class="wrap">
   <h2>خطوات البدء</h2>
-  <p>نشتغل فريقين بنفس الوقت: فريق الموقع يمشي على المرحلة 2 و3، وفريق القطع يمشي على 4. نلتقي كلنا في المرحلة 5.</p>
+  <p>نشتغل فريقين بنفس الوقت: فريق الموقع يمشي على المرحلة 2 و3، وفريق القطع يمشي على 4. نلتقي كلنا في المرحلة 5، وفيها ينربط الصندوق بالمنصة.</p>
   <div class="map" id="map"></div>
   <div class="bar" aria-hidden="true"><i id="bar"></i></div>
-  <p><span class="count" id="count"></span> <span class="note">العلامات تنحفظ على جهازك أنتِ بس.</span></p>
+  <p><span class="count" id="count"></span> <span class="note js">العلامات تنحفظ على جهازك أنتِ بس.</span></p>
   <div id="stages" style="margin-top:20px"></div>
 </div></section>
+
+<section class="pf"><div class="wrap" id="codeprint"></div></section>
 
 <section class="src"><div class="wrap">
   <h2>المصادر</h2>
   <p>المعلومات اللي أخذناها من برّا المشروع:</p>
   <ul>
-    <li><a href="https://supabase.com/docs/guides/platform/free-project-pausing">Supabase: توقف المشاريع المجانية وكيف نرجّعها</a></li>
+    <li><a href="https://supabase.com/docs/guides/platform/free-project-pausing">Supabase: متى توقف المشاريع المجانية وكيف نرجّعها</a></li>
+    <li><a href="https://supabase.com/docs/guides/platform/billing-on-supabase">Supabase: الخطة المجانية فيها مشروعين شغّالين</a></li>
     <li><a href="https://supabase.com/docs/guides/getting-started/api-keys">Supabase: مفتاح publishable ومفتاح secret</a></li>
     <li><a href="https://www.adafruit.com/product/1512">Adafruit: قفل 12V مصمم لتشغيل من 1 إلى 10 ثواني، ويسحب 650mA</a></li>
     <li><a href="https://www.makerguides.com/fix-brownout-of-esp32-cam/">Makerguides: كهرباء الـESP32-CAM</a></li>
     <li><a href="https://randomnerdtutorials.com/esp32-pinout-reference-gpios/">Random Nerd Tutorials: أرجل الـESP32</a></li>
+    <li><a href="https://randomnerdtutorials.com/upload-code-esp32-cam-mb-usb/">Random Nerd Tutorials: رفع الكود للكاميرا بقاعدة الـUSB</a> و<a href="https://randomnerdtutorials.com/program-upload-code-esp32-cam/">بقطعة FTDI</a></li>
+    <li><a href="https://font.thmanyah.com/licenses">ثمانية: رخصة الخط</a></li>
     <li><a href="https://support.apple.com/en-us/119837">Apple: خيار Maximize Compatibility في الـhotspot</a></li>
     <li><a href="https://www.wilkes.edu/campus-life/safety-security/lost-and-found/index.aspx">Wilkes University</a>: ما يسلّمون الغرض إلا لما صاحبه يوصفه بتفاصيل كافية</li>
     <li><a href="https://ucpd.berkeley.edu/services/lost-and-found">UC Berkeley</a>: مثال على سياسة جامعة للأغراض اللي ما أحد طلبها</li>
   </ul>
 </div></section>
 </main>
+
+<!-- الملفات نفسها، يحطها tools/build_guide.py -->
+<script type="text/plain" data-file="firmware/parts_test/parts_test.ino">
+// WADEEA - test every part, no Wi-Fi needed.
+// Libraries: "Keypad" by Mark Stanley, "LiquidCrystal I2C" by Frank de Brabander
+
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+#include <Keypad.h>
+
+// ---- pins (same numbers as wadeea_box) ----
+const int PIN_SDA = 21, PIN_SCL = 22;
+const int PIN_DOOR = 18;    // magnetic door sensor, other wire to GND
+const int PIN_ITEM = 19;    // IR sensor OUT
+const int PIN_RELAY = 23;   // relay IN
+
+const int RELAY_ON = LOW;   // lock works backwards? change to HIGH
+const int DOOR_CLOSED = LOW;
+const int ITEM_SEEN = LOW;  // sensor works backwards? change to HIGH
+
+byte rowPins[4] = {13, 14, 27, 26};
+byte colPins[4] = {25, 33, 32, 4};
+char keys[4][4] = {
+  {'1', '2', '3', 'A'},
+  {'4', '5', '6', 'B'},
+  {'7', '8', '9', 'C'},
+  {'*', '0', '#', 'D'}
+};
+Keypad pad = Keypad(makeKeymap(keys), rowPins, colPins, 4, 4);
+LiquidCrystal_I2C* lcd = nullptr;
+char lastKey = '-';
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(PIN_RELAY, OUTPUT);
+  digitalWrite(PIN_RELAY, !RELAY_ON);
+  pinMode(PIN_DOOR, INPUT_PULLUP);
+  pinMode(PIN_ITEM, INPUT);
+
+  Wire.begin(PIN_SDA, PIN_SCL);
+  for (byte address : {0x27, 0x3F}) {
+    Wire.beginTransmission(address);
+    if (Wire.endTransmission() == 0) {
+      lcd = new LiquidCrystal_I2C(address, 16, 2);
+      Serial.printf("LCD found at 0x%02X\n", address);
+      break;
+    }
+  }
+  if (lcd) { lcd->init(); lcd->backlight(); }
+  else Serial.println("LCD not found: check SDA 21, SCL 22, 5V, GND");
+  Serial.println("Press any key. Press A to open the lock for 2 seconds.");
+}
+
+void loop() {
+  char key = pad.getKey();
+  if (key) {
+    lastKey = key;
+    Serial.printf("key: %c\n", key);
+    if (key == 'A') {
+      Serial.println("relay ON");
+      digitalWrite(PIN_RELAY, RELAY_ON);
+      delay(2000);
+      digitalWrite(PIN_RELAY, !RELAY_ON);
+      Serial.println("relay OFF");
+    }
+  }
+
+  static unsigned long last = 0;
+  if (millis() - last < 300) return;
+  last = millis();
+  bool doorClosed = digitalRead(PIN_DOOR) == DOOR_CLOSED;
+  bool itemInside = digitalRead(PIN_ITEM) == ITEM_SEEN;
+  char line1[17], line2[17];
+  snprintf(line1, 17, "DOOR:%-6s KEY:%c", doorClosed ? "CLOSED" : "OPEN", lastKey);
+  snprintf(line2, 17, "ITEM:%-11s", itemInside ? "YES" : "NO");
+  if (lcd) {
+    lcd->setCursor(0, 0); lcd->print(line1);
+    lcd->setCursor(0, 1); lcd->print(line2);
+  }
+  static String before;
+  String now = String(line1) + " | " + line2;
+  if (now != before) { Serial.println(now); before = now; }
+}
+</script>
+<script type="text/plain" data-file="firmware/wadeea_box/wadeea_box.ino">
+// WADEEA - main box: keypad, screen, lock, door sensor, item sensor.  Board: ESP32 Dev Module
+// Libraries: "Keypad" by Mark Stanley, "LiquidCrystal I2C" by Frank de Brabander, "ArduinoJson" by Benoit Blanchon
+
+#include <WiFi.h>
+#include <WiFiClientSecure.h>
+#include <HTTPClient.h>
+#include <ArduinoJson.h>
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+#include <Keypad.h>
+
+// ============ 1) CHANGE THESE 5 LINES ============
+const char* WIFI_NAME    = "WIFI-NAME";
+const char* WIFI_PASS    = "WIFI-PASSWORD";
+const char* SUPABASE_URL = "https://xxxx.supabase.co";
+const char* SUPABASE_KEY = "sb_publishable_xxxx";
+const char* BOX_SECRET   = "DEVICE-SECRET-HERE";
+
+// ============ 2) PINS AND PARTS ============
+const char* BOX_ID = "WD-01";
+const int PIN_SDA = 21, PIN_SCL = 22;
+const int PIN_DOOR = 18;               // magnetic door sensor, other wire to GND
+const int PIN_ITEM = 19;               // IR sensor OUT
+const int PIN_RELAY = 23;              // relay IN
+const bool HAS_ITEM_SENSOR = true;     // no IR sensor in the box? write false
+const int RELAY_ON = LOW;              // lock works backwards? change to HIGH
+const int DOOR_CLOSED = LOW;
+const int ITEM_SEEN = LOW;             // sensor works backwards? change to HIGH
+
+byte rowPins[4] = {13, 14, 27, 26};
+byte colPins[4] = {25, 33, 32, 4};
+char keys[4][4] = {
+  {'1', '2', '3', 'A'},
+  {'4', '5', '6', 'B'},
+  {'7', '8', '9', 'C'},
+  {'*', '0', '#', 'D'}
+};
+
+// ============ 3) NOTHING TO CHANGE BELOW ============
+const unsigned long HEARTBEAT_MS = 20000;    // the site shows "offline" after 60 s without one
+const unsigned long MAX_UNLOCK_MS = 10000;   // never keep the lock powered longer than this
+const unsigned long LEFT_OPEN_MS = 60000;
+
+Keypad pad = Keypad(makeKeymap(keys), rowPins, colPins, 4, 4);
+LiquidCrystal_I2C* lcd = nullptr;
+WiFiClientSecure net;
+HTTPClient http;
+
+String typed = "";                    // digits typed so far
+unsigned long lastKeyAt = 0, lastBeatAt = 0, lockedUntil = 0, messageUntil = 0;
+bool doorIsOpen = false;
+unsigned long doorOpenedAt = 0;       // 0 = not opened since power on
+bool leftOpenSent = false;
+bool mustSendOpen = false, mustSendClosed = false;   // door news not delivered yet
+unsigned long nextDoorTry = 0;
+String line1Now, line2Now;
+
+// ---------- screen ----------
+void show(const String& line1, const String& line2 = "", unsigned long keepMs = 0) {
+  messageUntil = keepMs ? millis() + keepMs : 0;
+  if (line1 == line1Now && line2 == line2Now) return;
+  line1Now = line1; line2Now = line2;
+  Serial.println("[LCD] " + line1 + " | " + line2);
+  if (!lcd) return;
+  char row[17];
+  snprintf(row, 17, "%-16s", line1.c_str()); lcd->setCursor(0, 0); lcd->print(row);
+  snprintf(row, 17, "%-16s", line2.c_str()); lcd->setCursor(0, 1); lcd->print(row);
+}
+
+void showReady() {
+  if (WiFi.status() != WL_CONNECTED) show("NO WIFI", "RECONNECTING...");
+  else show("WADEEA", "ENTER CODE");
+}
+
+// ---------- talking to Supabase ----------
+// Returns the HTTP code (200 = good). Every request carries the box id and its secret.
+int callSupabase(const char* function, JsonDocument& body, JsonDocument& reply) {
+  reply.clear();
+  if (WiFi.status() != WL_CONNECTED) return -1;
+  body["p_locker"] = BOX_ID;
+  body["p_secret"] = BOX_SECRET;
+  String json;
+  serializeJson(body, json);
+
+  http.setReuse(true);
+  http.setConnectTimeout(8000);
+  http.setTimeout(8000);
+  if (!http.begin(net, String(SUPABASE_URL) + "/rest/v1/rpc/" + function)) return -2;
+  http.addHeader("Content-Type", "application/json");
+  http.addHeader("apikey", SUPABASE_KEY);
+  http.addHeader("Authorization", String("Bearer ") + SUPABASE_KEY);
+  int code = http.POST(json);
+  String answer = code > 0 ? http.getString() : String("");
+  http.end();
+
+  Serial.printf("%s -> %d %s\n", function, code, answer.c_str());
+  if (code == 200) deserializeJson(reply, answer);
+  if (code == 401) Serial.println("  fix: SUPABASE_KEY is wrong");
+  if (code == 403) Serial.println("  fix: BOX_SECRET is wrong");
+  if (code == 404) Serial.println("  fix: run setup_new_project.sql in Supabase");
+  return code;
+}
+
+void showProblem(int code) {
+  if (code == 401) show("KEY IS WRONG", "CHECK THE CODE", 4000);
+  else if (code == 403) show("SECRET IS WRONG", "CHECK THE CODE", 4000);
+  else if (code == 404) show("DATABASE EMPTY", "RUN THE SQL FILE", 4000);
+  else show("NO ANSWER", "TRY AGAIN", 3000);
+}
+
+void heartbeat() {
+  lastBeatAt = millis();
+  JsonDocument body, reply;
+  int code = callSupabase("device_heartbeat", body, reply);
+  if (code != 200) { showProblem(code); return; }
+  if (reply["keypad_locked"].as<bool>()) {
+    if (lockedUntil == 0) lockedUntil = millis() + 120000;
+  } else {
+    lockedUntil = 0;
+  }
+}
+
+// ---------- sensors ----------
+bool readDoorOpen() {               // the reading must stay the same for 60 ms
+  static bool stable = false, last = false;
+  static unsigned long since = 0;
+  bool now = digitalRead(PIN_DOOR) != DOOR_CLOSED;
+  if (now != last) { last = now; since = millis(); }
+  if (millis() - since > 60) stable = last;
+  return stable;
+}
+
+bool itemInside() {                 // 5 readings, the majority wins
+  int yes = 0;
+  for (int i = 0; i < 5; i++) { if (digitalRead(PIN_ITEM) == ITEM_SEEN) yes++; delay(20); }
+  return yes >= 3;
+}
+
+void lockPower(bool on) { digitalWrite(PIN_RELAY, on ? RELAY_ON : !RELAY_ON); }
+
+// ---------- code typed ----------
+void openTheLock(unsigned long ms) {
+  if (ms == 0 || ms > MAX_UNLOCK_MS) ms = MAX_UNLOCK_MS;
+  unsigned long start = millis();
+  lockPower(true);
+  while (millis() - start < ms) {
+    show("OPEN THE DOOR", String((ms - (millis() - start) + 999) / 1000) + " SECONDS");
+    if (readDoorOpen()) break;
+    delay(10);
+  }
+  lockPower(false);                 // the lock is always off after this line
+  if (readDoorOpen()) watchDoor();
+  else show("DOOR NOT OPENED", "TYPE CODE AGAIN", 3000);
+}
+
+void checkCode() {
+  show("CODE: " + typed, "CHECKING...");
+  JsonDocument body, reply;
+  body["p_code"] = typed;
+  typed = "";
+  int code = callSupabase("device_verify_code", body, reply);
+  lastBeatAt = 0;                   // tell the site we are alive right after this
+  if (code != 200) { showProblem(code); return; }
+  if (reply["ok"].as<bool>()) { openTheLock(reply["unlock_ms"].as<unsigned long>()); return; }
+  String reason = reply["reason"].as<String>();
+  if (reason == "locked") {
+    lockedUntil = millis() + 120000;
+    show("LOCKED", "WAIT 2 MINUTES", 5000);
+  } else if (reason == "expired") {
+    show("CODE EXPIRED", "GET A NEW ONE", 3000);
+  } else {
+    show("WRONG CODE", "TRY AGAIN", 2000);
+  }
+}
+
+void readKeypad() {
+  char key = pad.getKey();
+  if (!key) {
+    if (typed.length() && millis() - lastKeyAt > 15000) { typed = ""; showReady(); }
+    return;
+  }
+  lastKeyAt = millis();
+  if (lockedUntil) { show("LOCKED", "PLEASE WAIT", 2000); return; }
+  if (key == '*' || key == '#') { typed = ""; showReady(); return; }
+  if (key < '0' || key > '9') return;
+  typed += key;
+  String dots = typed;
+  while (dots.length() < 4) dots += "_";
+  show("CODE: " + dots, "* TO CLEAR");
+  if (typed.length() == 4) checkCode();
+}
+
+// ---------- door ----------
+void sendDoorNews() {               // keeps trying until Supabase gets it, always "open" before "closed"
+  if (!mustSendOpen && !mustSendClosed) return;
+  if ((long)(millis() - nextDoorTry) < 0) return;
+  bool sendingOpen = mustSendOpen;
+  JsonDocument body, reply;
+  body["p_state"] = sendingOpen ? "open" : "closed";
+  if (!sendingOpen && HAS_ITEM_SENSOR) body["p_item"] = itemInside();
+  int code = callSupabase("device_door", body, reply);
+  if (code != 200) { nextDoorTry = millis() + 3000; return; }
+  lastBeatAt = millis();
+
+  String purpose = reply["purpose"] | "";
+  if (sendingOpen) {
+    mustSendOpen = false;
+    if (mustSendClosed) return;     // already closed again
+    if (purpose == "deposit") show("PUT THE ITEM IN", "CLOSE THE DOOR");
+    else if (purpose == "pickup") show("TAKE YOUR ITEM", "CLOSE THE DOOR");
+    else show("DOOR IS OPEN", "CLOSE THE DOOR");
+    return;
+  }
+  mustSendClosed = false;
+  if (reply["empty"].as<bool>()) show("NOTHING INSIDE", "GET A NEW CODE", 5000);
+  else if (reply["left_inside"].as<bool>()) show("ITEM STILL HERE", "GET A NEW CODE", 5000);
+  else if (purpose == "deposit") show("THANK YOU!", "SAVING PHOTO", 5000);
+  else if (doorOpenedAt) show("THANK YOU!", "DOOR IS LOCKED", 3000);
+}
+
+void watchDoor() {
+  bool open = readDoorOpen();
+  if (open != doorIsOpen) {
+    doorIsOpen = open;
+    nextDoorTry = millis();
+    if (open) {
+      mustSendOpen = true; mustSendClosed = false;
+      doorOpenedAt = millis(); leftOpenSent = false; typed = "";
+      show("DOOR IS OPEN", "CLOSE THE DOOR");
+    } else {
+      mustSendClosed = true;
+      show("ONE MOMENT", "");
+      delay(300);                   // let the door settle before reading the item sensor
+    }
+  }
+  if (doorIsOpen && !leftOpenSent && millis() - doorOpenedAt > LEFT_OPEN_MS) {
+    leftOpenSent = true;
+    JsonDocument body, reply;
+    body["p_state"] = "left_open";
+    callSupabase("device_door", body, reply);
+    show("PLEASE CLOSE", "THE DOOR");
+  }
+}
+
+// ---------- Wi-Fi ----------
+void keepWifi() {
+  static unsigned long lastTry = 0;
+  static bool wasOn = false;
+  bool on = WiFi.status() == WL_CONNECTED;
+  if (on && !wasOn) { Serial.println("WiFi OK, IP " + WiFi.localIP().toString()); lastBeatAt = 0; }
+  if (!on && (lastTry == 0 || millis() - lastTry > 15000)) {
+    lastTry = millis();
+    Serial.println("WiFi: connecting... (name and password right? 2.4 GHz network?)");
+    WiFi.disconnect();
+    WiFi.begin(WIFI_NAME, WIFI_PASS);
+  }
+  wasOn = on;
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(PIN_RELAY, OUTPUT);
+  lockPower(false);
+  pinMode(PIN_DOOR, INPUT_PULLUP);
+  pinMode(PIN_ITEM, INPUT);
+
+  Wire.begin(PIN_SDA, PIN_SCL);
+  for (byte address : {0x27, 0x3F}) {
+    Wire.beginTransmission(address);
+    if (Wire.endTransmission() == 0) { lcd = new LiquidCrystal_I2C(address, 16, 2); break; }
+  }
+  if (lcd) { lcd->init(); lcd->backlight(); }
+  else Serial.println("LCD not found: check SDA 21, SCL 22, 5V, GND");
+  show("WADEEA", "STARTING...");
+
+#if ESP_ARDUINO_VERSION_MAJOR >= 4
+  net.useBuiltinCACertBundle();     // makes sure we really talk to Supabase
+#else
+  net.setInsecure();                // older esp32 package: update it from Boards Manager
+#endif
+
+  WiFi.mode(WIFI_STA);
+  for (int i = 0; i < 10; i++) { readDoorOpen(); delay(10); }
+  doorIsOpen = readDoorOpen();      // tell Supabase how the door is after a power cut
+  (doorIsOpen ? mustSendOpen : mustSendClosed) = true;
+  if (doorIsOpen) doorOpenedAt = millis();
+}
+
+void loop() {
+  keepWifi();
+  watchDoor();
+  if (WiFi.status() == WL_CONNECTED) {
+    sendDoorNews();
+    bool typing = typed.length() > 0;
+    unsigned long wait = typing ? 40000 : HEARTBEAT_MS;     // do not interrupt someone typing
+    if (lastBeatAt == 0 || millis() - lastBeatAt > wait) heartbeat();
+  }
+  if (lockedUntil && (long)(millis() - lockedUntil) > 0) lockedUntil = 0;
+  if (!doorIsOpen) readKeypad();
+
+  bool messageOver = messageUntil && (long)(millis() - messageUntil) > 0;
+  if (!doorIsOpen && !typed.length() && !mustSendClosed && (messageOver || !messageUntil)) showReady();
+  delay(5);
+}
+</script>
+<script type="text/plain" data-file="firmware/wadeea_cam/wadeea_cam.ino">
+// WADEEA - camera inside the box.  Board: AI Thinker ESP32-CAM
+// Library: "ArduinoJson" by Benoit Blanchon
+// Every 2 seconds it asks Supabase: "is a photo needed?". If yes: flash, photo, upload, done.
+
+#include <WiFi.h>
+#include <WiFiClientSecure.h>
+#include <HTTPClient.h>
+#include <ArduinoJson.h>
+#include "esp_camera.h"
+
+// ============ 1) CHANGE THESE 5 LINES (same values as the box) ============
+const char* WIFI_NAME    = "WIFI-NAME";
+const char* WIFI_PASS    = "WIFI-PASSWORD";
+const char* SUPABASE_URL = "https://xxxx.supabase.co";
+const char* SUPABASE_KEY = "sb_publishable_xxxx";
+const char* BOX_SECRET   = "DEVICE-SECRET-HERE";
+
+// ============ 2) NOTHING TO CHANGE BELOW ============
+const char* BOX_ID = "WD-01";
+const int PIN_FLASH = 4;
+const unsigned long ASK_EVERY_MS = 2000;
+
+WiFiClientSecure net;
+HTTPClient http;
+
+int post(const String& path, const char* type, uint8_t* data, size_t size, String& answer) {
+  http.setReuse(true);
+  http.setConnectTimeout(8000);
+  http.setTimeout(15000);
+  if (!http.begin(net, String(SUPABASE_URL) + path)) return -2;
+  http.addHeader("Content-Type", type);
+  http.addHeader("apikey", SUPABASE_KEY);
+  http.addHeader("Authorization", String("Bearer ") + SUPABASE_KEY);
+  int code = http.POST(data, size);
+  answer = code > 0 ? http.getString() : String("");
+  http.end();
+  return code;
+}
+
+int callSupabase(const char* function, JsonDocument& body, JsonDocument& reply, bool quiet = false) {
+  reply.clear();
+  body["p_locker"] = BOX_ID;
+  body["p_secret"] = BOX_SECRET;
+  String json, answer;
+  serializeJson(body, json);
+  int code = post(String("/rest/v1/rpc/") + function, "application/json", (uint8_t*)json.c_str(), json.length(), answer);
+  if (code == 200) deserializeJson(reply, answer);
+  if (!quiet || code != 200) Serial.printf("%s -> %d %s\n", function, code, answer.c_str());
+  if (code == 401) Serial.println("  fix: SUPABASE_KEY is wrong");
+  if (code == 403) Serial.println("  fix: BOX_SECRET is wrong");
+  return code;
+}
+
+bool startCamera() {
+  camera_config_t c = {};
+  c.ledc_channel = LEDC_CHANNEL_0;
+  c.ledc_timer = LEDC_TIMER_0;
+  // AI Thinker ESP32-CAM pins
+  c.pin_d0 = 5;   c.pin_d1 = 18;  c.pin_d2 = 19;  c.pin_d3 = 21;
+  c.pin_d4 = 36;  c.pin_d5 = 39;  c.pin_d6 = 34;  c.pin_d7 = 35;
+  c.pin_xclk = 0; c.pin_pclk = 22; c.pin_vsync = 25; c.pin_href = 23;
+  c.pin_sccb_sda = 26; c.pin_sccb_scl = 27;
+  c.pin_pwdn = 32; c.pin_reset = -1;
+  c.xclk_freq_hz = 20000000;
+  c.pixel_format = PIXFORMAT_JPEG;
+  c.fb_count = 1;
+  c.grab_mode = CAMERA_GRAB_WHEN_EMPTY;
+  if (psramFound()) { c.fb_location = CAMERA_FB_IN_PSRAM; c.frame_size = FRAMESIZE_SVGA; c.jpeg_quality = 12; }
+  else              { c.fb_location = CAMERA_FB_IN_DRAM;  c.frame_size = FRAMESIZE_VGA;  c.jpeg_quality = 14; }
+  esp_err_t err = esp_camera_init(&c);
+  if (err != ESP_OK) Serial.printf("camera error 0x%x: check the ribbon cable and the 5V 2A power\n", err);
+  return err == ESP_OK;
+}
+
+// The box is dark inside, so the flash stays on and the first 4 frames are thrown away.
+bool takeAndUpload(const String& itemId, String& fileName) {
+  digitalWrite(PIN_FLASH, HIGH);
+  delay(250);
+  for (int i = 0; i < 4; i++) {
+    camera_fb_t* old = esp_camera_fb_get();
+    if (old) esp_camera_fb_return(old);
+    delay(60);
+  }
+  camera_fb_t* photo = esp_camera_fb_get();
+  digitalWrite(PIN_FLASH, LOW);
+  if (!photo) { Serial.println("no photo from the camera"); return false; }
+
+  fileName = itemId + "-" + String(millis()) + ".jpg";
+  String answer;
+  int code = post("/storage/v1/object/deposit-photos/" + fileName, "image/jpeg", photo->buf, photo->len, answer);
+  Serial.printf("upload %u bytes -> %d %s\n", (unsigned)photo->len, code, answer.c_str());
+  esp_camera_fb_return(photo);
+  return code == 200;
+}
+
+void keepWifi() {
+  static unsigned long lastTry = 0;
+  static bool wasOn = false;
+  bool on = WiFi.status() == WL_CONNECTED;
+  if (on && !wasOn) Serial.println("WiFi OK");
+  if (!on && (lastTry == 0 || millis() - lastTry > 15000)) {
+    lastTry = millis();
+    Serial.println("WiFi: connecting... (name and password right? 2.4 GHz network?)");
+    WiFi.disconnect();
+    WiFi.begin(WIFI_NAME, WIFI_PASS);
+  }
+  wasOn = on;
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(PIN_FLASH, OUTPUT);
+  digitalWrite(PIN_FLASH, LOW);
+#if ESP_ARDUINO_VERSION_MAJOR >= 4
+  net.useBuiltinCACertBundle();     // makes sure we really talk to Supabase
+#else
+  net.setInsecure();                // older esp32 package: update it from Boards Manager
+#endif
+  WiFi.mode(WIFI_STA);
+  while (!startCamera()) delay(5000);
+  Serial.println("camera OK");
+}
+
+void loop() {
+  keepWifi();
+  static unsigned long lastAsk = 0;
+  if (WiFi.status() != WL_CONNECTED || (lastAsk && millis() - lastAsk < ASK_EVERY_MS)) { delay(20); return; }
+  lastAsk = millis();
+
+  JsonDocument body, reply;
+  if (callSupabase("device_photo_job", body, reply, true) != 200) return;
+  String itemId = reply["item_id"] | "";
+  if (itemId == "") return;
+
+  Serial.println("photo needed for " + itemId);
+  String fileName;
+  bool ok = takeAndUpload(itemId, fileName);
+  JsonDocument done, answer;
+  done["p_item_id"] = itemId;
+  if (ok) {
+    done["p_path"] = fileName;
+    callSupabase("device_photo_saved", done, answer);
+  } else {
+    callSupabase("device_photo_failed", done, answer);   // after 3 failures the item is listed for the admin to check
+  }
+}
+</script>
+<script type="text/plain" data-file="supabase/setup_new_project.sql">
+-- ============================================================
+-- وديعة: قاعدة البيانات كاملة في ملف واحد، لمشروع Supabase جديد.
+--
+-- 1) غيّر السطرين اللي تحت: سر الصندوق وكلمة سر المشرف (8 حروف أو أكثر، إنجليزي وأرقام).
+-- 2) انسخ الملف كامل في SQL Editor واضغط Run.
+-- 3) النتيجة لازم تكون كلها true.
+--
+-- لا تحفظ السرّين داخل ملفات المشروع. اكتبهم في SQL Editor بس، واحفظهم عندك.
+-- (this file is generated by build_setup.sh)
+-- ============================================================
+begin;
+select set_config('wadeea.device_secret',  'DEVICE-SECRET-HERE',  true);
+select set_config('wadeea.admin_password', 'ADMIN-PASSWORD-HERE', true);
+
+do $$ begin
+  if current_setting('wadeea.device_secret') = 'DEVICE-SECRET-HERE' or current_setting('wadeea.admin_password') = 'ADMIN-PASSWORD-HERE' then
+    raise exception 'غيّر السرّين في أول الملف قبل ما تضغط Run';
+  end if;
+  if length(current_setting('wadeea.device_secret')) < 8 or length(current_setting('wadeea.admin_password')) < 8 then
+    raise exception 'السر قصير. اكتب 8 حروف أو أكثر';
+  end if;
+  if current_setting('wadeea.device_secret') !~ '^[A-Za-z0-9_-]+$' then
+    raise exception 'سر الصندوق: حروف إنجليزية وأرقام بس، بدون مسافات';
+  end if;
+end $$;
+
+-- >>>>>>>>>> schema.sql
+-- Wadeea schema: tables, views, RLS, storage. Run first in the Supabase SQL editor.
+create extension if not exists pgcrypto with schema extensions;
+
+create sequence if not exists item_ref_seq start 1;
+
+create table if not exists lockers (
+  id text primary key,                       -- 'WD-01'
+  name text, location text, location_hint text,
+  device_secret_hash text not null,          -- sha256 hex of the device secret
+  last_seen_at timestamptz,
+  door_state text not null default 'closed' check (door_state in ('closed','open')),
+  photo_request_item uuid,                   -- set when door closes, cleared by ESP32-CAM
+  keypad_locked_until timestamptz,
+  keypad_wrong_attempts int not null default 0
+);
+
+create table if not exists items (
+  id uuid primary key default gen_random_uuid(),
+  ref text unique,                           -- 'LF-0142'
+  name text not null, category text not null,
+  description text not null, found_location text not null,
+  photo_path text not null,                  -- bucket item-photos
+  status text not null default 'pending'
+    check (status in ('pending','depositing','available','claimed','returned','expired')),
+  locker_id text references lockers(id) default 'WD-01',
+  deposit_photo_path text,                   -- bucket deposit-photos
+  needs_review boolean not null default false,
+  token_hash text,                           -- sha256 of the browser token from create_item
+  photo_fails int not null default 0,
+  created_at timestamptz not null default now(),
+  deposited_at timestamptz
+);
+create index if not exists items_status_idx on items(status, created_at);
+
+create table if not exists deposit_codes (
+  id uuid primary key default gen_random_uuid(),
+  item_id uuid references items(id) on delete cascade,
+  locker_id text references lockers(id),
+  code_hash text not null,                   -- never store the plain code
+  expires_at timestamptz not null,
+  used_at timestamptz,
+  wrong_attempts int not null default 0
+);
+create index if not exists deposit_codes_active_idx on deposit_codes(locker_id, expires_at) where used_at is null;
+
+create table if not exists events (
+  id bigserial primary key, item_id uuid, locker_id text,
+  type text, data jsonb, created_at timestamptz not null default now()
+);
+
+-- RLS on everywhere; no policies = anon/authenticated cannot touch tables.
+alter table lockers enable row level security;
+alter table items enable row level security;
+alter table deposit_codes enable row level security;
+alter table events enable row level security;
+revoke all on lockers, items, deposit_codes, events from anon, authenticated;
+
+-- Public views (owned by postgres, so they read through RLS on purpose).
+drop view if exists public_items, locker_status;  -- lets this file run again after a later migration added columns
+create or replace view public_items as
+  select id, ref, name, category, found_location, photo_path, deposited_at
+  from items where status = 'available';
+
+create or replace view locker_status as
+  select l.id, l.name, l.location, l.location_hint,
+         coalesce(l.last_seen_at > now() - interval '60 seconds', false) as online,
+         l.door_state,
+         (exists (select 1 from deposit_codes c where c.locker_id = l.id and c.used_at is null and c.expires_at > now())
+          or exists (select 1 from items i where i.locker_id = l.id and i.status = 'depositing')) as busy
+  from lockers l;
+
+revoke all on public_items, locker_status from anon, authenticated;
+grant select on public_items, locker_status to anon, authenticated;
+
+-- Storage
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('item-photos', 'item-photos', true, 1048576, array['image/jpeg','image/webp'])
+on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('deposit-photos', 'deposit-photos', false, 2097152, array['image/jpeg'])
+on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "anon upload item photos" on storage.objects;
+create policy "anon upload item photos" on storage.objects for insert to anon
+  with check (bucket_id = 'item-photos');
+
+drop policy if exists "device upload deposit photos" on storage.objects;
+create policy "device upload deposit photos" on storage.objects for insert to anon
+  with check (bucket_id = 'deposit-photos');
+
+-- >>>>>>>>>> functions.sql
+-- Wadeea RPC functions. Run after schema.sql. All security definer; tables are never touched by clients.
+
+-- ---------- helpers (not callable by clients) ----------
+create or replace function _hash(v text) returns text
+language sql immutable set search_path = public, extensions as
+$$ select encode(digest(v, 'sha256'), 'hex') $$;
+
+create or replace function _log(p_item uuid, p_locker text, p_type text, p_data jsonb default '{}')
+returns void language sql set search_path = public as
+$$ insert into events(item_id, locker_id, type, data) values (p_item, p_locker, p_type, p_data) $$;
+
+create or replace function _check_device(p_locker text, p_secret text) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if not exists (select 1 from lockers where id = p_locker and device_secret_hash = _hash(p_secret)) then
+    raise exception 'unauthorized' using errcode = '28000';
+  end if;
+end $$;
+
+create or replace function _expire_items() returns void
+language sql security definer set search_path = public as $$
+  update items set status = 'expired'
+  where status = 'pending' and created_at < now() - interval '24 hours';
+$$;
+
+-- ---------- website ----------
+create or replace function create_item(p_name text, p_category text, p_description text, p_found_location text, p_photo_path text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare v_token text := encode(gen_random_bytes(16), 'hex'); v_id uuid; v_ref text;
+begin
+  if coalesce(trim(p_name),'') = '' or coalesce(trim(p_category),'') = '' or coalesce(trim(p_description),'') = ''
+     or coalesce(trim(p_found_location),'') = '' or coalesce(trim(p_photo_path),'') = '' then
+    raise exception 'missing_fields';
+  end if;
+  if p_category not in ('إلكترونيات','بطاقات ومفاتيح','ملابس وشنط','كتب وأدوات','أخرى') then
+    raise exception 'bad_category';
+  end if;
+  if length(p_name) > 80 or length(p_description) > 500 or length(p_found_location) > 120 then
+    raise exception 'too_long';
+  end if;
+  v_ref := 'LF-' || lpad(nextval('item_ref_seq')::text, 4, '0');
+  insert into items(ref, name, category, description, found_location, photo_path, token_hash)
+  values (v_ref, trim(p_name), p_category, trim(p_description), trim(p_found_location), p_photo_path, _hash(v_token))
+  returning id into v_id;
+  perform _log(v_id, 'WD-01', 'item_created', jsonb_build_object('ref', v_ref));
+  return jsonb_build_object('item_id', v_id, 'ref', v_ref, 'token', v_token);
+end $$;
+
+create or replace function request_deposit_code(p_item_id uuid, p_token text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare v_item items; v_locker lockers; v_code text; v_exp timestamptz;
+begin
+  perform _expire_items();
+  select * into v_item from items where id = p_item_id and token_hash = _hash(p_token);
+  if not found then return jsonb_build_object('error', 'not_found'); end if;
+  if v_item.status <> 'pending' then return jsonb_build_object('error', 'not_pending'); end if;
+
+  select * into v_locker from lockers where id = v_item.locker_id for update;  -- serialises concurrent requests
+  if v_locker.last_seen_at is null or v_locker.last_seen_at < now() - interval '60 seconds' then
+    perform _log(p_item_id, v_locker.id, 'code_denied', '{"reason":"offline"}');
+    return jsonb_build_object('error', 'offline');
+  end if;
+  if v_locker.door_state <> 'closed' then
+    perform _log(p_item_id, v_locker.id, 'code_denied', '{"reason":"door_open"}');
+    return jsonb_build_object('error', 'door_open');
+  end if;
+
+  -- this item's own older code is replaced; anyone else's active code or deposit in progress = busy
+  update deposit_codes set expires_at = now() where item_id = p_item_id and used_at is null and expires_at > now();
+  if exists (select 1 from deposit_codes where locker_id = v_locker.id and used_at is null and expires_at > now())
+     or exists (select 1 from items where locker_id = v_locker.id and status = 'depositing') then
+    perform _log(p_item_id, v_locker.id, 'code_denied', '{"reason":"busy"}');
+    return jsonb_build_object('error', 'busy');
+  end if;
+
+  v_code := lpad(((get_byte(gen_random_bytes(2),0) * 256 + get_byte(gen_random_bytes(2),1)) % 10000)::text, 4, '0');
+  v_exp := now() + interval '5 minutes';
+  insert into deposit_codes(item_id, locker_id, code_hash, expires_at)
+  values (p_item_id, v_locker.id, _hash(v_locker.id || ':' || v_code), v_exp);
+  perform _log(p_item_id, v_locker.id, 'code_issued', jsonb_build_object('expires_at', v_exp));
+  return jsonb_build_object('code', v_code, 'expires_at', v_exp);
+end $$;
+
+create or replace function deposit_status(p_item_id uuid, p_token text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare v_item items; v_exp timestamptz;
+begin
+  perform _expire_items();
+  select * into v_item from items where id = p_item_id and token_hash = _hash(p_token);
+  if not found then return jsonb_build_object('error', 'not_found'); end if;
+  select max(expires_at) into v_exp from deposit_codes
+   where item_id = p_item_id and used_at is null and expires_at > now();
+  return jsonb_build_object('status', v_item.status, 'ref', v_item.ref,
+                            'code_expires_at', v_exp, 'needs_review', v_item.needs_review);
+end $$;
+
+-- ---------- main ESP32 ----------
+create or replace function device_heartbeat(p_locker text, p_secret text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare v_until timestamptz;
+begin
+  perform _check_device(p_locker, p_secret);
+  update lockers set last_seen_at = now() where id = p_locker returning keypad_locked_until into v_until;
+  perform _expire_items();
+  return jsonb_build_object('ok', true, 'server_time', now(),
+                            'keypad_locked', coalesce(v_until > now(), false));
+end $$;
+
+create or replace function device_verify_code(p_locker text, p_secret text, p_code text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare v_locker lockers; v_code deposit_codes; v_hash text := _hash(p_locker || ':' || coalesce(p_code,''));
+begin
+  perform _check_device(p_locker, p_secret);
+  select * into v_locker from lockers where id = p_locker for update;
+  if v_locker.keypad_locked_until is not null and v_locker.keypad_locked_until > now() then
+    return jsonb_build_object('ok', false, 'reason', 'locked');
+  end if;
+
+  select * into v_code from deposit_codes
+   where locker_id = p_locker and used_at is null and expires_at > now() and code_hash = v_hash
+   order by expires_at desc limit 1;
+  if found then
+    update lockers set keypad_wrong_attempts = 0 where id = p_locker;
+    perform _log(v_code.item_id, p_locker, 'code_ok', '{}');
+    return jsonb_build_object('ok', true, 'unlock_ms', 10000, 'item_id', v_code.item_id);
+  end if;
+
+  -- recently expired code typed correctly -> 'expired' (not counted as a wrong try)
+  if exists (select 1 from deposit_codes where locker_id = p_locker and used_at is null
+             and expires_at <= now() and expires_at > now() - interval '1 hour' and code_hash = v_hash) then
+    perform _log(null, p_locker, 'code_expired', '{}');
+    return jsonb_build_object('ok', false, 'reason', 'expired');
+  end if;
+
+  update lockers set keypad_wrong_attempts = keypad_wrong_attempts + 1 where id = p_locker
+    returning * into v_locker;
+  update deposit_codes set wrong_attempts = wrong_attempts + 1
+   where locker_id = p_locker and used_at is null and expires_at > now();
+  perform _log(null, p_locker, 'code_wrong', jsonb_build_object('attempts', v_locker.keypad_wrong_attempts));
+  if v_locker.keypad_wrong_attempts >= 5 then
+    update lockers set keypad_locked_until = now() + interval '2 minutes', keypad_wrong_attempts = 0 where id = p_locker;
+    perform _log(null, p_locker, 'keypad_locked', '{}');
+    return jsonb_build_object('ok', false, 'reason', 'locked');
+  end if;
+  return jsonb_build_object('ok', false, 'reason', 'invalid');
+end $$;
+
+create or replace function device_door(p_locker text, p_secret text, p_state text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare v_code deposit_codes; v_item uuid;
+begin
+  perform _check_device(p_locker, p_secret);
+  if p_state = 'open' then
+    update lockers set door_state = 'open', last_seen_at = now() where id = p_locker;
+    select * into v_code from deposit_codes
+     where locker_id = p_locker and used_at is null and expires_at > now() - interval '15 seconds'
+     order by expires_at desc limit 1;
+    if found then
+      update deposit_codes set used_at = now() where id = v_code.id;
+      update items set status = 'depositing' where id = v_code.item_id and status = 'pending';
+      perform _log(v_code.item_id, p_locker, 'door_open', '{}');
+      return jsonb_build_object('ok', true, 'item_id', v_code.item_id);
+    end if;
+    perform _log(null, p_locker, 'door_open_unexpected', '{}');
+    return jsonb_build_object('ok', true);
+  elsif p_state = 'closed' then
+    update lockers set door_state = 'closed', last_seen_at = now() where id = p_locker;
+    select id into v_item from items where locker_id = p_locker and status = 'depositing'
+     order by created_at desc limit 1;
+    if v_item is not null then
+      update lockers set photo_request_item = v_item where id = p_locker;
+      perform _log(v_item, p_locker, 'door_closed', '{}');
+      return jsonb_build_object('ok', true, 'item_id', v_item);
+    end if;
+    perform _log(null, p_locker, 'door_closed', '{}');
+    return jsonb_build_object('ok', true);
+  elsif p_state = 'left_open' then
+    perform _log(null, p_locker, 'door_left_open', '{}');
+    return jsonb_build_object('ok', true);
+  end if;
+  raise exception 'bad_state';
+end $$;
+
+-- ---------- ESP32-CAM ----------
+create or replace function device_photo_job(p_locker text, p_secret text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare v_item uuid;
+begin
+  perform _check_device(p_locker, p_secret);
+  select photo_request_item into v_item from lockers where id = p_locker;
+  if v_item is null then return '{}'::jsonb; end if;
+  return jsonb_build_object('item_id', v_item);
+end $$;
+
+create or replace function device_photo_saved(p_locker text, p_secret text, p_item_id uuid, p_path text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+begin
+  perform _check_device(p_locker, p_secret);
+  update items set deposit_photo_path = p_path, status = 'available', deposited_at = now()
+   where id = p_item_id and locker_id = p_locker and status = 'depositing';
+  if not found then return jsonb_build_object('ok', false, 'reason', 'not_depositing'); end if;
+  update lockers set photo_request_item = null where id = p_locker and photo_request_item = p_item_id;
+  perform _log(p_item_id, p_locker, 'photo_saved', jsonb_build_object('path', p_path));
+  return jsonb_build_object('ok', true);
+end $$;
+
+create or replace function device_photo_failed(p_locker text, p_secret text, p_item_id uuid)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare v_fails int;
+begin
+  perform _check_device(p_locker, p_secret);
+  update items set photo_fails = photo_fails + 1
+   where id = p_item_id and locker_id = p_locker and status = 'depositing'
+   returning photo_fails into v_fails;
+  if not found then return jsonb_build_object('ok', false, 'reason', 'not_depositing'); end if;
+  perform _log(p_item_id, p_locker, 'photo_failed', jsonb_build_object('fails', v_fails));
+  if v_fails >= 3 then
+    update items set status = 'available', needs_review = true, deposited_at = now() where id = p_item_id;
+    update lockers set photo_request_item = null where id = p_locker and photo_request_item = p_item_id;
+    perform _log(p_item_id, p_locker, 'needs_review', '{}');
+    return jsonb_build_object('ok', true, 'retry', false);
+  end if;
+  return jsonb_build_object('ok', true, 'retry', true);
+end $$;
+
+-- ---------- permissions ----------
+revoke execute on all functions in schema public from public, anon, authenticated;
+grant execute on function
+  create_item(text,text,text,text,text),
+  request_deposit_code(uuid,text),
+  deposit_status(uuid,text),
+  device_heartbeat(text,text),
+  device_verify_code(text,text,text),
+  device_door(text,text,text),
+  device_photo_job(text,text),
+  device_photo_saved(text,text,uuid,text),
+  device_photo_failed(text,text,uuid)
+to anon, authenticated;
+
+-- >>>>>>>>>> migration_002_claims.sql
+-- Wadeea migration 002: owner claims, admin RPCs, pickup codes, optional item sensor.
+-- Run in the Supabase SQL editor AFTER schema.sql, functions.sql and seed.sql. Safe to re-run.
+
+create table if not exists claims (
+  id uuid primary key default gen_random_uuid(),
+  item_id uuid not null references items(id) on delete cascade,
+  claimant_name text not null, student_id text not null, details text not null,
+  status text not null default 'pending' check (status in ('pending','approved','rejected','picked_up')),
+  token_hash text not null,
+  admin_note text,
+  created_at timestamptz not null default now(), decided_at timestamptz
+);
+create index if not exists claims_item_idx on claims(item_id, status);
+alter table claims enable row level security;
+revoke all on claims from anon, authenticated;
+
+alter table deposit_codes add column if not exists purpose text not null default 'deposit' check (purpose in ('deposit','pickup'));
+alter table deposit_codes add column if not exists claim_id uuid references claims(id) on delete cascade;
+alter table lockers add column if not exists item_detected boolean;
+
+create table if not exists app_secrets (key text primary key, hash text not null);
+alter table app_secrets enable row level security;
+revoke all on app_secrets from anon, authenticated;
+-- Dev admin password is 'wadeea-admin-dev'. CHANGE IT (see bottom of this file).
+insert into app_secrets(key, hash) values ('admin', encode(extensions.digest('wadeea-admin-dev', 'sha256'), 'hex'))
+on conflict (key) do nothing;
+
+create or replace function _check_admin(p_secret text) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if not exists (select 1 from app_secrets where key = 'admin' and hash = _hash(coalesce(p_secret,''))) then
+    raise exception 'unauthorized' using errcode = '28000';
+  end if;
+end $$;
+
+-- ---------- owner (website) ----------
+create or replace function claim_item(p_ref text, p_name text, p_student_id text, p_details text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare v_item items; v_token text := encode(gen_random_bytes(16), 'hex'); v_id uuid;
+begin
+  if coalesce(trim(p_name),'') = '' or coalesce(trim(p_student_id),'') = '' or coalesce(trim(p_details),'') = '' then
+    raise exception 'missing_fields';
+  end if;
+  if length(p_name) > 80 or length(p_student_id) > 30 or length(p_details) > 600 then raise exception 'too_long'; end if;
+  select * into v_item from items where ref = p_ref and status = 'available';
+  if not found then return jsonb_build_object('error', 'not_available'); end if;
+  if (select count(*) from claims where item_id = v_item.id and status = 'pending') >= 5 then
+    return jsonb_build_object('error', 'too_many');
+  end if;
+  insert into claims(item_id, claimant_name, student_id, details, token_hash)
+  values (v_item.id, trim(p_name), trim(p_student_id), trim(p_details), _hash(v_token)) returning id into v_id;
+  perform _log(v_item.id, v_item.locker_id, 'claim_created', jsonb_build_object('claim_id', v_id));
+  return jsonb_build_object('claim_id', v_id, 'token', v_token, 'ref', v_item.ref);
+end $$;
+
+create or replace function claim_status(p_claim_id uuid, p_token text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare v_c claims; v_i items;
+begin
+  select * into v_c from claims where id = p_claim_id and token_hash = _hash(p_token);
+  if not found then return jsonb_build_object('error', 'not_found'); end if;
+  select * into v_i from items where id = v_c.item_id;
+  return jsonb_build_object('status', v_c.status, 'ref', v_i.ref, 'name', v_i.name,
+    'note', case when v_c.status = 'rejected' then v_c.admin_note end);
+end $$;
+
+create or replace function request_pickup_code(p_claim_id uuid, p_token text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare v_c claims; v_item items; v_locker lockers; v_code text; v_exp timestamptz;
+begin
+  select * into v_c from claims where id = p_claim_id and token_hash = _hash(p_token);
+  if not found then return jsonb_build_object('error', 'not_found'); end if;
+  if v_c.status <> 'approved' then return jsonb_build_object('error', 'not_approved'); end if;
+  select * into v_item from items where id = v_c.item_id;
+  if v_item.status <> 'available' then return jsonb_build_object('error', 'not_available'); end if;
+
+  select * into v_locker from lockers where id = v_item.locker_id for update;
+  if v_locker.last_seen_at is null or v_locker.last_seen_at < now() - interval '60 seconds' then
+    return jsonb_build_object('error', 'offline');
+  end if;
+  if v_locker.door_state <> 'closed' then return jsonb_build_object('error', 'door_open'); end if;
+
+  update deposit_codes set expires_at = now() where claim_id = p_claim_id and used_at is null and expires_at > now();
+  if exists (select 1 from deposit_codes where locker_id = v_locker.id and used_at is null and expires_at > now())
+     or exists (select 1 from items where locker_id = v_locker.id and status = 'depositing') then
+    return jsonb_build_object('error', 'busy');
+  end if;
+
+  v_code := lpad(((get_byte(gen_random_bytes(2),0) * 256 + get_byte(gen_random_bytes(2),1)) % 10000)::text, 4, '0');
+  v_exp := now() + interval '5 minutes';
+  insert into deposit_codes(item_id, locker_id, code_hash, expires_at, purpose, claim_id)
+  values (v_item.id, v_locker.id, _hash(v_locker.id || ':' || v_code), v_exp, 'pickup', p_claim_id);
+  perform _log(v_item.id, v_locker.id, 'pickup_code_issued', jsonb_build_object('expires_at', v_exp));
+  return jsonb_build_object('code', v_code, 'expires_at', v_exp);
+end $$;
+
+-- ---------- admin ----------
+create or replace function admin_list_claims(p_secret text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+begin
+  perform _check_admin(p_secret);
+  return coalesce((select jsonb_agg(r order by r.created_at desc) from (
+    select c.id, c.status, c.claimant_name, c.student_id, c.details, c.admin_note, c.created_at,
+           i.ref, i.name, i.category, i.description, i.found_location, i.photo_path, i.deposit_photo_path, i.status as item_status
+    from claims c join items i on i.id = c.item_id order by c.created_at desc limit 100) r), '[]'::jsonb);
+end $$;
+
+create or replace function admin_decide_claim(p_secret text, p_claim_id uuid, p_approve boolean, p_note text default null)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare v_c claims;
+begin
+  perform _check_admin(p_secret);
+  select * into v_c from claims where id = p_claim_id for update;
+  if not found then return jsonb_build_object('error', 'not_found'); end if;
+  if v_c.status <> 'pending' then return jsonb_build_object('error', 'already_decided'); end if;
+  if p_approve then
+    if not exists (select 1 from items where id = v_c.item_id and status = 'available') then
+      return jsonb_build_object('error', 'not_available');
+    end if;
+    if exists (select 1 from claims where item_id = v_c.item_id and status = 'approved') then
+      return jsonb_build_object('error', 'already_approved');
+    end if;
+  end if;
+  update claims set status = case when p_approve then 'approved' else 'rejected' end,
+         admin_note = nullif(trim(coalesce(p_note,'')), ''), decided_at = now() where id = p_claim_id;
+  perform _log(v_c.item_id, null, case when p_approve then 'claim_approved' else 'claim_rejected' end, jsonb_build_object('claim_id', p_claim_id));
+  return jsonb_build_object('ok', true);
+end $$;
+
+create or replace function admin_list_items(p_secret text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+begin
+  perform _check_admin(p_secret);
+  return coalesce((select jsonb_agg(r order by r.created_at desc) from (
+    select id, ref, name, category, status, needs_review, found_location, photo_path, deposit_photo_path, created_at, deposited_at
+    from items order by created_at desc limit 100) r), '[]'::jsonb);
+end $$;
+
+create or replace function admin_events(p_secret text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+begin
+  perform _check_admin(p_secret);
+  return coalesce((select jsonb_agg(r order by r.created_at desc) from (
+    select id, item_id, locker_id, type, data, created_at from events order by id desc limit 100) r), '[]'::jsonb);
+end $$;
+
+-- ---------- device ----------
+-- Replaces device_door from functions.sql: a pickup code opening the door now hands the item over.
+create or replace function device_door(p_locker text, p_secret text, p_state text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare v_code deposit_codes; v_item uuid;
+begin
+  perform _check_device(p_locker, p_secret);
+  if p_state = 'open' then
+    update lockers set door_state = 'open', last_seen_at = now() where id = p_locker;
+    select * into v_code from deposit_codes
+     where locker_id = p_locker and used_at is null and expires_at > now() - interval '15 seconds'
+     order by expires_at desc limit 1;
+    if found then
+      update deposit_codes set used_at = now() where id = v_code.id;
+      if v_code.purpose = 'pickup' then
+        update items set status = 'returned' where id = v_code.item_id and status = 'available';
+        update claims set status = 'picked_up' where id = v_code.claim_id;
+        update claims set status = 'rejected', admin_note = 'تم تسليم الغرض لصاحبه', decided_at = now()
+         where item_id = v_code.item_id and status in ('pending','approved');
+        perform _log(v_code.item_id, p_locker, 'pickup_door_open', '{}');
+        return jsonb_build_object('ok', true, 'item_id', v_code.item_id, 'purpose', 'pickup');
+      end if;
+      update items set status = 'depositing' where id = v_code.item_id and status = 'pending';
+      perform _log(v_code.item_id, p_locker, 'door_open', '{}');
+      return jsonb_build_object('ok', true, 'item_id', v_code.item_id, 'purpose', 'deposit');
+    end if;
+    perform _log(null, p_locker, 'door_open_unexpected', '{}');
+    return jsonb_build_object('ok', true);
+  elsif p_state = 'closed' then
+    update lockers set door_state = 'closed', last_seen_at = now() where id = p_locker;
+    select id into v_item from items where locker_id = p_locker and status = 'depositing'
+     order by created_at desc limit 1;
+    if v_item is not null then
+      update lockers set photo_request_item = v_item where id = p_locker;
+      perform _log(v_item, p_locker, 'door_closed', '{}');
+      return jsonb_build_object('ok', true, 'item_id', v_item);
+    end if;
+    perform _log(null, p_locker, 'door_closed', '{}');
+    return jsonb_build_object('ok', true);
+  elsif p_state = 'left_open' then
+    perform _log(null, p_locker, 'door_left_open', '{}');
+    return jsonb_build_object('ok', true);
+  end if;
+  raise exception 'bad_state';
+end $$;
+
+-- Optional presence sensor (IR / load cell). Stored and logged; nothing depends on it yet.
+create or replace function device_item_detected(p_locker text, p_secret text, p_detected boolean)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+begin
+  perform _check_device(p_locker, p_secret);
+  update lockers set item_detected = p_detected, last_seen_at = now() where id = p_locker;
+  perform _log(null, p_locker, 'item_detected', jsonb_build_object('detected', p_detected));
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- ---------- permissions ----------
+revoke execute on function _check_admin(text) from public, anon, authenticated;
+revoke execute on function
+  claim_item(text,text,text,text), claim_status(uuid,text), request_pickup_code(uuid,text),
+  admin_list_claims(text), admin_decide_claim(text,uuid,boolean,text), admin_list_items(text), admin_events(text),
+  device_item_detected(text,text,boolean), device_door(text,text,text)
+from public, anon, authenticated;
+grant execute on function
+  claim_item(text,text,text,text), claim_status(uuid,text), request_pickup_code(uuid,text),
+  admin_list_claims(text), admin_decide_claim(text,uuid,boolean,text), admin_list_items(text), admin_events(text),
+  device_item_detected(text,text,boolean), device_door(text,text,text)
+to anon, authenticated;
+
+-- Change the admin password:
+-- update app_secrets set hash = encode(extensions.digest('كلمة-سر-جديدة','sha256'),'hex') where key = 'admin';
+
+-- >>>>>>>>>> migration_003_hardening.sql
+-- Wadeea migration 003: security hardening from the code audit. Run AFTER migration_002_claims.sql. Safe to re-run.
+-- WARNING: do not re-run functions.sql after this (it restores older versions of device_door / device_verify_code).
+
+-- 1) photo path must be exactly <uuid>.jpg (blocks HTML/JS injection through create_item)
+create or replace function create_item(p_name text, p_category text, p_description text, p_found_location text, p_photo_path text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare v_token text := encode(gen_random_bytes(16), 'hex'); v_id uuid; v_ref text;
+begin
+  if coalesce(trim(p_name),'') = '' or coalesce(trim(p_category),'') = '' or coalesce(trim(p_description),'') = ''
+     or coalesce(trim(p_found_location),'') = '' or coalesce(trim(p_photo_path),'') = '' then
+    raise exception 'missing_fields';
+  end if;
+  if p_category not in ('إلكترونيات','بطاقات ومفاتيح','ملابس وشنط','كتب وأدوات','أخرى') then raise exception 'bad_category'; end if;
+  if length(p_name) > 80 or length(p_description) > 500 or length(p_found_location) > 120 then raise exception 'too_long'; end if;
+  if p_photo_path !~ '^[0-9a-f-]{36}\.jpg$' then raise exception 'bad_photo_path'; end if;
+  v_ref := 'LF-' || lpad(nextval('item_ref_seq')::text, 4, '0');
+  insert into items(ref, name, category, description, found_location, photo_path, token_hash)
+  values (v_ref, trim(p_name), p_category, trim(p_description), trim(p_found_location), p_photo_path, _hash(v_token))
+  returning id into v_id;
+  perform _log(v_id, 'WD-01', 'item_created', jsonb_build_object('ref', v_ref));
+  return jsonb_build_object('item_id', v_id, 'ref', v_ref, 'token', v_token);
+end $$;
+
+-- 2) storage: only well-formed file names can be uploaded
+drop policy if exists "anon upload item photos" on storage.objects;
+create policy "anon upload item photos" on storage.objects for insert to anon
+  with check (bucket_id = 'item-photos' and name ~ '^[0-9a-f-]{36}\.jpg$');
+drop policy if exists "device upload deposit photos" on storage.objects;
+create policy "device upload deposit photos" on storage.objects for insert to anon
+  with check (bucket_id = 'deposit-photos' and name ~ '^[0-9a-f-]{36}-[0-9]+\.jpg$');
+
+-- 3) a keypad-verified code is required before the door can consume it
+alter table deposit_codes add column if not exists verified_at timestamptz;
+
+create or replace function device_verify_code(p_locker text, p_secret text, p_code text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare v_locker lockers; v_code deposit_codes; v_hash text := _hash(p_locker || ':' || coalesce(p_code,''));
+begin
+  perform _check_device(p_locker, p_secret);
+  select * into v_locker from lockers where id = p_locker for update;
+  if v_locker.keypad_locked_until is not null and v_locker.keypad_locked_until > now() then
+    return jsonb_build_object('ok', false, 'reason', 'locked');
+  end if;
+  select * into v_code from deposit_codes
+   where locker_id = p_locker and used_at is null and expires_at > now() and code_hash = v_hash
+   order by expires_at desc limit 1;
+  if found then
+    update deposit_codes set verified_at = now() where id = v_code.id;
+    update lockers set keypad_wrong_attempts = 0 where id = p_locker;
+    perform _log(v_code.item_id, p_locker, 'code_ok', '{}');
+    return jsonb_build_object('ok', true, 'unlock_ms', 10000, 'item_id', v_code.item_id);
+  end if;
+  if exists (select 1 from deposit_codes where locker_id = p_locker and used_at is null
+             and expires_at <= now() and expires_at > now() - interval '1 hour' and code_hash = v_hash) then
+    perform _log(null, p_locker, 'code_expired', '{}');
+    return jsonb_build_object('ok', false, 'reason', 'expired');
+  end if;
+  update lockers set keypad_wrong_attempts = keypad_wrong_attempts + 1 where id = p_locker returning * into v_locker;
+  update deposit_codes set wrong_attempts = wrong_attempts + 1 where locker_id = p_locker and used_at is null and expires_at > now();
+  perform _log(null, p_locker, 'code_wrong', jsonb_build_object('attempts', v_locker.keypad_wrong_attempts));
+  if v_locker.keypad_wrong_attempts >= 5 then
+    update lockers set keypad_locked_until = now() + interval '2 minutes', keypad_wrong_attempts = 0 where id = p_locker;
+    perform _log(null, p_locker, 'keypad_locked', '{}');
+    return jsonb_build_object('ok', false, 'reason', 'locked');
+  end if;
+  return jsonb_build_object('ok', false, 'reason', 'invalid');
+end $$;
+
+create or replace function device_door(p_locker text, p_secret text, p_state text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare v_code deposit_codes; v_item uuid; v_n int;
+begin
+  perform _check_device(p_locker, p_secret);
+  if p_state = 'open' then
+    update lockers set door_state = 'open', last_seen_at = now() where id = p_locker;
+    select * into v_code from deposit_codes
+     where locker_id = p_locker and used_at is null and verified_at is not null
+       and verified_at > now() - interval '60 seconds' and expires_at > now() - interval '15 seconds'
+     order by verified_at desc limit 1;
+    if found then
+      update deposit_codes set used_at = now() where id = v_code.id;
+      if v_code.purpose = 'pickup' then
+        update items set status = 'returned' where id = v_code.item_id and status = 'available';
+        get diagnostics v_n = row_count;
+        if v_n > 0 then
+          update claims set status = 'picked_up' where id = v_code.claim_id;
+          update claims set status = 'rejected', admin_note = 'تم تسليم الغرض لصاحبه', decided_at = now()
+           where item_id = v_code.item_id and status in ('pending','approved');
+        end if;
+        perform _log(v_code.item_id, p_locker, 'pickup_door_open', '{}');
+        return jsonb_build_object('ok', true, 'item_id', v_code.item_id, 'purpose', 'pickup');
+      end if;
+      update items set status = 'depositing' where id = v_code.item_id and status = 'pending';
+      perform _log(v_code.item_id, p_locker, 'door_open', '{}');
+      return jsonb_build_object('ok', true, 'item_id', v_code.item_id, 'purpose', 'deposit');
+    end if;
+    perform _log(null, p_locker, 'door_open_unexpected', '{}');
+    return jsonb_build_object('ok', true);
+  elsif p_state = 'closed' then
+    update lockers set door_state = 'closed', last_seen_at = now() where id = p_locker;
+    select id into v_item from items where locker_id = p_locker and status = 'depositing' order by created_at desc limit 1;
+    if v_item is not null then
+      update lockers set photo_request_item = v_item where id = p_locker;
+      perform _log(v_item, p_locker, 'door_closed', '{}');
+      return jsonb_build_object('ok', true, 'item_id', v_item);
+    end if;
+    perform _log(null, p_locker, 'door_closed', '{}');
+    return jsonb_build_object('ok', true);
+  elsif p_state = 'left_open' then
+    perform _log(null, p_locker, 'door_left_open', '{}');
+    return jsonb_build_object('ok', true);
+  end if;
+  raise exception 'bad_state';
+end $$;
+
+-- 4) items stuck in 'depositing' (camera never reported) are released after 10 minutes and flagged for review
+create or replace function _expire_items() returns void
+language sql security definer set search_path = public as $$
+  update items set status = 'expired' where status = 'pending' and created_at < now() - interval '24 hours';
+  update items set status = 'available', needs_review = true, deposited_at = now()
+   where status = 'depositing'
+     and coalesce((select max(used_at) from deposit_codes where item_id = items.id), created_at) < now() - interval '10 minutes';
+  update lockers set photo_request_item = null
+   where photo_request_item is not null and not exists (select 1 from items where id = lockers.photo_request_item and status = 'depositing');
+$$;
+
+-- 5) two admins cannot approve two claims for the same item at once
+create or replace function admin_decide_claim(p_secret text, p_claim_id uuid, p_approve boolean, p_note text default null)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare v_c claims;
+begin
+  perform _check_admin(p_secret);
+  select * into v_c from claims where id = p_claim_id;
+  if not found then return jsonb_build_object('error', 'not_found'); end if;
+  perform 1 from items where id = v_c.item_id for update;          -- serialises decisions per item
+  select * into v_c from claims where id = p_claim_id for update;
+  if v_c.status <> 'pending' then return jsonb_build_object('error', 'already_decided'); end if;
+  if p_approve then
+    if not exists (select 1 from items where id = v_c.item_id and status = 'available') then
+      return jsonb_build_object('error', 'not_available');
+    end if;
+    if exists (select 1 from claims where item_id = v_c.item_id and status = 'approved') then
+      return jsonb_build_object('error', 'already_approved');
+    end if;
+  end if;
+  update claims set status = case when p_approve then 'approved' else 'rejected' end,
+         admin_note = nullif(trim(coalesce(p_note,'')), ''), decided_at = now() where id = p_claim_id;
+  perform _log(v_c.item_id, null, case when p_approve then 'claim_approved' else 'claim_rejected' end, jsonb_build_object('claim_id', p_claim_id));
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- 6) one open claim per student per item (stops spam filling the 5-slot limit)
+create unique index if not exists claims_one_pending_per_student on claims(item_id, student_id) where status = 'pending';
+
+-- permissions (create or replace keeps grants; re-assert to be safe)
+revoke execute on function create_item(text,text,text,text,text), device_verify_code(text,text,text), device_door(text,text,text), admin_decide_claim(text,uuid,boolean,text) from public;
+grant execute on function create_item(text,text,text,text,text), device_verify_code(text,text,text), device_door(text,text,text), admin_decide_claim(text,uuid,boolean,text) to anon, authenticated;
+
+-- >>>>>>>>>> migration_004_ratelimit.sql
+-- Wadeea migration 004: simple global rate limits (no captcha, no extra services). Run after 003. Safe to re-run.
+-- Limits are global on purpose: this is one campus locker, and a flood from anywhere should just slow down.
+
+create or replace function _rate_ok(p_type text, p_max int, p_window interval) returns boolean
+language sql security definer set search_path = public as $$
+  select (select count(*) from events where type = p_type and created_at > now() - p_window) < p_max
+$$;
+revoke execute on function _rate_ok(text,int,interval) from public, anon, authenticated;
+
+-- at most 20 new items per 10 minutes
+create or replace function create_item(p_name text, p_category text, p_description text, p_found_location text, p_photo_path text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare v_token text := encode(gen_random_bytes(16), 'hex'); v_id uuid; v_ref text;
+begin
+  if coalesce(trim(p_name),'') = '' or coalesce(trim(p_category),'') = '' or coalesce(trim(p_description),'') = ''
+     or coalesce(trim(p_found_location),'') = '' or coalesce(trim(p_photo_path),'') = '' then raise exception 'missing_fields'; end if;
+  if p_category not in ('إلكترونيات','بطاقات ومفاتيح','ملابس وشنط','كتب وأدوات','أخرى') then raise exception 'bad_category'; end if;
+  if length(p_name) > 80 or length(p_description) > 500 or length(p_found_location) > 120 then raise exception 'too_long'; end if;
+  if p_photo_path !~ '^[0-9a-f-]{36}\.jpg$' then raise exception 'bad_photo_path'; end if;
+  if not _rate_ok('item_created', 20, interval '10 minutes') then raise exception 'rate_limited'; end if;
+  v_ref := 'LF-' || lpad(nextval('item_ref_seq')::text, 4, '0');
+  insert into items(ref, name, category, description, found_location, photo_path, token_hash)
+  values (v_ref, trim(p_name), p_category, trim(p_description), trim(p_found_location), p_photo_path, _hash(v_token))
+  returning id into v_id;
+  perform _log(v_id, 'WD-01', 'item_created', jsonb_build_object('ref', v_ref));
+  return jsonb_build_object('item_id', v_id, 'ref', v_ref, 'token', v_token);
+end $$;
+
+-- at most 30 new claims per 10 minutes
+create or replace function claim_item(p_ref text, p_name text, p_student_id text, p_details text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare v_item items; v_token text := encode(gen_random_bytes(16), 'hex'); v_id uuid;
+begin
+  if coalesce(trim(p_name),'') = '' or coalesce(trim(p_student_id),'') = '' or coalesce(trim(p_details),'') = '' then raise exception 'missing_fields'; end if;
+  if length(p_name) > 80 or length(p_student_id) > 30 or length(p_details) > 600 then raise exception 'too_long'; end if;
+  if not _rate_ok('claim_created', 30, interval '10 minutes') then return jsonb_build_object('error', 'rate_limited'); end if;
+  select * into v_item from items where ref = p_ref and status = 'available';
+  if not found then return jsonb_build_object('error', 'not_available'); end if;
+  if exists (select 1 from claims where item_id = v_item.id and student_id = trim(p_student_id) and status = 'pending') then
+    return jsonb_build_object('error', 'already_claimed');
+  end if;
+  if (select count(*) from claims where item_id = v_item.id and status = 'pending') >= 5 then return jsonb_build_object('error', 'too_many'); end if;
+  insert into claims(item_id, claimant_name, student_id, details, token_hash)
+  values (v_item.id, trim(p_name), trim(p_student_id), trim(p_details), _hash(v_token)) returning id into v_id;
+  perform _log(v_item.id, v_item.locker_id, 'claim_created', jsonb_build_object('claim_id', v_id));
+  return jsonb_build_object('claim_id', v_id, 'token', v_token, 'ref', v_item.ref);
+end $$;
+
+revoke execute on function create_item(text,text,text,text,text), claim_item(text,text,text,text) from public;
+grant execute on function create_item(text,text,text,text,text), claim_item(text,text,text,text) to anon, authenticated;
+
+-- >>>>>>>>>> migration_005_one_item.sql
+-- Wadeea migration 005: one item per box, the item sensor decides, admin can empty the box.
+-- Run AFTER migration_004_ratelimit.sql. Safe to re-run.
+--  1) no deposit code while the box is full (capacity 1) -> request_deposit_code returns {"error":"occupied"}
+--     more than one item behind the door?  update lockers set capacity = 5 where id = 'WD-01';
+--  2) door closed + sensor says empty                    -> the deposit does not count, item goes back to 'pending'
+--  3) pickup door closed + sensor says item still inside -> the item is listed again, the owner can ask for a new code
+--  4) admin: open the box with a code, move an item to the university lost property ('moved'), or mark it returned
+
+alter table lockers add column if not exists capacity int not null default 1 check (capacity between 1 and 50);
+
+alter table items drop constraint if exists items_status_check;
+alter table items add constraint items_status_check
+  check (status in ('pending','depositing','available','claimed','returned','expired','moved'));
+alter table deposit_codes drop constraint if exists deposit_codes_purpose_check;
+alter table deposit_codes add constraint deposit_codes_purpose_check check (purpose in ('deposit','pickup','admin'));
+
+create or replace view locker_status as
+  select l.id, l.name, l.location, l.location_hint,
+         coalesce(l.last_seen_at > now() - interval '60 seconds', false) as online,
+         l.door_state,
+         (exists (select 1 from deposit_codes c where c.locker_id = l.id and c.used_at is null and c.expires_at > now())
+          or exists (select 1 from items i where i.locker_id = l.id and i.status = 'depositing')) as busy,
+         (select count(*) from items i where i.locker_id = l.id and i.status in ('available','claimed')) >= l.capacity as occupied
+  from lockers l;
+
+-- The public list also keeps items the admin moved to the university lost property, so their owners still find them.
+create or replace view public_items as
+  select id, ref, name, category, found_location, photo_path, deposited_at,
+         case when status = 'moved' then 'office' else 'box' end as place
+  from items
+  where status = 'available' or (status = 'moved' and deposited_at > now() - interval '60 days');
+
+-- ---------- finder: same as before + 'occupied' ----------
+create or replace function request_deposit_code(p_item_id uuid, p_token text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare v_item items; v_locker lockers; v_code text; v_exp timestamptz; v_why text;
+begin
+  perform _expire_items();
+  select * into v_item from items where id = p_item_id and token_hash = _hash(p_token);
+  if not found then return jsonb_build_object('error', 'not_found'); end if;
+  if v_item.status <> 'pending' then return jsonb_build_object('error', 'not_pending'); end if;
+
+  select * into v_locker from lockers where id = v_item.locker_id for update;  -- serialises concurrent requests
+  if v_locker.last_seen_at is null or v_locker.last_seen_at < now() - interval '60 seconds' then v_why := 'offline';
+  elsif v_locker.door_state <> 'closed' then v_why := 'door_open';
+  elsif (select count(*) from items where locker_id = v_locker.id and status in ('available','claimed')) >= v_locker.capacity then v_why := 'occupied';
+  else
+    -- this item's own older code is replaced; anyone else's active code or deposit in progress = busy
+    update deposit_codes set expires_at = now() where item_id = p_item_id and used_at is null and expires_at > now();
+    if exists (select 1 from deposit_codes where locker_id = v_locker.id and used_at is null and expires_at > now())
+       or exists (select 1 from items where locker_id = v_locker.id and status = 'depositing') then v_why := 'busy'; end if;
+  end if;
+  if v_why is not null then
+    perform _log(p_item_id, v_locker.id, 'code_denied', jsonb_build_object('reason', v_why));
+    return jsonb_build_object('error', v_why);
+  end if;
+
+  v_code := lpad(((get_byte(gen_random_bytes(2),0) * 256 + get_byte(gen_random_bytes(2),1)) % 10000)::text, 4, '0');
+  v_exp := now() + interval '5 minutes';
+  insert into deposit_codes(item_id, locker_id, code_hash, expires_at)
+  values (p_item_id, v_locker.id, _hash(v_locker.id || ':' || v_code), v_exp);
+  perform _log(p_item_id, v_locker.id, 'code_issued', jsonb_build_object('expires_at', v_exp));
+  return jsonb_build_object('code', v_code, 'expires_at', v_exp);
+end $$;
+
+-- ---------- box: p_item is the item sensor (true = something inside). Leave it out if the box has no sensor. ----------
+drop function if exists device_door(text,text,text);
+create or replace function device_door(p_locker text, p_secret text, p_state text, p_item boolean default null)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare v_code deposit_codes; v_item uuid; v_n int;
+begin
+  perform _check_device(p_locker, p_secret);
+  if p_item is not null then update lockers set item_detected = p_item where id = p_locker; end if;
+
+  if p_state = 'open' then
+    update lockers set door_state = 'open', last_seen_at = now() where id = p_locker;
+    select * into v_code from deposit_codes
+     where locker_id = p_locker and used_at is null and verified_at is not null
+       and verified_at > now() - interval '60 seconds' and expires_at > now() - interval '15 seconds'
+     order by verified_at desc limit 1;
+    if not found then
+      perform _log(null, p_locker, 'door_open_unexpected', '{}');
+      return jsonb_build_object('ok', true);
+    end if;
+    update deposit_codes set used_at = now() where id = v_code.id;
+    if v_code.purpose = 'admin' then
+      perform _log(null, p_locker, 'admin_door_open', '{}');
+      return jsonb_build_object('ok', true, 'purpose', 'admin');
+    elsif v_code.purpose = 'pickup' then
+      update items set status = 'returned' where id = v_code.item_id and status = 'available';
+      get diagnostics v_n = row_count;
+      if v_n > 0 then
+        update claims set status = 'picked_up' where id = v_code.claim_id;
+        update claims set status = 'rejected', admin_note = 'تم تسليم الغرض لصاحبه', decided_at = now()
+         where item_id = v_code.item_id and status in ('pending','approved');
+      end if;
+      perform _log(v_code.item_id, p_locker, 'pickup_door_open', '{}');
+      return jsonb_build_object('ok', true, 'item_id', v_code.item_id, 'purpose', 'pickup');
+    end if;
+    update items set status = 'depositing' where id = v_code.item_id and status = 'pending';
+    perform _log(v_code.item_id, p_locker, 'door_open', '{}');
+    return jsonb_build_object('ok', true, 'item_id', v_code.item_id, 'purpose', 'deposit');
+
+  elsif p_state = 'closed' then
+    update lockers set door_state = 'closed', last_seen_at = now() where id = p_locker;
+    select id into v_item from items where locker_id = p_locker and status = 'depositing' order by created_at desc limit 1;
+    if v_item is not null then
+      if p_item = false then
+        update items set status = 'pending' where id = v_item;
+        perform _log(v_item, p_locker, 'deposit_empty', '{}');
+        return jsonb_build_object('ok', true, 'item_id', v_item, 'purpose', 'deposit', 'empty', true);
+      end if;
+      update lockers set photo_request_item = v_item where id = p_locker;
+      perform _log(v_item, p_locker, 'door_closed', '{}');
+      return jsonb_build_object('ok', true, 'item_id', v_item, 'purpose', 'deposit');
+    end if;
+
+    if p_item = true and (select capacity from lockers where id = p_locker) = 1 then
+      -- only the most recent opening counts, and only if it was a pickup
+      select * into v_code from deposit_codes
+       where locker_id = p_locker and used_at is not null order by used_at desc limit 1;
+      if found and v_code.purpose = 'pickup' and v_code.used_at > now() - interval '10 minutes' then
+        update items set status = 'available', needs_review = true where id = v_code.item_id and status = 'returned';
+        get diagnostics v_n = row_count;
+        if v_n > 0 then
+          update claims set status = 'approved' where id = v_code.claim_id and status = 'picked_up';
+          update claims set status = 'pending', admin_note = null, decided_at = null
+           where item_id = v_code.item_id and status = 'rejected' and admin_note = 'تم تسليم الغرض لصاحبه';
+          perform _log(v_code.item_id, p_locker, 'pickup_not_taken', '{}');
+          return jsonb_build_object('ok', true, 'item_id', v_code.item_id, 'purpose', 'pickup', 'left_inside', true);
+        end if;
+      end if;
+    end if;
+    perform _log(null, p_locker, 'door_closed', '{}');
+    return jsonb_build_object('ok', true);
+
+  elsif p_state = 'left_open' then
+    perform _log(null, p_locker, 'door_left_open', '{}');
+    return jsonb_build_object('ok', true);
+  end if;
+  raise exception 'bad_state';
+end $$;
+
+-- ---------- admin ----------
+create or replace function admin_open_code(p_secret text, p_locker text default 'WD-01')
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare v_locker lockers; v_code text; v_exp timestamptz := now() + interval '5 minutes';
+begin
+  perform _check_admin(p_secret);
+  select * into v_locker from lockers where id = p_locker for update;
+  if not found then return jsonb_build_object('error', 'not_found'); end if;
+  if v_locker.last_seen_at is null or v_locker.last_seen_at < now() - interval '60 seconds' then return jsonb_build_object('error', 'offline'); end if;
+  if v_locker.door_state <> 'closed' then return jsonb_build_object('error', 'door_open'); end if;
+  update deposit_codes set expires_at = now() where locker_id = p_locker and purpose = 'admin' and used_at is null and expires_at > now();
+  if exists (select 1 from deposit_codes where locker_id = p_locker and used_at is null and expires_at > now())
+     or exists (select 1 from items where locker_id = p_locker and status = 'depositing') then
+    return jsonb_build_object('error', 'busy');
+  end if;
+  v_code := lpad(((get_byte(gen_random_bytes(2),0) * 256 + get_byte(gen_random_bytes(2),1)) % 10000)::text, 4, '0');
+  insert into deposit_codes(item_id, locker_id, code_hash, expires_at, purpose)
+  values (null, p_locker, _hash(p_locker || ':' || v_code), v_exp, 'admin');
+  perform _log(null, p_locker, 'admin_code_issued', '{}');
+  return jsonb_build_object('code', v_code, 'expires_at', v_exp);
+end $$;
+
+-- p_action: 'moved' = taken to the university lost property, 'returned' = handed to its owner by hand, 'reviewed' = checked, keep it listed
+create or replace function admin_set_item(p_secret text, p_item_id uuid, p_action text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare v_item items;
+begin
+  perform _check_admin(p_secret);
+  if p_action not in ('moved','returned','reviewed') then raise exception 'bad_action'; end if;
+  select * into v_item from items where id = p_item_id for update;
+  if not found then return jsonb_build_object('error', 'not_found'); end if;
+  if v_item.status not in ('available','claimed') then return jsonb_build_object('error', 'not_available'); end if;
+  if p_action = 'reviewed' then
+    update items set needs_review = false where id = p_item_id;
+  else
+    update deposit_codes set expires_at = now() where item_id = p_item_id and used_at is null and expires_at > now();
+    update items set status = p_action, needs_review = false where id = p_item_id;
+    if p_action = 'returned' then
+      update claims set status = 'picked_up', decided_at = now() where item_id = p_item_id and status = 'approved';
+    end if;
+    update claims set status = 'rejected', decided_at = now(),
+           admin_note = case when p_action = 'moved' then 'الغرض انتقل لمكتب المفقودات في الجامعة. راجع المكتب ومعك إثبات.' else 'تم تسليم الغرض لصاحبه' end
+     where item_id = p_item_id and status in ('pending','approved');
+  end if;
+  perform _log(p_item_id, v_item.locker_id, 'admin_item_' || p_action, '{}');
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- ---------- permissions ----------
+revoke all on locker_status, public_items from anon, authenticated;
+grant select on locker_status, public_items to anon, authenticated;
+revoke execute on function request_deposit_code(uuid,text), device_door(text,text,text,boolean), admin_open_code(text,text), admin_set_item(text,uuid,text) from public;
+grant execute on function request_deposit_code(uuid,text), device_door(text,text,text,boolean), admin_open_code(text,text), admin_set_item(text,uuid,text) to anon, authenticated;
+notify pgrst, 'reload schema';
+
+-- >>>>>>>>>> the box itself (no sample items: a new box starts empty)
+insert into lockers (id, name, location, location_hint, device_secret_hash)
+values ('WD-01', 'صندوق وديعة 1', 'مبنى 3 · الدور الأرضي', 'جنب مدخل المكتبة', '-')
+on conflict (id) do nothing;
+update lockers set device_secret_hash = encode(extensions.digest(current_setting('wadeea.device_secret'), 'sha256'), 'hex') where id = 'WD-01';
+update app_secrets set hash = encode(extensions.digest(current_setting('wadeea.admin_password'), 'sha256'), 'hex') where key = 'admin';
+commit;
+
+-- الفحص الأخير: لازم كلها true
+select
+  (select count(*) = 1 from lockers where id = 'WD-01')                                                          as "box",
+  has_table_privilege('anon', 'public_items', 'select') and has_table_privilege('anon', 'locker_status', 'select') as "website",
+  not has_table_privilege('anon', 'claims', 'select')                                                             as "private_data",
+  to_regprocedure('device_door(text,text,text,boolean)') is not null                                              as "device",
+  to_regprocedure('admin_open_code(text,text)') is not null                                                       as "admin",
+  (select count(*) = 2 from storage.buckets where id in ('item-photos','deposit-photos'))                          as "photos",
+  (select device_secret_hash <> encode(extensions.digest('wadeea-dev-secret','sha256'),'hex') from lockers where id = 'WD-01')
+    and (select hash <> encode(extensions.digest('wadeea-admin-dev','sha256'),'hex') from app_secrets where key = 'admin') as "secrets";
+</script>
+<script type="text/plain" data-file="js/supabase.js">
+// ربط الموقع بمشروع Supabase. غيّر السطرين اللي تحت بس.
+// من Supabase: زر Connect فوق (أو Settings ثم API Keys).
+//   SUPABASE_URL       = Project URL، شكله https://xxxx.supabase.co
+//   SUPABASE_ANON_KEY  = Publishable key، يبدأ بـ sb_publishable_
+// المفتاح اللي يبدأ بـ sb_secret_ لا ينحط هنا أبدًا.
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+export const SUPABASE_URL = 'YOUR_PROJECT_URL';
+export const SUPABASE_ANON_KEY = 'YOUR_PUBLISHABLE_KEY';
+
+export const configured = !SUPABASE_URL.startsWith('YOUR_') && !SUPABASE_ANON_KEY.startsWith('YOUR_');
+export const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+export const BOX_ID = 'WD-01';
+export const NOT_LINKED = 'الموقع ما انربط بـ Supabase للحين. افتح js/supabase.js وحط الرابط والمفتاح.';
+
+export async function readBox() {
+  if (!configured) return null;
+  const { data } = await supabase.from('locker_status').select('*').eq('id', BOX_ID).maybeSingle();
+  return data || null;
+}
+
+// Public URL of a photo in the item-photos bucket.
+// Only paths made by the site (<uuid>.jpg) are ever used as image sources.
+export const isRealPhoto = (p) => typeof p === 'string' && /^[0-9a-f-]{36}\.jpg$/.test(p);
+export const photoUrl = (path) => `${SUPABASE_URL}/storage/v1/object/public/item-photos/${encodeURIComponent(path)}`;
+</script>
 
 <script>
 {
@@ -191,24 +1803,24 @@ const FLOW={
 f:[
  {t:'نوصف الغرض في الموقع',p:'نكتب اسمه ونوعه ووين لقيناه، ونصوّره. الصورة تتموّه قبل ما تنرفع، عشان ما أحد يعرف شكله ويدّعي إنه له.',b:'<code>create_item</code> تحفظ الغرض وحالته «ينتظر الإيداع».',
   ph:{h:'سلّم غرض',rows:['سماعة','المكتبة','صورة'],btn:'التالي'},link:'pd',lab:'الوصف والصورة',lcd:['WADEEA','ENTER CODE']},
- {t:'نوصل الصندوق ونطلب الرمز',p:'نضغط «أظهر الرمز» وحنا واقفين عنده. Supabase يتأكد إن الصندوق متصل وبابه مسكّر وفاضي، وبعدها يعطينا رمز يشتغل 5 دقايق.',b:'<code>request_deposit_code</code> تسوي الرمز وتحفظه مشفّر.',
+ {t:'نوصل الصندوق ونطلب الرمز',p:'نضغط «أنا عند الصندوق، عطني الرمز». Supabase يتأكد إن الصندوق متصل وبابه مسكّر وفاضي، وبعدها يعطينا رمز يشتغل 5 دقايق.',b:'<code>request_deposit_code</code> تسوي الرمز وتحفظه مشفّر.',
   ph:{h:'هذا رمزك',code:'4827',sub:'باقي 5:00'},link:'dp',lab:'رمز من 4 أرقام',lcd:['WADEEA','ENTER CODE']},
  {t:'نكتب الرمز على الصندوق',p:'الصندوق ما يعرف الرمز الصح. ياخذ الأرقام ويسأل Supabase عنها. بعد 5 محاولات غلط تتقفل الأزرار دقيقتين.',b:'<code>device_verify_code</code> ترد: صح، غلط، منتهي، أو مقفل.',
   ph:{h:'بانتظار الرمز',code:'4827',sub:'باقي 4:12'},link:'bd',lab:'هذا الرمز صح؟',lcd:['CODE: 4827','CHECKING...'],keys:1},
- {t:'القفل يفتح ونحط الغرض',p:'عندنا 10 ثواني نفتح الباب. نحط الغرض ونسكّر. الموقع يتغير لحاله ويقول «الصندوق مفتوح».',b:'<code>device_door</code> ترسل إن الباب انفتح.',
-  ph:{h:'الصندوق مفتوح',rows:['حط الغرض','وسكّر الباب']},link:'db',lab:'الرمز صح، افتح',lcd:['PUT ITEM IN','CLOSE THE DOOR'],door:1,item:1},
- {t:'الصندوق يتأكد ويصوّر',p:'حساس الباب يقول «تسكّر»، وحساس الغرض يقول «فيه شي داخل». بعدها الكاميرا تاخذ صورة واضحة ما يشوفها إلا المشرفة.',b:'<code>device_item_detected</code> ثم <code>device_photo_saved</code>.',
-  ph:{h:'نوثّق الإيداع',rows:['ثواني بس']},link:'bd',lab:'صورة الإيداع',lcd:['SAVING...',''],item:1,cam:1},
+ {t:'القفل يفتح ونحط الغرض',p:'عندنا 10 ثواني نفتح الباب. نحط الغرض ونسكّر. الموقع يتغير لحاله ويقول «حط الغرض وسكّر الباب».',b:'<code>device_door</code> ترسل إن الباب انفتح.',
+  ph:{h:'الصندوق مفتوح',rows:['حط الغرض','وسكّر الباب']},link:'db',lab:'الرمز صح، افتح',lcd:['PUT THE ITEM IN','CLOSE THE DOOR'],door:1,item:1},
+ {t:'الصندوق يتأكد ويصوّر',p:'حساس الباب يقول «تسكّر»، وحساس الغرض يقول «فيه شي داخل». بعدها الكاميرا تاخذ صورة واضحة ما يشوفها إلا المشرفة.',b:'<code>device_door</code> ومعها قراءة الحساس، ثم <code>device_photo_saved</code>.',
+  ph:{h:'نوثّق الإيداع',rows:['ثواني بس']},link:'bd',lab:'صورة الإيداع',lcd:['THANK YOU!','SAVING PHOTO'],item:1,cam:1},
  {t:'تم، والغرض نزل في الموقع',p:'يطلع لنا رقم الغرض، ويصير موجود في صفحة الأغراض عشان تلقاه صاحبته.',b:'الحالة تصير <code>available</code>.',
-  ph:{h:'تم الإيداع',tick:1,sub:'LF-0142'},link:'dp',lab:'الغرض في الصندوق',lcd:['THANK YOU!',''],item:1}
+  ph:{h:'تم الإيداع',tick:1,sub:'LF-0142'},link:'dp',lab:'الغرض في الصندوق',lcd:['WADEEA','ENTER CODE'],item:1}
 ],
 o:[
  {t:'ندوّر على غرضنا',p:'نفتح صفحة الأغراض، ونبحث بالاسم أو النوع. نشوف الاسم والمكان وصورة مموّهة بس.',b:'<code>public_items</code> ما تعرض الوصف لأحد.',
   ph:{h:'الأغراض',rows:['سماعة','بطاقة','كتاب']},link:'dp',lab:'الأغراض الموجودة',lcd:['WADEEA','ENTER CODE'],item:1},
  {t:'نثبت إنه لنا',p:'نضغط «هذا غرضي» ونكتب تفاصيل ما تبان في الصورة: خدش، ملصق، لون من داخل. ومعها الاسم والرقم الجامعي.',b:'<code>claim_item</code> ترسل الطلب للمشرفة.',
-  ph:{h:'اثبت إنه لك',rows:['الاسم','الرقم الجامعي','التفاصيل'],btn:'أرسل'},link:'pd',lab:'تفاصيل الإثبات',lcd:['WADEEA','ENTER CODE'],item:1},
+  ph:{h:'أثبت إنه لك',rows:['الاسم','الرقم الجامعي','التفاصيل'],btn:'أرسل'},link:'pd',lab:'تفاصيل الإثبات',lcd:['WADEEA','ENTER CODE'],item:1},
  {t:'المشرفة تقارن وتوافق',p:'تشوف وصف اللي لقته جنب كلام صاحبته، ومعهم صورة الإيداع الواضحة. إذا تطابقوا توافق، وإذا لا ترفض.',b:'<code>admin_decide_claim</code> من صفحة <code>admin.html</code>.',
-  ph:{h:'المشرفة',rows:['خدش تحت','خدش من تحت'],btn:'اعتمد'},link:'pd',lab:'موافقة',lcd:['WADEEA','ENTER CODE'],item:1},
+  ph:{h:'المشرفة',rows:['خدش تحت','خدش من تحت'],btn:'وافق'},link:'pd',lab:'موافقة',lcd:['WADEEA','ENTER CODE'],item:1},
  {t:'نوصل الصندوق ونطلب رمز الاستلام',p:'رمز جديد غير رمز اللي سلّمته، ويشتغل 5 دقايق. ما يطلع أبدًا قبل الموافقة.',b:'<code>request_pickup_code</code> تتأكد إن الطلب معتمد.',
   ph:{h:'هذا رمزك',code:'9163',sub:'باقي 5:00'},link:'dp',lab:'رمز الاستلام',lcd:['WADEEA','ENTER CODE'],item:1},
  {t:'نكتب الرمز وناخذ الغرض',p:'نفس الطريقة: نكتب الرمز، القفل يفتح، ناخذ غرضنا ونسكّر الباب.',b:'<code>device_verify_code</code> ثم <code>device_door</code>.',
@@ -264,82 +1876,53 @@ $('next').onclick=()=>{if(at<5)at++;else if(who==='f'){who='o';at=0}draw()};
 $('prev').onclick=()=>{if(at>0)at--;else if(who==='o'){who='f';at=5}draw()};
 $('dots').onclick=e=>{const b=e.target.closest('button');if(b){at=+b.dataset.i;draw();$('dots').children[at].focus()}};
 draw();
+if(document.documentElement.classList.contains('print'))$('scene').innerHTML='',$('flowprint').innerHTML=['f','o'].map((w,j)=>`<h2${j?' class="pb"':''}>${j?'ضاع مني غرض':'لقيت غرض'}</h2>`+FLOW[w].map((x,i)=>`<div class="fs"><svg viewBox="0 0 340 322">${links(x)+db+phone(x.ph)+box(x)}</svg><h3>${i+1}. ${x.t}</h3><p>${x.p}</p></div>`).join('')).join('');
 
 /* ---------- التعديلات ---------- */
 $('gaps').innerHTML=[
- ['غرض واحد ورا الباب','الصندوق يقبل أغراض كثيرة ورا باب واحد. في التجربة، أول وحدة جات تستلم انفتح لها الباب وقدامها 5 أغراض لغيرها.','ما نعطي رمز إيداع إذا فيه غرض داخل. وإذا كبر المشروع، كل خانة لها باب وقفل.'],
- ['ما نقول «تم» إلا والغرض داخل','لو سكّرنا الباب والصندوق فاضي، الغرض ينزل في الموقع كأنه موجود. الحساس يسجّل بس، وما أحد يسمع كلامه.','حساس الغرض هو اللي يقرر. إذا قال «فاضي» ترجع الحالة «ينتظر الإيداع».'],
- ['الصندوق محطة، مو مخزن','دام الصندوق يشيل غرض واحد، لو صاحبته ما جات يوقف على الكل.','نقترح 48 ساعة، بعدها المشرفة تنقله لأمانات الجامعة. والهويات والجوازات والفلوس تروح للأمن على طول.']
-].map(g=>`<li><h3>${g[0]}</h3><p><b>الحين:</b> ${g[1]}</p><p><b>التعديل:</b> ${g[2]}</p></li>`).join('');
+ ['الصندوق فيه غرض ثاني','ما يطلع رمز إيداع، عشان ما أحد يفتح على أغراض غيره.','وصف الغرض يبقى محفوظ 24 ساعة. نرجع لما يفضى، أو نسلّمه لمكتب المفقودات.'],
+ ['سكّرنا الباب وهو فاضي','حساس الغرض يقول «فاضي»، وما ينحسب إيداع.','الموقع يقول لنا ناخذ رمز جديد ونحط الغرض في النص.'],
+ ['صاحبته فتحت وسكّرت ونسته داخل','الغرض يبقى باسمها.','تاخذ رمز ثاني وتفتح مرة ثانية.'],
+ ['ما أحد جا ياخذه','بعد 48 ساعة تطلع علامة عند المشرفة.','تاخذ رمز من صفحتها، تفتح الصندوق، وتنقله لمكتب المفقودات. يبقى ظاهر في الموقع ومكتوب عليه وينه.'],
+ ['انقطع النت والباب مفتوح','الصندوق يحفظ اللي صار، ويرسله أول ما يرجع النت.','ما نسوي شي.']
+].map(g=>`<li><h3>${g[0]}</h3><p>${g[1]}</p><p>${g[2]}</p></li>`).join('');
 
 /* ---------- المراحل ---------- */
-const CHECK=`select
-  to_regclass('public.items') is not null as "schema",
-  coalesce(has_function_privilege('anon',
-    to_regprocedure('claim_item(text,text,text,text)'),
-    'execute'), false) as "migration_002",
-  coalesce((select prosrc like '%verified_at%' from pg_proc
-    where proname = 'device_door'), false) as "migration_003",
-  to_regproc('_rate_ok') is not null as "migration_004";`;
-const SECRETS=`update lockers set device_secret_hash =
-  encode(extensions.digest('DEVICE-SECRET-HERE','sha256'),'hex')
-where id = 'WD-01';
+const file=n=>document.querySelector(`script[data-file="${n}"]`).textContent.replace(/^\n/,'');
+/* القيم: نكتبها مرة وحدة، وتنزل لحالها في كل كود */
+const V={url:'',key:'',box:'',admin:'',wifi:'',wpass:''},VK='wadeea_values';
+try{Object.assign(V,JSON.parse(sessionStorage.getItem(VK)||'{}'))}catch{}
+const FIELDS={
+ box:['سر الصندوق','box-7431-noura',v=>v.length<8?'8 حروف أو أكثر.':/^[A-Za-z0-9_-]+$/.test(v)?'':'حروف إنجليزية وأرقام بس، بدون مسافات.'],
+ admin:['كلمة سر المشرفة','admin-9025-sara',v=>v.length<8?'8 حروف أو أكثر.':''],
+ url:['Project URL','https://xxxx.supabase.co',v=>/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(v)?'':'لازم يكون كذا: https://xxxx.supabase.co'],
+ key:['Publishable key','sb_publishable_...',v=>/^sb_secret_/.test(v)?'هذا المفتاح السري. لا نستخدمه، ناخذ اللي يبدأ بـ sb_publishable_':/^sb_publishable_\S+$/.test(v)?'':'لازم يبدأ بـ sb_publishable_'],
+ wifi:['اسم الواي فاي','iPhone Noura',v=>v?'':'نكتب الاسم زي ما هو، حرف حرف.'],
+ wpass:['كلمة سر الواي فاي','',v=>v.length&&v.length<8?'كلمة سر الواي فاي ما تكون أقل من 8.':'']};
+const vals=(ks,note)=>`<div class="vals">${ks.map(k=>`<div><label for="v-${k}">${FIELDS[k][0]}</label><input id="v-${k}" data-v="${k}" value="${esc(V[k]).replace(/"/g,'&quot;')}" placeholder="${FIELDS[k][1]}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="e-${k}"><small id="e-${k}"></small></div>`).join('')}<small class="keep">${note}</small></div>`;
+const cstr=v=>v.replace(/\\/g,'\\\\').replace(/"/g,'\\"'),sstr=v=>v.replace(/'/g,"''");
+const SWAP=[['url',"'YOUR_PROJECT_URL'",v=>`'${v}'`],['key',"'YOUR_PUBLISHABLE_KEY'",v=>`'${v}'`],['url','"https://xxxx.supabase.co"',v=>`"${v}"`],['key','"sb_publishable_xxxx"',v=>`"${v}"`],['wifi','"WIFI-NAME"',v=>`"${cstr(v)}"`],['wpass','"WIFI-PASSWORD"',v=>`"${cstr(v)}"`],['box','"DEVICE-SECRET-HERE"',v=>`"${v}"`],
+ ['box',"'wadeea.device_secret',  'DEVICE-SECRET-HERE'",v=>`'wadeea.device_secret',  '${sstr(v)}'`],['admin',"'wadeea.admin_password', 'ADMIN-PASSWORD-HERE'",v=>`'wadeea.admin_password', '${sstr(v)}'`]];
+const good=k=>V[k]&&!FIELDS[k][2](V[k]);
+function fill(t){const miss=new Set();for(const[k,a,f]of SWAP)if(t.includes(a)){if(good(k))t=t.replace(a,()=>f(V[k]));else miss.add(FIELDS[k][0])}return[t,[...miss]]}
+const CODES={};
+const code=(name,c,o='')=>{const id='c'+Object.keys(CODES).length;CODES[id]=c;return `<div class="codebox ${/long/.test(o)?'full':''}" data-c="${id}"><div><span>${name}</span><button type="button" class="copy">نسخ</button></div><p class="miss" hidden></p><pre class="${o}" tabindex="0" aria-label="${name}"></pre></div>`};
+/* في الـPDF الكود الكامل ينزل في آخر الملف، وفي الخطوة تطلع الأسطر الخمسة بس */
+const APP=[],PR=document.documentElement.classList.contains('print');
+function full(name,path){const c=file(path);if(!PR)return code(name+'، كامل',c,'long');APP.push([name,c]);
+  const five=c.split('\n').filter(l=>/^const char\* (WIFI|SUPABASE|BOX_SECRET)/.test(l)).join('\n');
+  return (five?code(name+'، الأسطر الخمسة',five):'')+`<p class="note">الكود كامل في آخر هذا الملف، وفي مجلد <code>3_arduino</code>.</p>`}
+function refill(){document.querySelectorAll('[data-c]').forEach(b=>{const[t,m]=fill(CODES[b.dataset.c]);b.querySelector('pre').textContent=t;const p=b.querySelector('.miss');p.hidden=!m.length;p.textContent=m.length?'باقي نكتب في الخطوات: '+m.join('، ')+'.':''})}
 
-update app_secrets set hash =
-  encode(extensions.digest('ADMIN-PASSWORD-HERE','sha256'),'hex')
-where key = 'admin';`;
-const SKETCH=`#include <WiFi.h>
-#include <WiFiClientSecure.h>
-#include <HTTPClient.h>
+const wires=(t,rows)=>`<h3>${t}</h3><table class="tbl w"><thead><tr><th>من</th><th>إلى الـESP32</th></tr></thead><tbody>${rows.map(x=>`<tr><td><b>${x[0]}</b></td><td><code>${x[1]}</code>${x[2]?` ${x[2]}`:''}</td></tr>`).join('')}</tbody></table>`;
+const PARTS=`<h3>كل سلك وين يروح</h3><p class="note">الأرقام هذي مكتوبة في الكود. إذا الصندوق موصّل من قبل، نخلي أسلاكنا ونغيّر الأرقام في الكود.</p>`
++wires('شاشة LCD مع I2C',[['VCC','5V (VIN)'],['GND','GND'],['SDA','GPIO 21'],['SCL','GPIO 22']])
++wires('كيباد 4×4، من اليسار لليمين',[['1','GPIO 13'],['2','GPIO 14'],['3','GPIO 27'],['4','GPIO 26'],['5','GPIO 25'],['6','GPIO 33'],['7','GPIO 32'],['8','GPIO 4']])
++wires('حساس الباب المغناطيسي',[['السلك الأول','GPIO 18'],['السلك الثاني','GND']])
++wires('حساس الغرض IR',[['VCC','3.3V','مو 5V، عشان ما نضر الـESP32'],['GND','GND'],['OUT','GPIO 19']])
++wires('ريليه يشتغل بإشارة 3.3V',[['VCC','5V (VIN)'],['GND','GND'],['IN','GPIO 23']]);
 
-const char* WIFI_NAME = "WIFI-NAME";
-const char* WIFI_PASS = "WIFI-PASSWORD";
-const char* URL_BASE  = "https://xxxx.supabase.co";
-const char* API_KEY   = "sb_publishable_...";
-const char* SECRET    = "DEVICE-SECRET-HERE";
-
-void setup() {
-  Serial.begin(115200);
-  WiFi.begin(WIFI_NAME, WIFI_PASS);
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-    Serial.print(".");
-  }
-  Serial.println("WiFi OK");
-}
-
-void loop() {
-  WiFiClientSecure net;
-  net.setInsecure();  // testing only
-  HTTPClient http;
-  http.begin(net, String(URL_BASE) + "/rest/v1/rpc/device_heartbeat");
-  http.addHeader("apikey", API_KEY);
-  http.addHeader("Content-Type", "application/json");
-  int code = http.POST(String("{\\"p_locker\\":\\"WD-01\\",\\"p_secret\\":\\"") + SECRET + "\\"}");
-  Serial.println(code);
-  Serial.println(http.getString());
-  http.end();
-  delay(20000);
-}`;
-const PROMPT=`افتح ESP32_GUIDE.md فقط، ولا تستكشف باقي الملفات.
-اكتب كود Arduino للـESP32 الرئيسي: يقرأ 4 أرقام من الكيباد، يرسلها إلى device_verify_code، وإذا الرد ok يشغّل الريليه على GPIO23 لين ينفتح الباب أو تعدّي 10 ثواني.
-حساس الباب على GPIO18 ويرسل device_door.
-رسائل الشاشة بالإنجليزي.
-تعديلات صغيرة، بدون شرح طويل، ورد قصير فيه كيف أختبره.`;
-const code=(name,c,ar)=>`<div class="codebox"><div><span>${name}</span><button type="button" class="copy">نسخ</button></div><pre${ar?' class="ar"':''} tabindex="0">${esc(c)}</pre></div>`;
-
-const PARTS=`<h3>القطع وأرجلها</h3><p class="note">هذي أرجل مقترحة وما تتعارض مع بعض. إذا الصندوق موصّل من قبل، نخلي أرقامنا زي ما هي ونعدّلها في الكود.</p><ul class="parts">`+[
- ['ESP32','العقل','يشغّل كل القطع اللي تحت، ويكلم Supabase.'],
- ['شاشة LCD مع I2C','SDA 21 · SCL 22','شاشة 16×2 ما تعرض عربي، فنكتب رسائلها بالإنجليزي.'],
- ['كيباد 4×4','13 14 27 26 · 25 33 32 4','أول أربعة للصفوف، والباقي للأعمدة.'],
- ['حساس الباب المغناطيسي','GPIO 18 · GND','في الكود نستخدم INPUT_PULLUP.'],
- ['حساس الغرض IR','GPIO 19','نشغّله على 3.3V عشان ما نضر الـESP32.'],
- ['ريليه','GPIO 23','ناخذ نوع يشتغل بإشارة 3.3V.'],
- ['قفل سولينويد 12V','عن طريق الريليه','ما نخليه شغّال أكثر من 10 ثواني عشان ما يحمى.'],
- ['ESP32-CAM','5V لحالها','نعطيها شاحن 5V 2A. الكهرباء الضعيفة تخليها تعيد التشغيل.']
-].map(p=>`<li><b>${p[0]}</b>${/[ء-ي]/.test(p[1])?`<b>${p[1]}</b>`:`<code>${p[1]}</code>`}<span>${p[2]}</span></li>`).join('')+`</ul>`;
-
-const WIRE=`<figure><svg viewBox="0 0 340 262" role="img" aria-label="توصيل القفل: محول 12V يمر على الريليه ثم القفل، والـESP32 يوصل بالريليه فقط">
+const WIRE=`<h3>القفل</h3><figure><svg viewBox="0 0 340 262" role="img" aria-label="توصيل القفل: محول 12V يمر على الريليه ثم القفل، والـESP32 يوصل بالريليه فقط">
 <g fill="none" stroke="${L}" stroke-width="2.5"><path d="M118 34H234M118 58H234M118 82H234"/></g>
 <g fill="none" stroke="${A}" stroke-width="3.5" stroke-linejoin="round"><path d="M34 98V190M94 98V144H278V178M108 226H232"/><path d="M190 144V170M190 200V226"/></g>
 <path d="M178 198h24l-12-24z" fill="${A}"/><path d="M177 172h26" stroke="${A}" stroke-width="4.5"/>
@@ -348,81 +1931,112 @@ const WIRE=`<figure><svg viewBox="0 0 340 262" role="img" aria-label="توصيل
 <text x="63" y="48" font-size="16" font-weight="700">ريليه</text><text x="283" y="60" font-size="16" font-weight="700">ESP32</text><text x="58" y="217" font-size="15" font-weight="700">محوّل</text><text x="58" y="237" direction="ltr">12V 2A</text><text x="282" y="220" font-size="16" font-weight="700">القفل</text>
 <g direction="ltr"><text x="176" y="29">IN ← GPIO 23</text><text x="176" y="53">VCC ← 5V</text><text x="176" y="77">GND ← GND</text><text x="34" y="90">COM</text><text x="94" y="90">NO</text><text x="48" y="150" font-size="18" font-weight="700">+</text><text x="122" y="218" font-size="18" font-weight="700">−</text></g>
 <text x="216" y="166" text-anchor="start" direction="ltr">1N4007</text></g></svg>
-<figcaption>الـ12V تمشي في الخط الغامق بس: محوّل، ريليه، قفل. الـESP32 يوصل بالريليه وما يلمس الـ12V أبدًا. الدايود يحمي الدائرة، وخطه الفضي جهة الـ +.</figcaption></figure>`;
+<figcaption>الـ12V تمشي في الخط الغامق بس: محوّل، ريليه، قفل. الـESP32 ما يلمس الـ12V أبدًا. الدايود يحمي الدائرة، وخطه الفضي جهة الـ +.</figcaption></figure>`;
 
 const TESTS=`<ul class="tests">`+[
- ['نكتب رمز صحيح','القفل يفتح 10 ثواني، ويقفل أول ما ينفتح الباب'],
+ ['نكتب رمز صحيح','القفل يفتح، ويقفل أول ما ينفتح الباب'],
  ['نكتب رمز غلط 5 مرات','الأزرار تتقفل دقيقتين'],
- ['ننتظر 5 دقايق وبعدها نكتب الرمز','الشاشة تقول CODE EXPIRED، والموقع يعرض «اطلب رمز جديد»'],
- ['ثنتين يطلبون رمز بنفس الوقت','الثانية يطلع لها «الصندوق مشغول الحين»'],
- ['نفصل النت عن الصندوق','بعد 60 ثانية الموقع يقول «غير متصل»'],
- ['نفصل الكاميرا','بعد 10 دقايق الغرض ينزل وعليه «يحتاج مراجعة» عند المشرفة'],
+ ['ننتظر 5 دقايق وبعدها نكتب الرمز','الشاشة تقول CODE EXPIRED، والموقع يقول «خذ رمز جديد»'],
+ ['نفتح ونسكّر بدون ما نحط شي','الشاشة تقول NOTHING INSIDE، والموقع يطلب رمز جديد'],
+ ['نطلب رمز والصندوق فيه غرض','الموقع يقول «الصندوق فيه غرض ثاني»'],
+ ['صاحبته تفتح وتسكّر والغرض داخل','الشاشة تقول ITEM STILL HERE، ويطلع لها رمز ثاني'],
+ ['ثنتين يطلبون رمز بنفس الوقت','الثانية يطلع لها «فيه أحد يستخدم الصندوق»'],
+ ['نطفي الـhotspot','بعد دقيقة الموقع يقول «غير متصل»، ويرجع لحاله لما نشغّله'],
+ ['نفصل الكاميرا ونسوي إيداع','خلال 10 دقايق الغرض ينزل في الموقع، وعليه «يحتاج مراجعة» عند المشرفة'],
  ['المشرفة ترفض طلب','ما يطلع رمز استلام أبدًا'],
- ['نفصل الكهرباء والغرض داخل','الباب يبقى مقفول'],
- ['نسكّر الباب والصندوق فاضي','بعد التعديل: ما ينحسب إيداع'],
- ['نطلب رمز والصندوق فيه غرض','بعد التعديل: ما يعطينا رمز']
+ ['المشرفة تفتح برمزها وتنقل الغرض','الصندوق يصير فاضي، والغرض مكتوب عليه «في مكتب المفقودات»'],
+ ['نفصل الكهرباء والغرض داخل','الباب يبقى مقفول']
 ].map(t=>`<li><b>${t[0]}</b><span>${t[1]}</span></li>`).join('')+`</ul>`;
 
+const FIX=`<h3>لو ما ضبط</h3><table class="tbl"><thead><tr><th>اللي نشوفه</th><th>الحل</th></tr></thead><tbody>`+[
+ ['<code>NO WIFI</code>','الاسم أو كلمة السر غلط، أو الشبكة 5GHz. الـESP32 يشتغل على 2.4GHz بس. في الآيفون نشغّل <code>Maximize Compatibility</code>.'],
+ ['<code>KEY IS WRONG</code>','نعيد نسخ الـPublishable key من Supabase.'],
+ ['<code>SECRET IS WRONG</code>','سر الصندوق في الكود غير اللي كتبناه في SQL. لازم نفس الحروف بالضبط.'],
+ ['<code>DATABASE EMPTY</code>','ملف الـSQL ما اشتغل على هذا المشروع. نرجع للخطوة 3 في المرحلة 2.'],
+ ['<code>NO ANSWER</code>','النت ضعيف، أو الـProject URL فيه حرف ناقص.'],
+ ['الشاشة منوّرة وفاضية','نلف البرغي الصغير وراها لين يبان الكلام.'],
+ ['<code>DOOR IS OPEN</code> والباب مسكّر','المغناطيس بعيد عن الحساس، أو سلك GPIO 18 مفصول.'],
+ ['<code>NOTHING INSIDE</code> والغرض داخل','نلف برغي الحساس. وإذا يقرأ بالعكس نخلي <code>ITEM_SEEN = HIGH</code>. وإذا ما عندنا حساس نخلي <code>HAS_ITEM_SENSOR = false</code>.'],
+ ['القفل مفتوح دايم ويقفل وقت الرمز','نفصل الـ12V فورًا، ونخلي <code>RELAY_ON = HIGH</code>.'],
+ ['<code>Failed to connect</code> وقت الرفع','نضغط زر <code>BOOT</code> على القطعة لين يبدأ الرفع. ونتأكد إن السلك ينقل بيانات، مو شحن بس.'],
+ ['الكاميرا تعيد التشغيل','نعطيها شاحن 5V 2A لحالها.']
+].map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('')+`</tbody></table>`;
+
+const LINKJS=file('js/supabase.js').split('\n').filter(l=>/^export const SUPABASE_/.test(l)).join('\n');
+const SQL=file('supabase/setup_new_project.sql'),SQL2=SQL.split('\n').filter(l=>/set_config\('wadeea/.test(l)).join('\n');
+const PLACE=`update lockers
+set location = 'مبنى 3 · الدور الأرضي',
+    location_hint = 'جنب مدخل المكتبة'
+where id = 'WD-01';`;
+
 const STAGES=[
-{t:'نجهّز الملفات',s:'كلنا مع بعض',steps:[
- ['a1','ندخل ملفات المشروع','الـrepo خاص. صاحبته تفتح GitHub ثم <code>Settings</code> ثم <code>Collaborators</code> وتضيفنا، ونقبل الدعوة من الإيميل.','نقدر نفتح صفحة wadeea في GitHub.'],
- ['a2','ننزّل النسخة الأحدث','من قائمة الـbranch فوق الملفات نختار <code>claude/wadeea-lost-found-site-rfkjv4</code>. بعدها نضغط <code>Code</code> ثم <code>Download ZIP</code> ونفك الضغط.','نلقى ملف <code>claim.html</code> وملف <code>admin.html</code>. إذا ما لقيناهم، عندنا نسخة قديمة.'],
- ['a3','ننزّل VS Code ومعه Live Server','من <a href="https://code.visualstudio.com">code.visualstudio.com</a>. نفتحه، ندخل <code>Extensions</code>، نبحث عن Live Server ونضغط <code>Install</code>.','يطلع زر <code>Go Live</code> تحت في طرف الشاشة.'],
- ['a4','نقسم الشغل','فريق الموقع وSupabase، وفريق القطع، ووحدة تمسك الاختبار والعرض وتكتب كل مشكلة تطلع.','كل وحدة تعرف مرحلتها.']]},
-{t:'نصحّي Supabase',s:'فريق الموقع',steps:[
- ['b1','نرجّع المشروع إذا كان موقّف','ندخل <a href="https://supabase.com/dashboard">supabase.com/dashboard</a>. الخطة المجانية توقف المشروع إذا ما انستخدم 7 أيام. إذا لقيناه Paused نضغط <code>Resume project</code>. بياناتنا ترجع زي ما كانت.','المشروع يفتح وما عليه كلمة Paused.'],
- ['b2','نفحص قاعدة البيانات','نفتح <code>SQL Editor</code>، نلصق هذا الفحص ونضغط <code>Run</code>. ما يغيّر شي، يقرأ بس.','تطلع 4 خانات وكلها <code>true</code>. إذا كذا، نتخطى الخطوة الجاية.',code('الفحص',CHECK)],
- ['b3','نشغّل الملفات الناقصة بالترتيب','بس إذا طلع <code>false</code>. نفتح كل ملف من مجلد <code>supabase</code>، ننسخه كامل في <code>SQL Editor</code>، ونضغط <code>Run</code>. نبدأ من أول ملف ناقص ونكمّل لين الأخير.','نعيد الفحص ويطلع كله <code>true</code>.','<ol class="files"><li><code>schema.sql</code></li><li><code>functions.sql</code></li><li><code>seed.sql</code></li><li><code>migration_002_claims.sql</code></li><li><code>migration_003_hardening.sql</code></li><li><code>migration_004_ratelimit.sql</code></li></ol><p>انتبهوا: <code>functions.sql</code> يرجّع نسخة قديمة أضعف. إذا شغّلناه، لازم نشغّل بعده 002 و003 و004 مرة ثانية.</p>'],
- ['b4','نغيّر السرّين','السر القديم مكتوب داخل ملفات المشروع، يعني أي وحدة عندها الملفات تقدر تفتح الصندوق. نكتب سرّين جديدين مكان الكلام الكبير، ونحفظهم برّا الملفات.','يطلع <code>Success</code>. الأول سر الصندوق، والثاني كلمة سر المشرفة.',code('تغيير السرّين',SECRETS)],
- ['b5','إذا سوينا مشروع Supabase جديد','من زر <code>Connect</code> ننسخ الرابط ومفتاح يبدأ بـ <code>sb_publishable_</code>، ونحطهم في <code>js/supabase.js</code>. المفتاح اللي يبدأ بـ <code>sb_secret_</code> ما ينحط في الموقع أبدًا.','إذا نستخدم المشروع القديم، نعلّم عليها ونكمّل.']]},
+{t:'نجهّز الملفات والبرامج',s:'كلنا مع بعض',steps:[
+ ['a1','نفك ضغط ملف المشروع','الملف اسمه <code>wadeea-files.zip</code>. داخله ثلاث مجلدات: <code>1_supabase</code> و<code>2_website</code> و<code>3_arduino</code>.','نشوف الثلاث مجلدات.'],
+ ['a2','فريق الموقع: ننزّل VS Code','من <a href="https://code.visualstudio.com">code.visualstudio.com</a>. نفتحه، ندخل <code>Extensions</code>، نبحث عن Live Server ونضغط <code>Install</code>.','يطلع زر <code>Go Live</code> تحت في طرف الشاشة.'],
+ ['a3','فريق القطع: ننزّل Arduino IDE','من <a href="https://www.arduino.cc/en/software">arduino.cc/en/software</a>. بعدها ندخل <code>Boards Manager</code>، نبحث عن esp32، ونركّب اللي مكتوب عليه Espressif Systems. نختار أحدث نسخة.','نلقى <code>ESP32 Dev Module</code> داخل <code>Tools</code> ثم <code>Board</code> ثم <code>esp32</code>.'],
+ ['a4','فريق القطع: نركّب 3 مكتبات','من <code>Library Manager</code> نبحث عن كل اسم ونضغط <code>Install</code>. إذا سألنا عن مكتبات إضافية نختار <code>Install All</code>.','الثلاث مكتوب عليها Installed.','<ol class="files"><li><code>Keypad</code> من Mark Stanley</li><li><code>LiquidCrystal I2C</code> من Frank de Brabander</li><li><code>ArduinoJson</code> من Benoit Blanchon، نسخة 7 أو أحدث</li></ol>'],
+ ['a5','نقسم الشغل','فريق الموقع وSupabase، وفريق القطع، ووحدة تمسك الاختبار والعرض وتكتب كل مشكلة تطلع.','كل وحدة تعرف مرحلتها.']]},
+{t:'نسوي مشروع Supabase جديد',s:'فريق الموقع',steps:[
+ ['b1','نفتح مشروع جديد','ندخل <a href="https://supabase.com/dashboard">supabase.com/dashboard</a> ونضغط <code>New project</code>. الاسم wadeea، ونختار أقرب منطقة لنا، ونخلي الموقع يولّد كلمة سر لقاعدة البيانات ونحفظها. الخطة المجانية تسمح بمشروعين شغّالين.','المشروع يخلص تجهيز ويفتح.'],
+ ['b2','نختار سرّين ونحفظهم','سر الصندوق يعرفه الـESP32 بس. وكلمة سر المشرفة ندخل فيها صفحة المشرفة. نكتبهم في الملاحظات عندنا، وما نرسلهم في قروب فيه أحد غير الفريق.','السرّين محفوظين عندنا.',vals(['box','admin'],'اللي نكتبه هنا ينزل لحاله في الأكواد تحت. ما ينرسل لأحد، ويروح لما نسكّر الصفحة.')],
+ ['b3','نشغّل ملف قاعدة البيانات','نفتح <code>SQL Editor</code> في Supabase، نلصق الملف كامل، ونضغط <code>Run</code>. إذا طلع تنبيه إن فيه أوامر حذف نكمّل، لأن المشروع جديد وفاضي.'+(PR?' الملف موجود في <code>1_supabase</code>، ونغيّر فيه هذي السطرين بس:':' الملف موجود كمان في <code>1_supabase</code>.'),'تطلع 7 خانات وكلها <code>true</code>.',PR?code('setup_new_project.sql، السطرين اللي نغيّرهم',SQL2):code('setup_new_project.sql',SQL,'long')],
+ ['b4','نكتب مكان الصندوق الحقيقي','في <code>SQL Editor</code> نغيّر الكلام اللي بين العلامتين، ونضغط <code>Run</code>. هذا اللي يطلع في الموقع تحت رسمة الصندوق.','يطلع <code>Success</code>.',code('مكان الصندوق',PLACE)],
+ ['b5','نربط الموقع بالمشروع','في Supabase نضغط <code>Connect</code> فوق، وننسخ <code>Project URL</code> و<code>Publishable key</code>. بعدها نفتح <code>2_website/js/supabase.js</code> ونغيّر السطرين هذي، ونحفظ الملف. المفتاح اللي يبدأ بـ <code>sb_secret_</code> ما ينحط في الموقع أبدًا.','السطرين صار فيهم الرابط والمفتاح.',vals(['url','key'],'نفس القيمتين بنحتاجهم في كود الـESP32، وبينزلون فيه لحالهم.')+code('js/supabase.js، السطرين اللي نغيّرهم',LINKJS)]]},
 {t:'نجرّب كل شي بدون صندوق',s:'فريق الموقع',steps:[
- ['c1','نشغّل الموقع','في VS Code نختار <code>File</code> ثم <code>Open Folder</code>، نفتح <code>index.html</code>، ونضغط <code>Go Live</code>. لو فتحنا الملف بدبل كلك ما يشتغل.','الصفحة تفتح، وما تطلع رسالة «نعرض بيانات تجريبية».'],
- ['c2','نشغّل الصندوق الوهمي','نفتح <code>dev-device.html</code> في صفحة ثانية. نكتب سر الصندوق الجديد، ونضغط «تشغيل أوتوماتيك».','تطلع كلمة «متصل».'],
- ['c3','نسلّم غرض','في الموقع نضغط «سلّم غرض لقيته»، نعبّي النموذج، ثم «أظهر الرمز».','يطلع رمز من 4 أرقام وعدّاد 5 دقايق.'],
- ['c4','نلعب دور الصندوق','في الصندوق الوهمي نكتب الرمز، ثم نضغط بالترتيب: <code>Enter code</code>، <code>Door open</code>، <code>Door closed</code>، <code>Photo saved</code>.','الموقع يتغير لحاله ويقول «الغرض الحين في الصندوق».'],
- ['c5','نطلب الغرض كأننا صاحبته','من صفحة الأغراض نضغط «هذا غرضي»، ونكتب الاسم والرقم الجامعي والتفاصيل. في التجربة نكتب بيانات وهمية.','تطلع «قيد المراجعة».'],
- ['c6','نوافق كأننا المشرفة','نفتح <code>admin.html</code> بكلمة سر المشرفة، ونضغط «اعتمد» على الطلب.','صفحة صاحبة الغرض تقول «تمت الموافقة».'],
- ['c7','نستلم الغرض','ناخذ رمز الاستلام، وفي الصندوق الوهمي: <code>Enter code</code>، <code>Door open</code>، <code>Door closed</code>.','يطلع «تم تسليم غرضك». كذا فهمنا النظام كامل.']]},
-{t:'نجرّب القطع وحدة وحدة',s:'فريق القطع، بنفس وقت المرحلة 2 و3',pre:`<p class="warn"><b>قبل أي توصيل:</b> نفصل الكهرباء، نوصّل، نراجع الأسلاك، وبعدها نشغّل. وما نضيف قطعة جديدة إلا لما اللي قبلها تشتغل.</p>${PARTS}${WIRE}`,steps:[
- ['d1','الـESP32 لحاله','ننزّل Arduino IDE، ومن <code>Boards Manager</code> نركّب esp32 من Espressif. نرفع المثال الجاهز <code>WiFiScan</code>.','تطلع أسماء الشبكات في <code>Serial Monitor</code> على سرعة 115200.'],
- ['d2','الشاشة','نكتب عليها ENTER CODE.','الكلام واضح. إذا الشاشة منوّرة وفاضية، نلف البرغي الصغير وراها.'],
- ['d3','الكيباد','نستخدم مكتبة Keypad ونضغط كل الأزرار.','كل زر يطلع رقمه الصح.'],
- ['d4','حساس الباب','نقرّب المغناطيس ونبعده.','القراءة تتغير كل مرة.'],
- ['d5','حساس الغرض','نحط يدنا قدامه ونشيلها.','القراءة تتغير كل مرة.'],
- ['d6','الريليه بدون القفل','نشغّله ثانيتين ونطفيه.','نسمع تكّة عند التشغيل وتكّة عند الإطفاء.'],
- ['d7','القفل مع محوّل 12V','نوصّله زي الرسمة، ونراجع اتجاه الدايود قبل ما نشغّل. نجرّبه ثانيتين بس.','اللسان يدخل، ويرجع لما نطفي.'],
- ['d8','الكاميرا','عند رفع الكود نوصّل <code>GPIO0</code> مع <code>GND</code>، وبعد الرفع نفصلهم ونضغط Reset. نجرّب المثال الجاهز <code>CameraWebServer</code>.','نشوف الصورة في المتصفح.']]},
-{t:'نوصّل الصندوق بـSupabase',s:'الفريقين مع بعض',steps:[
- ['e1','نخلي الصندوق يقول «أنا موجود»','نعدّل أول 5 قيم في الكود. الرابط والمفتاح موجودين في <code>js/supabase.js</code>. نستخدم hotspot من الجوال، لأن شبكة الجامعة اللي تطلب تسجيل دخول تتعب الـESP32. في الآيفون نشغّل <code>Maximize Compatibility</code>.','يطلع <code>200</code> ومعها <code>"ok":true</code>، والصندوق في الموقع يصير «متاح للتسليم».',code('أول اتصال',SKETCH)],
- ['e2','نضيف الرمز والقفل والباب','كل الطلبات مكتوبة وجاهزة في <code>ESP32_GUIDE.md</code>. نقدر نعطي Claude Code هذا الطلب.','نكتب الرمز من الموقع على الكيباد، والقفل يفتح.',code('طلب جاهز لـClaude Code',PROMPT,1)],
- ['e3','نضيف الكاميرا','كل ثانيتين تسأل <code>device_photo_job</code>: فيه صورة مطلوبة؟ إذا إيه، تصوّر وترفع وتقول <code>device_photo_saved</code>.','الموقع يوصل «تم» لحاله، بدون الصندوق الوهمي.'],
- ['e4','نعتمد التعديلات الثلاثة','نتفق عليها، وتنضاف لقاعدة البيانات، ونربط حساس الغرض بـ <code>device_item_detected</code>.','نعيد المرحلة 3 كاملة وتضبط.']]},
-{t:'نركّب الصندوق',s:'فريق القطع',steps:[
- ['f1','نثبّت القطع من داخل','الكاميرا فوق وتناظر لتحت، والمغناطيس على الباب، وأسلاك الـ12V بعيدة عن الباقي. الصندوق ظلام من داخل، فنشغّل فلاش الكاميرا.','صورة الإيداع واضحة والباب مسكّر.'],
+ ['c1','نشغّل الموقع','في VS Code نختار <code>File</code> ثم <code>Open Folder</code> ونفتح مجلد <code>2_website</code>. نفتح <code>index.html</code> ونضغط <code>Go Live</code>. لو فتحنا الملف بدبل كلك ما يشتغل.','الصفحة تفتح، ورسمة الصندوق مكتوب تحتها «غير متصل».'],
+ ['c2','نشغّل الصندوق الوهمي','نفتح <code>dev-device.html</code> في صفحة ثانية، نكتب سر الصندوق، ونضغط «شغّل الصندوق».','تصير «فاضي وجاهز» في الصفحتين.'],
+ ['c3','نسلّم غرض','في الموقع نضغط «سلّم الغرض»، نعبّي الصفحة، ثم «أنا عند الصندوق، عطني الرمز».','يطلع رمز من 4 أرقام وعدّاد 5 دقايق.'],
+ ['c4','نلعب دور الصندوق','في الصندوق الوهمي نكتب الرمز، ونضغط الأزرار 2 ثم 3 ثم 4 ثم 5.','الموقع يتغير لحاله لين يقول «وصل الغرض».'],
+ ['c5','نطلب الغرض كأننا صاحبته','من صفحة الأغراض نضغط «هذا غرضي»، ونكتب التفاصيل والاسم والرقم الجامعي. في التجربة نكتب بيانات وهمية.','تطلع «المشرف يراجع طلبك».'],
+ ['c6','نوافق كأننا المشرفة','نفتح <code>admin.html</code> بكلمة سر المشرفة، ونضغط «وافق».','صفحة صاحبة الغرض تصير «وافق المشرف. تعال خذه».'],
+ ['c7','نستلم الغرض','ناخذ رمز الاستلام. في الصندوق الوهمي نكتبه ونضغط 2 ثم 3، نشيل علامة «فيه غرض داخل الصندوق»، ثم 4.','يطلع «رجع لك غرضك». كذا فهمنا النظام كامل.']]},
+{t:'نوصّل القطع ونفحصها',s:'فريق القطع، بنفس وقت المرحلة 2 و3',pre:`<p class="warn"><b>قبل أي توصيل:</b> نفصل الكهرباء، نوصّل، نراجع الأسلاك، وبعدها نشغّل. وما نضيف قطعة جديدة إلا لما اللي قبلها تشتغل.</p>${PARTS}${WIRE}`,steps:[
+ ['d1','نرفع كود الفحص','نفتح <code>3_arduino/parts_test/parts_test.ino</code>. نوصّل الـESP32 بالـUSB، ونختار <code>Tools</code> ثم <code>Board</code> ثم <code>ESP32 Dev Module</code>، ومن <code>Port</code> نختار المنفذ اللي طلع. نضغط <code>Upload</code>. هذا الكود ما يحتاج واي فاي.','مكتوب <code>Hard resetting</code> تحت، والرفع خلص.',full('parts_test.ino','firmware/parts_test/parts_test.ino')],
+ ['d2','الشاشة','نوصّلها ونفتح <code>Serial Monitor</code> على سرعة 115200.','الشاشة تكتب DOOR وKEY وITEM. إذا منوّرة وفاضية، نلف البرغي الصغير وراها.'],
+ ['d3','الكيباد','نضغط كل الأزرار.','كل زر يطلع رقمه الصح جنب KEY.'],
+ ['d4','حساس الباب','نقرّب المغناطيس ونبعده.','تتغير بين CLOSED وOPEN.'],
+ ['d5','حساس الغرض','نحط شي قدامه ونشيله.','تتغير بين YES وNO. إذا بالعكس، نخلي <code>ITEM_SEEN = HIGH</code> في الكودين.'],
+ ['d6','الريليه بدون القفل','نضغط زر A.','نسمع تكّة، وبعد ثانيتين تكّة ثانية. إذا يشتغل بالعكس، نخلي <code>RELAY_ON = HIGH</code> في الكودين.'],
+ ['d7','القفل مع محوّل 12V','نوصّله زي الرسمة، ونراجع اتجاه الدايود قبل ما نشغّل. بعدها نضغط A.','اللسان يدخل، ويرجع بعد ثانيتين.']]},
+{t:'نربط الصندوق بالمنصة',s:'الفريقين مع بعض',pre:`<p class="warn"><b>الربط كله في 5 أسطر.</b> الصندوق والموقع يكلمون نفس مشروع Supabase بنفس الرابط والمفتاح. وسر الصندوق هو اللي يخلي Supabase يثق فيه.</p>`,steps:[
+ ['e1','نجهّز النت','نستخدم hotspot من الجوال، لأن شبكة الجامعة اللي تطلب تسجيل دخول ما تنفع مع الـESP32. في الآيفون: <code>Settings</code> ثم <code>Personal Hotspot</code>، ونشغّل <code>Maximize Compatibility</code>.','الـhotspot شغّال، ونعرف اسمه وكلمة سره بالضبط.',vals(['wifi','wpass'],'تنزل في كود الصندوق وكود الكاميرا.')],
+ ['e2','نغيّر 5 أسطر في كود الصندوق','نفتح <code>3_arduino/wadeea_box/wadeea_box.ino</code>. الأسطر الخمسة في أول الكود، والباقي ما نلمسه.'+(PR?' لا ننسخ الكود من الـPDF، نفتح الملف نفسه.':' أو ننسخ الكود من هنا بعد ما نكتب قيمنا فوق، وينزل جاهز.'),'القيم الخمس حقتنا مكتوبة بين علامات التنصيص.',`<table class="tbl"><thead><tr><th>السطر</th><th>من وين نجيبه</th></tr></thead><tbody><tr><td><code>WIFI_NAME</code></td><td>اسم الـhotspot</td></tr><tr><td><code>WIFI_PASS</code></td><td>كلمة سر الـhotspot</td></tr><tr><td><code>SUPABASE_URL</code></td><td>Supabase، زر <code>Connect</code></td></tr><tr><td><code>SUPABASE_KEY</code></td><td>Supabase، زر <code>Connect</code>، ويبدأ بـ <code>sb_publishable_</code></td></tr><tr><td><code>BOX_SECRET</code></td><td>سر الصندوق اللي كتبناه في ملف الـSQL</td></tr></tbody></table>`+full('wadeea_box.ino','firmware/wadeea_box/wadeea_box.ino')],
+ ['e3','نرفع الكود ونشوف الربط','نضغط <code>Upload</code>، ونفتح <code>Serial Monitor</code> على 115200. نسكّر صفحة الصندوق الوهمي أول، عشان ما يتداخلون.','يطلع <code>device_heartbeat -> 200</code>، والشاشة تكتب ENTER CODE، والموقع يقول «فاضي وجاهز».'],
+ ['e4','نجرّب رمز حقيقي','نسوي إيداع من الموقع، ونكتب الرمز على الكيباد.','القفل يفتح، والموقع يتغير لحاله لـ«حط الغرض وسكّر الباب».'],
+ ['e5','نرفع كود الكاميرا','نفتح <code>3_arduino/wadeea_cam/wadeea_cam.ino</code> ونغيّر نفس الأسطر الخمسة. نختار <code>AI Thinker ESP32-CAM</code> من <code>Board</code>. إذا عندنا قاعدة الـUSB نركّب الكاميرا عليها ونرفع. وإذا عندنا قطعة FTDI نوصّل زي الجدول.','<code>Serial Monitor</code> يكتب <code>camera OK</code> ثم <code>WiFi OK</code>.',`<table class="tbl"><thead><tr><th>FTDI على 5V</th><th>الكاميرا</th></tr></thead><tbody><tr><td><code>VCC</code></td><td><code>5V</code></td></tr><tr><td><code>GND</code></td><td><code>GND</code></td></tr><tr><td><code>TX</code></td><td><code>U0R</code></td></tr><tr><td><code>RX</code></td><td><code>U0T</code></td></tr><tr><td colspan="2">وقت الرفع بس نوصّل <code>GPIO0</code> مع <code>GND</code>. بعد الرفع نفصلهم ونضغط <code>RST</code>.</td></tr></tbody></table>`+full('wadeea_cam.ino','firmware/wadeea_cam/wadeea_cam.ino')],
+ ['e6','نسوي إيداع كامل بالصورة','من أول الموقع لآخره، بدون الصندوق الوهمي.','الموقع يقول «وصل الغرض»، والصورة موجودة في Supabase داخل <code>Storage</code> ثم <code>deposit-photos</code>.']],post:FIX},
+{t:'نركّب الصندوق وننشر الموقع',s:'الفريقين مع بعض',steps:[
+ ['f1','نثبّت القطع من داخل','الكاميرا فوق وتناظر لتحت، وحساس الغرض عند مكان الغرض، والمغناطيس على الباب، وأسلاك الـ12V بعيدة عن الباقي. الكاميرا تشغّل فلاشها لحالها.','صورة الإيداع واضحة والباب مسكّر.'],
  ['f2','نخلي فيه فتحة طوارئ','القفل يبقى مقفول لو طفت الكهرباء، فلازم مفتاح أو فتحة من ورا عند المشرفة.','نفصل الكهرباء ونقدر نطلّع الغرض.'],
- ['f3','نلصق التعليمات','QR للموقع، ورقم الصندوق WD-01، و4 خطوات: اكتبي الرمز، افتحي، حطي الغرض، سكّري.','وحدة برّا الفريق تستخدمه بدون ما نشرح لها.'],
- ['f4','ننشر الموقع','في <a href="https://vercel.com/new">vercel.com/new</a> نختار الـrepo والـbranch الأحدث، ونخلي <code>Framework Preset</code> على Other، ونضغط <code>Deploy</code>.','الرابط يفتح من الجوال.']]},
+ ['f3','نضيف خط ثمانية','صاحبة المشروع تنزّله من <a href="https://font.thmanyah.com">font.thmanyah.com</a> بإيميلها، وترسله لـClaude يدمجه في الموقع. واللي تعرف للـterminal تفتحه داخل <code>2_website</code> وتكتب <code>python3 tools/embed_thmanyah.py</code> وبعده مكان مجلد الخط. ملفات الخط نفسها ما نرفعها، لأن الرخصة تمنع.','العناوين يتغير شكلها على أي جهاز. وقبل هالخطوة الموقع يشتغل بخط ثاني.'],
+ ['f4','ننشر الموقع','نسوي حساب في <a href="https://app.netlify.com/drop">app.netlify.com/drop</a> ونسحب مجلد <code>2_website</code> كامل للصفحة. لو عدّلنا شي بعدين، نسحبه مرة ثانية في صفحة <code>Deploys</code>.','الرابط يفتح من الجوال، والصندوق يطلع فيه «فاضي وجاهز».'],
+ ['f5','نلصق التعليمات على الصندوق','QR لرابط الموقع، ورقم الصندوق WD-01، و4 خطوات: اكتب الرمز، افتح، حط الغرض، سكّر.','وحدة برّا الفريق تستخدمه بدون ما نشرح لها.']]},
 {t:'نختبر ونجهّز العرض',s:'كلنا مع بعض',pre:`<h3>نجرّب هذي الحالات كلها</h3>${TESTS}`,steps:[
  ['g1','نمشي على كل الحالات فوق','كل حالة ما تضبط نكتبها ونصلحها، وبعدها نعيدها.','كل النتائج زي المكتوب.'],
  ['g2','نصوّر فيديو احتياط','تسليم واستلام كامل، من الجوال ومن قدام الصندوق.','الفيديو محفوظ في الجوال، مو على النت بس.'],
- ['g3','نجهّز يوم العرض','قبلها بيوم نفتح Supabase ونتأكد إنه مو موقّف. ناخذ معنا محوّل 12V، وشاحن 5V للكاميرا، وجوال للـhotspot، وغرض للتجربة.','جرّبنا الفلو كامل في نفس مكان العرض.']]}
+ ['g3','نجهّز يوم العرض','قبلها بيوم نفتح Supabase، لأن الخطة المجانية توقف المشروع بعد أسبوع بدون استخدام. إذا لقيناه Paused نضغط <code>Resume project</code>. ناخذ معنا محوّل 12V، وشاحن 5V للكاميرا، وجوال للـhotspot، وغرض للتجربة.','جرّبنا الفلو كامل في نفس مكان العرض.']]}
 ];
-const KEY='wadeea_guide_v1';let done={};
+const KEY='wadeea_guide_v2';let done={};
 try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
 const total=STAGES.reduce((n,s)=>n+s.steps.length,0);
 const n=s=>s.steps.filter(x=>done[x[0]]).length;
 function build(){
-  $('stages').innerHTML=STAGES.map((s,i)=>`<details class="stage" id="stage-${i+1}"><summary><span class="num">${i+1}</span><span><strong>${s.t}</strong><small>${s.s}</small></span><span class="frac"></span></summary><div class="inner">${s.pre||''}${s.steps.map(x=>`<div class="step"><input type="checkbox" id="${x[0]}" ${done[x[0]]?'checked':''}><div><label for="${x[0]}">${x[1]}</label><p>${x[2]}</p>${x[4]||''}<p class="good"><b>ضبطت إذا:</b> ${x[3]}</p></div></div>`).join('')}</div></details>`).join('');
+  $('stages').innerHTML=STAGES.map((s,i)=>`<details class="stage" id="stage-${i+1}"><summary><span class="num">${i+1}</span><span><strong>${s.t}</strong><small>${s.s}</small></span><span class="frac"></span></summary><div class="inner">${s.pre||''}${s.steps.map(x=>`<div class="step"><input type="checkbox" id="${x[0]}" ${done[x[0]]?'checked':''}><div><label for="${x[0]}">${x[1]}</label><p>${x[2]}</p>${x[4]||''}<p class="good"><b>ضبطت إذا:</b> ${x[3]}</p></div></div>`).join('')}${s.post||''}</div></details>`).join('');
   $('map').innerHTML=STAGES.map((s,i)=>`<button type="button" data-s="${i+1}" class="m${i+1}">${i+1}. ${s.t}<small>${s.s.split('،')[0]}</small></button>`).join('');
   const first=STAGES.findIndex(s=>n(s)<s.steps.length);
-  $('stage-'+((first<0?0:first)+1)).open=true;
+  if(PR){document.querySelectorAll('.stage').forEach(d=>d.open=true);$('codeprint').innerHTML=APP.map((a,i)=>`<div class="pb"><h2>${i?a[0]:'الكود كامل'}</h2>${i?'':'<p>للقراءة بس. وقت الرفع نفتح الملف نفسه، لأن النسخ من الـPDF يخرّب الأسطر.</p>'}${code(a[0],a[1],'long')}</div>`).join('')}else $('stage-'+((first<0?0:first)+1)).open=true;
+  refill();
+  document.querySelectorAll('[data-v]').forEach(i=>{if(i.value)check(i)});
 }
+function check(i){const k=i.dataset.v,m=V[k]?FIELDS[k][2](V[k]):'';$('e-'+k).textContent=m;m?i.setAttribute('aria-invalid','true'):i.removeAttribute('aria-invalid')}
 function tally(){
   const d=STAGES.reduce((a,s)=>a+n(s),0);
   $('bar').style.width=d/total*100+'%';$('count').textContent=`خلّصنا ${d} من ${total}.`;
   STAGES.forEach((s,i)=>{$('stage-'+(i+1)).querySelector('.frac').textContent=`${n(s)} من ${s.steps.length}`;$('map').children[i].classList.toggle('ok',n(s)===s.steps.length)});
 }
 build();tally();
+$('stages').addEventListener('input',e=>{const i=e.target.closest('[data-v]');if(!i)return;V[i.dataset.v]=i.dataset.v==='wifi'||i.dataset.v==='wpass'?i.value:i.value.trim().replace(i.dataset.v==='url'?/\/+$/:/$^/,'');try{sessionStorage.setItem(VK,JSON.stringify(V))}catch{}if(i.getAttribute('aria-invalid'))check(i);refill()});
+$('stages').addEventListener('focusout',e=>{const i=e.target.closest('[data-v]');if(i)check(i)});
 $('stages').addEventListener('change',e=>{if(e.target.type!=='checkbox')return;done[e.target.id]=e.target.checked;try{localStorage.setItem(KEY,JSON.stringify(done))}catch{}tally()});
 $('map').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=$('stage-'+b.dataset.s);d.open=true;d.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 document.addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;const pre=b.closest('.codebox').querySelector('pre');

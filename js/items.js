@@ -1,43 +1,45 @@
-// Items page: public_items grid, search by name, category filter, empty/error/loading states.
-import { supabase, configured, photoUrl, isRealPhoto } from './supabase.js';
-import { categoryPhoto } from './icons.js';
+// Items page: everything in the box or at the lost property office, search by name or place, filter by type.
+import { supabase, configured, NOT_LINKED } from './supabase.js';
+import { CATS } from './icons.js';
+import { itemCard, esc } from './cards.js';
 
-const CATS = ['الكل', 'إلكترونيات', 'بطاقات ومفاتيح', 'ملابس وشنط', 'كتب وأدوات', 'أخرى'];
+const ALL = 'الكل';
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const EI = '<span class="empty-ic"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
 const params = new URLSearchParams(location.search);
-let items = [], cat = CATS.includes(params.get('cat')) ? params.get('cat') : 'الكل';
+let items = [], cat = CATS.includes(params.get('cat')) ? params.get('cat') : ALL;
 $('q').value = params.get('q') || '';
 
+// Search ignores hamza, taa marbuta, alef maqsura, tashkeel and "ال", so "بطاقه" finds "البطاقة".
+const norm = (s) => s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/(^|\s)ال(?=\S{2})/g, '$1').trim();
+
 function filters() {
-  $('filters').innerHTML = CATS.map((c) => `<button type="button" class="chip" aria-pressed="${c === cat}" data-c="${c}">${c}</button>`).join('');
+  $('filters').innerHTML = [ALL, ...CATS].map((c) => `<button type="button" class="chip" aria-pressed="${c === cat}" data-c="${c}">${c}</button>`).join('');
 }
-$('filters').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) { cat = b.dataset.c; filters(); draw(); } });
+$('filters').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; cat = b.dataset.c; $('filters').querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); draw(); });
 $('q').addEventListener('input', draw);
-$('sf').addEventListener('submit', (e) => e.preventDefault());
+$('sf').addEventListener('submit', (e) => { e.preventDefault(); $('q').blur(); });
+
+function state(t, p, extra = '') { $('state').innerHTML = `<div class="empty"><h3>${t}</h3><p>${p}</p>${extra}</div>`; }
 
 function draw() {
+  const words = norm($('q').value).split(/\s+/).filter(Boolean);
+  const list = items.filter((i) => (cat === ALL || i.category === cat) && words.every((w) => norm(`${i.name} ${i.found_location} ${i.category}`).includes(w)));
+  $('count').textContent = list.length ? (list.length === 1 ? 'غرض واحد' : list.length === 2 ? 'غرضين' : `${list.length} ${list.length <= 10 ? 'أغراض' : 'غرض'}`) : '';
+  $('grid').innerHTML = list.map(itemCard).join('');
+  $('state').innerHTML = '';
+  if (list.length) return;
+  if (!items.length) return state('ما فيه أغراض الحين', 'أول ما يوصل غرض للصندوق يطلع هنا. ارجع بعد شوي.', '<a class="btn btn-small" href="found.html">سلّم غرض لقيته</a>');
   const q = $('q').value.trim();
-  const list = items.filter((i) => (cat === 'الكل' || i.category === cat) && (!q || i.name.includes(q)));
-  $('count').textContent = `${list.length} غرض`;
-  $('grid').innerHTML = list.map((i) => {
-    const has = isRealPhoto(i.photo_path);
-    const art = has ? `<div class="card-img" role="img" aria-label="صورة الغرض مموّهة" style="background-image:url('${photoUrl(i.photo_path)}')"><i></i></div>`
-      : `<div class="card-img" role="img" aria-label="${esc(i.category)}" style="background-image:url('${categoryPhoto(i.category)}')"></div>`;
-    return `<article class="card">${art}<div class="card-b"><b>${esc(i.name)}</b><span>${esc(i.category)}</span><span>${esc(i.found_location)}</span><a class="claim-link" href="claim.html?ref=${encodeURIComponent(i.ref)}">هذا غرضي</a></div></article>`;
-  }).join('');
-  $('state').innerHTML = list.length ? '' : (items.length
-    ? `<div class="empty-card">${EI}<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M9 11h4"/></svg></span><p class="empty-t">ما لقينا شي بهالاسم</p><p>جرّب كلمة ثانية أو غيّر النوع.</p></div>`
-    : `<div class="empty-card">${EI}<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 12h6"/></svg></span><p class="empty-t">الصندوق فاضي الحين</p><p>إذا لقيت شي، سلّمه وخلّ صاحبه يلقاه.</p><a class="btn btn-primary" href="found.html">سلّم غرض لقيته</a></div>`);
+  state(q ? `ما لقينا «${esc(q)}»` : 'ما فيه شي من هالنوع', 'جرّب كلمة أقصر، أو شوف كل الأنواع. يمكن اللي لقاه كتب له اسم ثاني.', '<button class="btn btn-small" type="button" id="reset">شوف كل الأغراض</button>');
+  $('reset').onclick = () => { $('q').value = ''; cat = ALL; filters(); draw(); };
 }
 
 async function load() {
   filters();
-  $('grid').innerHTML = '<div class="skel"></div>'.repeat(4);
-  if (!configured) { $('grid').innerHTML = ''; $('state').innerHTML = '<p>الموقع غير مربوط بـ Supabase بعد.</p>'; return; }
+  if (!configured) return state('الموقع ما انربط للحين', NOT_LINKED);
+  $('grid').innerHTML = '<li class="skel"></li>'.repeat(3);
   const { data, error } = await supabase.from('public_items').select('*').order('deposited_at', { ascending: false });
-  if (error) { $('grid').innerHTML = ''; $('state').innerHTML = '<p>تعذّر تحميل الأغراض.</p><button class="btn btn-secondary" id="retry" type="button">حاول مرة ثانية</button>'; $('retry').onclick = load; return; }
+  if (error) { $('grid').innerHTML = ''; state('ما قدرنا نحمّل الأغراض', 'تأكد من النت.', '<button class="btn btn-small" id="retry" type="button">حاول مرة ثانية</button>'); $('retry').onclick = load; return; }
   items = data; draw();
 }
 load();

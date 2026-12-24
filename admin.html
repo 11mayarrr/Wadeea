@@ -3,32 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المشرف، وديعة</title>
+<meta name="description" content="لوحة مشرف وديعة.">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFEFB">
+<meta property="og:title" content="وديعة">
+<meta property="og:description" content="لوحة مشرف وديعة.">
+<meta property="og:locale" content="ar_SA">
 <link rel="icon" type="image/svg+xml" href="assets/logo/wadeea-icon.svg">
-<title>وديعة · المشرف</title>
 <link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/thmanyah.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/components.css">
-<link rel="stylesheet" href="css/found.css">
+<link rel="stylesheet" href="css/flow.css">
+<link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
-<div class="wrap">
-<h1 style="margin-top:16px">لوحة المشرف</h1>
-<form id="login" class="stack" novalidate>
-  <div class="field"><label class="label" for="pw">كلمة سر المشرف</label><input id="pw" class="input" type="password" autocomplete="current-password" dir="ltr"><span class="error-msg" id="login-e" hidden></span></div>
-  <button class="btn btn-primary" type="submit">دخول</button>
+<header class="top wrap"><a class="brand" href="index.html" aria-label="وديعة، الرئيسية"><img src="assets/logo/wadeea-full.svg" alt="" width="80" height="34"></a><button class="link" id="logout" type="button" hidden style="margin-inline-start:auto">خروج</button></header>
+<main class="wrap">
+<form id="login" class="flow" novalidate>
+  <h1>دخول المشرف</h1>
+  <div class="field"><label class="label" for="pw">كلمة السر</label><input id="pw" class="input" type="password" autocomplete="current-password" dir="ltr" aria-describedby="login-e"><span class="error-msg" id="login-e" role="alert" hidden></span></div>
+  <button class="btn btn-primary btn-block" type="submit">دخول</button>
 </form>
 <div id="panel" hidden>
-  <div class="tabs" role="tablist" aria-label="الأقسام">
-    <button class="chip" role="tab" data-t="claims" aria-pressed="true">طلبات الاستلام</button>
-    <button class="chip" role="tab" data-t="items" aria-pressed="false">الأغراض</button>
-    <button class="chip" role="tab" data-t="events" aria-pressed="false">سجل الصندوق</button>
-    <button class="chip" id="logout" type="button" aria-pressed="false">خروج</button>
+  <section class="now">
+    <div><span class="pill" id="lk-pill" role="status"><span class="dot"></span><span id="lk-t"></span></span><h1 id="now-t"></h1><p class="hint" id="now-p"></p></div>
+    <div class="now-open"><button class="btn" id="open-box" type="button">افتح الصندوق برمز</button><div id="code-box" hidden><div class="code" id="code" role="img"></div><div class="left"><i id="left-bar"></i></div><p class="left-t">باقي <b id="left-t">5:00</b></p></div></div>
+  </section>
+  <div class="chips tabs" role="group" aria-label="الأقسام">
+    <button class="chip" data-t="claims" aria-pressed="true" type="button">الطلبات <span id="n-claims"></span></button>
+    <button class="chip" data-t="items" aria-pressed="false" type="button">الأغراض <span id="n-items"></span></button>
+    <button class="chip" data-t="events" aria-pressed="false" type="button">سجل الصندوق</button>
   </div>
   <p class="hint" id="note" role="status"></p>
-  <div id="list" class="stack" style="padding-top:0"></div>
+  <div id="list"></div>
 </div>
-</div>
+</main>
 <script type="module" src="js/admin.js"></script>
 </body>
 </html>

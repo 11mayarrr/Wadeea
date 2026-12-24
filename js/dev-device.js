@@ -1,45 +1,36 @@
-// Hardware simulator: calls the same device RPCs the ESP32 will call.
-import { supabase, configured } from './supabase.js';
+// Pretend box: sends the same requests as the ESP32, from buttons.
+import { supabase, configured, readBox, BOX_ID, NOT_LINKED } from './supabase.js';
+import { mountBox, setBox, boxState, fromStatus } from './box.js';
 
-const LID = 'WD-01';
 const $ = (id) => document.getElementById(id);
-const log = (name, res) => { $('log').textContent = `${new Date().toLocaleTimeString('en-GB')}  ${name}  ${JSON.stringify(res)}\n` + $('log').textContent; };
-const dev = async (fn, extra = {}) => {
-  if (!configured) return log(fn, 'js/supabase.js غير مضبوط');
-  const { data, error } = await supabase.rpc(fn, { p_locker: LID, p_secret: $('secret').value, ...extra });
-  const res = error ? { error: error.message } : data;
-  log(fn, res); return res;
-};
-const needItem = () => { if (!$('itemid').value) { log('item', 'ما في رقم غرض. اضغط Door open أو Door closed أول.'); return false; } return true; };
+const bx = mountBox($('bx'));
+let itemId = '', beat = null;
+const log = (name, res) => { $('log').textContent = `${new Date().toLocaleTimeString('en-GB')}  ${name}  ${typeof res === 'string' ? res : JSON.stringify(res)}\n` + $('log').textContent; };
 
+async function dev(fn, extra = {}) {
+  if (!configured) return log(fn, NOT_LINKED);
+  const { data, error } = await supabase.rpc(fn, { p_locker: BOX_ID, p_secret: $('secret').value, ...extra });
+  const res = error ? { error: error.message } : data;
+  log(fn, res); if (res?.item_id) itemId = res.item_id;
+  refresh(); return res;
+}
 async function photo() {
   const c = document.createElement('canvas'); c.width = 320; c.height = 240;
-  const g = c.getContext('2d'); g.fillStyle = '#9483CD'; g.fillRect(0, 0, 320, 240); g.fillStyle = '#fff'; g.font = '24px sans-serif'; g.fillText('deposit ' + new Date().toLocaleTimeString('en-GB'), 20, 125);
-  const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.8));
-  const path = `${$('itemid').value}-${Date.now()}.jpg`;
+  const g = c.getContext('2d'); g.fillStyle = '#20115E'; g.fillRect(0, 0, 320, 240); g.fillStyle = '#fff'; g.font = '24px sans-serif'; g.fillText('test photo ' + new Date().toLocaleTimeString('en-GB'), 20, 125);
+  const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.8)), path = `${itemId}-${Date.now()}.jpg`;
   const up = await supabase.storage.from('deposit-photos').upload(path, blob, { contentType: 'image/jpeg' });
   if (up.error) { log('upload', { error: up.error.message }); return null; }
   return path;
 }
-
-let autoTimer = null;
 const actions = {
-  hb: () => dev('device_heartbeat'),
+  auto: async () => { const r = await dev('device_heartbeat'); if (r && !r.error && !beat) beat = setInterval(() => dev('device_heartbeat'), 20000); },
   code: () => dev('device_verify_code', { p_code: $('code').value }),
-  open: async () => { const r = await dev('device_door', { p_state: 'open' }); if (r?.item_id) $('itemid').value = r.item_id; },
-  closed: async () => { const r = await dev('device_door', { p_state: 'closed' }); if (r?.item_id) $('itemid').value = r.item_id; },
-  saved: async () => { if (!needItem()) return; const p = await photo(); if (p) await dev('device_photo_saved', { p_item_id: $('itemid').value, p_path: p }); },
-  failed: async () => { if (needItem()) await dev('device_photo_failed', { p_item_id: $('itemid').value }); },
-  auto: () => { if (autoTimer) return; autoTimer = setInterval(actions.hb, 20000); actions.hb(); $('log').textContent = 'Heartbeat كل 20 ثانية شغّال.\n' + $('log').textContent; }
+  open: () => dev('device_door', { p_state: 'open' }),
+  closed: () => dev('device_door', { p_state: 'closed', p_item: $('inside').checked }),
+  saved: async () => { if (!itemId) return log('photo', 'no item yet: open and close the door first'); const p = await photo(); if (p) dev('device_photo_saved', { p_item_id: itemId, p_path: p }); },
+  failed: () => (itemId ? dev('device_photo_failed', { p_item_id: itemId }) : log('photo', 'no item yet'))
 };
 document.querySelectorAll('[data-a]').forEach((b) => b.addEventListener('click', async () => { b.disabled = true; try { await actions[b.dataset.a](); } finally { b.disabled = false; } }));
 
-async function refresh() {
-  if (!configured) return;
-  const { data } = await supabase.from('locker_status').select('*').eq('id', LID).maybeSingle();
-  if (!data) return;
-  $('lk-st').textContent = data.online ? 'متصل' : 'غير متصل'; $('lk-pill').className = 'pill ' + (data.online ? 'pill-ok live' : '');
-  $('lk-info').textContent = `الباب: ${data.door_state} · ${data.busy ? 'مشغول' : 'فاضي'} · ${data.location}`;
-  $('locker').classList.toggle('offline', !data.online);
-}
-refresh(); setInterval(refresh, 2000);
+async function refresh() { const d = await readBox().catch(() => null), s = boxState(d); setBox(bx, fromStatus(d)); $('lk-pill').className = 'pill ' + s.c; $('lk-t').textContent = configured ? s.t : 'ما انربط للحين'; }
+refresh(); if (configured) setInterval(refresh, 3000);

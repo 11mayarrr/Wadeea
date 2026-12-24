@@ -3,39 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الصندوق الوهمي، وديعة</title>
+<meta name="description" content="أداة تجربة بدون قطع.">
 <meta name="robots" content="noindex">
-<title>وديعة · محاكي الجهاز</title>
+<meta name="theme-color" content="#FFFEFB">
+<meta property="og:title" content="وديعة">
+<meta property="og:description" content="أداة تجربة بدون قطع.">
+<meta property="og:locale" content="ar_SA">
 <link rel="icon" type="image/svg+xml" href="assets/logo/wadeea-icon.svg">
 <link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/thmanyah.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/components.css">
-<link rel="stylesheet" href="css/found.css">
+<link rel="stylesheet" href="css/flow.css">
+<link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
-<div class="wrap">
-<h1>محاكي الجهاز</h1>
-<p class="hint">أداة تطوير: تستبدل ESP32 بأزرار. تستخدم سر الجهاز التجريبي.</p>
-
-<div class="locker" id="locker" style="margin-block:16px">
-  <div class="locker-top"><span class="locker-id" id="lk-id">WD-01</span><span class="pill" id="lk-pill"><span class="dot"></span><span id="lk-st">...</span></span></div>
-  <span class="locker-loc" id="lk-info"></span>
+<main class="wrap dev">
+<div><h1>الصندوق الوهمي</h1><p class="hint">يسوي شغل الـESP32 بأزرار، عشان نجرّب الموقع قبل ما تجهز القطع. لا تفتحه والصندوق الحقيقي شغّال.</p></div>
+<div class="stage">
+  <div class="stage-main">
+    <div class="field"><label class="label" for="secret">سر الصندوق</label><input id="secret" class="input" type="password" dir="ltr" autocomplete="off"></div>
+    <button class="btn btn-block" data-a="auto" type="button">1. شغّل الصندوق</button>
+    <div class="field"><label class="label" for="code">الرمز اللي طلع في الموقع</label><input id="code" class="input" inputmode="numeric" maxlength="4" dir="ltr" autocomplete="off"></div>
+    <button class="btn btn-block" data-a="code" type="button">2. اكتب الرمز</button>
+    <button class="btn btn-block" data-a="open" type="button">3. افتح الباب</button>
+    <label class="check"><input type="checkbox" id="inside" checked> فيه غرض داخل الصندوق</label>
+    <button class="btn btn-block" data-a="closed" type="button">4. سكّر الباب</button>
+    <button class="btn btn-block" data-a="saved" type="button">5. صوّر الغرض</button>
+    <button class="btn btn-block" data-a="failed" type="button">الكاميرا فشلت</button>
+  </div>
+  <aside class="stage-box"><div id="bx"></div><span class="pill" id="lk-pill" role="status"><span class="dot"></span><span id="lk-t">نتصل بالصندوق</span></span></aside>
 </div>
-
-<div class="dev-grid">
-  <div class="field"><label class="label" for="secret">سر الجهاز</label><input id="secret" class="input" value="wadeea-dev-secret" dir="ltr"></div>
-  <div class="field"><label class="label" for="itemid">رقم الغرض (يتعبى تلقائياً)</label><input id="itemid" class="input" dir="ltr"></div>
-  <button class="btn btn-secondary" data-a="hb" type="button">1 · Heartbeat</button>
-  <div class="field"><label class="label" for="code">الرمز</label><input id="code" class="input" inputmode="numeric" maxlength="4" dir="ltr"></div>
-  <button class="btn btn-secondary" data-a="code" type="button">2 · Enter code</button>
-  <button class="btn btn-secondary" data-a="open" type="button">3 · Door open</button>
-  <button class="btn btn-secondary" data-a="closed" type="button">4 · Door closed</button>
-  <button class="btn btn-primary" data-a="saved" type="button">5 · Photo saved</button>
-  <button class="btn btn-secondary" data-a="failed" type="button">Photo failed</button>
-  <button class="btn btn-ghost" data-a="auto" type="button">تشغيل أوتوماتيك (يبقي الجهاز متصل)</button>
-</div>
-<h2 style="font-size:18px;margin-top:20px">السجل</h2>
-<pre id="log" class="log" dir="ltr" role="log"></pre>
-</div>
+<div><h3>السجل</h3><pre id="log" class="log" dir="ltr" role="log" tabindex="0"></pre></div>
+</main>
 <script type="module" src="js/dev-device.js"></script>
 </body>
 </html>

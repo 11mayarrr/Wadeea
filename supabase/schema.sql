@@ -56,6 +56,7 @@ alter table events enable row level security;
 revoke all on lockers, items, deposit_codes, events from anon, authenticated;
 
 -- Public views (owned by postgres, so they read through RLS on purpose).
+drop view if exists public_items, locker_status;  -- lets this file run again after a later migration added columns
 create or replace view public_items as
   select id, ref, name, category, found_location, photo_path, deposited_at
   from items where status = 'available';

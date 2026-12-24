@@ -1,8 +1,16 @@
-الهدف: بناء موقع وديعة (Wadeea) — صندوق مفقودات ذكي. HTML/CSS/JS ثابت + Supabase كطبقة وسيطة مع ESP32. عربي RTL. الخطة كاملة في WADEEA_BUILD_PLAN.md (مرحلة وحدة بالمرة، بعدها وقف وانتظر "next").
-تم: Phase 1 (css/tokens+base+components, styleguide.html) · Phase 2 (index.html, css/home.css, js/home.js) · Phase 3 (supabase/schema.sql, functions.sql, seed.sql, js/supabase.js، والـhome تقرأ public_items + locker_status). كل شي committed و pushed على branch claude/sharp-dirac-l620zl.
-اختبرت SQL محلياً على Postgres 16 (flow كامل: كود، busy، 5 محاولات غلط، باب، صورة، needs_review) — لكن ما اختبرته على Supabase الحقيقي.
-قرارات: الألوان أغمق — brand #20115E، lavender #9483CD، coral #920202، chip المختار خلفيته #42237B بنص أبيض. الخلفية بيضاء (مو dark mode). كود الإيداع صالح 5 دقايق. سر الجهاز التجريبي wadeea-dev-secret (غيّره). أضفت أعمدة: items.token_hash, items.photo_fails, lockers.keypad_wrong_attempts, وحقل location_hint في locker_status.
-باقي (بالترتيب): 1) المستخدم يشغّل schema.sql ثم functions.sql ثم seed.sql في Supabase SQL editor ويحط URL وanon key في js/supabase.js. 2) Phase 4 (found.html + js/found.js: stepper، فورم، ضغط الصورة ≤500KB، رفع، create_item، sessionStorage). بعدها Phases 5-9.
-ملفات: WADEEA_BUILD_PLAN.md, design/ (للمرجع فقط، افتح الملف المذكور بالمرحلة فقط), css/, js/, supabase/, index.html, styleguide.html.
-معاينة: Claude Design (لتعديل الألوان) https://claude.ai/artifact/RvmUd6xww68gF5UZsZ8FAs · الرئيسية https://claude.ai/artifact/2atQhb5XYWPjXr7RrjQx5n · styleguide https://claude.ai/artifact/PZyCR7VwPVWV85AUSjnUts (نسخ خاصة، لازم أحدّثها بعد أي تعديل).
-تفضيلات: ردود قصيرة (حد أقصى 5 أسطر + كيف أختبر)، بدون frameworks/npm، لا تستكشف الـrepo، تعديلات صغيرة. الاختبار لازم عبر سيرفر محلي (ES modules ما تشتغل من file://). ما تسوي PR إلا إذا طلب.
+الهدف: صندوق مفقودات ذكي (Wadeea): موقع static + Supabase + ESP32 + ESP32-CAM، يشتغل كامل يوم العرض.
+خلص:
+- قاعدة البيانات في ملف واحد لمشروع Supabase جديد: supabase/setup_new_project.sql
+- كود Arduino كامل: firmware/parts_test و wadeea_box و wadeea_cam
+- الموقع انعاد تصميمه (أبيض كريمي، لون واحد #20115E، خطوط رفيعة، خط ثمانية، رسمة صندوق حية js/box.js)
+- دليل الخطوات guide.html للبنات، والكود داخله ينسخ جاهز
+- انجرّب على الكمبيوتر: كود الصندوق الحقيقي مع الموقع وقاعدة بيانات محلية. ما انجرّب على القطع ولا على Supabase حقيقي.
+قرارات: مشروع Supabase جديد (ما نرجّع القديم). غرض واحد في الصندوق. الإيداع ينحسب إذا حساس الغرض شاف شي. بعد 48 ساعة المشرفة تنقله لمكتب المفقودات. الصورة للناس مموّهة.
+الباقي بالترتيب:
+1) نسوي المشروع الجديد ونشغّل ملف الـSQL، ونحط الرابط والـpublishable key في js/supabase.js
+2) ندمج خط ثمانية: python3 tools/embed_thmanyah.py مجلد-الخط (ملفات الخط ما تنرفع للـrepo، الرخصة تمنع)
+3) نفحص القطع، ثم نربط الصندوق والكاميرا (المرحلة 4 و5 في الدليل)
+4) ننشر الموقع، ونمشي على جدول الاختبار (المرحلة 7)
+5) ندمج الـbranch في الأساسي إذا وافقت صاحبة المشروع
+ملفات مهمة: guide.html، ESP32_GUIDE.md، README.md. الـbranch: claude/dreamy-ramanujan-wydlit. الدليل أونلاين (خاص): https://claude.ai/artifact/7bGFGMpD9JUfZeqy2yZ5Wt
+قيود: بدون frameworks. الأسرار ما تنكتب في الـrepo. بعد تعديل SQL نشغّل supabase/build_setup.sh، وبعد تعديل SQL أو firmware نشغّل tools/build_guide.py. الشاشة إنجليزي بس. الكلام سعودي طبيعي، والردود قصيرة. PR بس إذا انطلب.

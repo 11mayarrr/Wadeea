@@ -1,117 +1,74 @@
-# دليل ESP32 لوديعة
+# مرجع الـESP32
 
-Supabase هو الوسيط. الجهاز يتصل بـ HTTPS فقط ولا يحتاج سيرفر.
+للي يعدّل الكود. الخطوات من الصفر موجودة في `guide.html`، والكود الجاهز في `firmware/`.
 
-## الثوابت
+| الملف | القطعة | المكتبات |
+|---|---|---|
+| `firmware/parts_test/parts_test.ino` | فحص القطع بدون واي فاي | Keypad، LiquidCrystal I2C |
+| `firmware/wadeea_box/wadeea_box.ino` | ESP32 الرئيسي (ESP32 Dev Module) | Keypad، LiquidCrystal I2C، ArduinoJson 7 |
+| `firmware/wadeea_cam/wadeea_cam.ino` | الكاميرا (AI Thinker ESP32-CAM) | ArduinoJson 7 |
+
+الأسطر الخمسة اللي تتغير في أول كود الصندوق والكاميرا: `WIFI_NAME`، `WIFI_PASS`، `SUPABASE_URL`، `SUPABASE_KEY`، `BOX_SECRET`. لا تنحفظ قيمها الحقيقية في الـrepo.
+
+## الأرجل
+
+| القطعة | الرجل |
+|---|---|
+| LCD | SDA 21، SCL 22 |
+| Keypad | الصفوف 13 14 27 26، الأعمدة 25 33 32 4 |
+| حساس الباب | 18 و GND (INPUT_PULLUP، LOW = مسكّر) |
+| حساس الغرض IR | 19 على 3.3V (LOW = فيه غرض) |
+| ريليه القفل | 23 (LOW = شغّال)، والقفل ما يشتغل أكثر من 10 ثواني |
+| فلاش الكاميرا | 4 على الـESP32-CAM |
+
+## الطلبات
+
+كل طلب POST إلى `SUPABASE_URL/rest/v1/rpc/<function>` بهذي الـheaders:
 ```
-BASE   = https://fzgzjdoqpszwgkinlsiu.supabase.co
-ANON   = sb_publishable_PoCCybL-eafqeGfMhpmVmg_WcyKroGl   (عام، آمن في الجهاز)
-LOCKER = WD-01
-SECRET = wadeea-dev-secret      (غيّره قبل التشغيل الفعلي، انظر "تغيير السر")
-```
-كل طلب POST إلى `BASE/rest/v1/rpc/<function>` وهذي الـheaders:
-```
-apikey: <ANON>
-Authorization: Bearer <ANON>
+apikey: <publishable key>
+Authorization: Bearer <publishable key>
 Content-Type: application/json
 ```
-مع مفتاح `sb_publishable_` الـ`Authorization` اختياري، لكن حطه للتوافق.
-الجسم دايماً يحتوي `p_locker` و`p_secret`. سر غلط يرجع خطأ HTTP 4xx مع `unauthorized`.
+الجسم فيه دايم `p_locker` و`p_secret`. الردود: 200 تمام، 401 المفتاح غلط، 403 سر الصندوق غلط، 404 ملف الـSQL ما اشتغل.
 
-## ESP32 الرئيسي
+### `device_heartbeat` كل 20 ثانية
+بدونه الموقع يقول «غير متصل» بعد 60 ثانية.
+```
+{} → {"ok":true,"server_time":"…","keypad_locked":false}
+```
 
-### 1. Heartbeat (كل 20 ثانية)
-بدونه الصندوق يظهر "غير متصل" بعد 60 ثانية.
+### `device_verify_code` بعد 4 أرقام
 ```
-POST /rest/v1/rpc/device_heartbeat
-{"p_locker":"WD-01","p_secret":"…"}
-→ {"ok":true,"server_time":"…","keypad_locked":false}
+{"p_code":"3932"}
+→ {"ok":true,"item_id":"…","unlock_ms":10000}
+→ {"ok":false,"reason":"invalid" | "expired" | "locked"}
 ```
-إذا `keypad_locked` = true اعرض "الكيباد مقفل" وتجاهل الإدخال.
+الرمز يشتغل 5 دقايق ومرة وحدة. بعد 5 محاولات غلط تتقفل الأزرار دقيقتين.
 
-### 2. التحقق من الرمز (بعد 4 أرقام)
+### `device_door` كل ما تغيّر الباب
 ```
-POST /rest/v1/rpc/device_verify_code
-{"p_locker":"WD-01","p_secret":"…","p_code":"3932"}
-→ {"ok":true,"item_id":"<uuid>","unlock_ms":10000}      افتح القفل unlock_ms
-→ {"ok":false,"reason":"invalid"}                        رمز خطأ
-→ {"ok":false,"reason":"locked"}                         5 محاولات غلط، قفل دقيقتين
-→ {"ok":false,"reason":"expired"}                        الرمز صحيح لكن انتهت صلاحيته (اعرض "انتهى الرمز")
-```
-الرمز صالح 5 دقايق ومرة وحدة. بعد 5 محاولات غلط يقفل الكيباد دقيقتين.
+{"p_state":"open"}                     خلال 60 ثانية من الرمز الصح
+→ {"ok":true,"item_id":"…","purpose":"deposit" | "pickup" | "admin"}
 
-### 3. حالة الباب (من حساس الباب)
-```
-POST /rest/v1/rpc/device_door   {"p_locker":"WD-01","p_secret":"…","p_state":"open"}
-POST /rest/v1/rpc/device_door   {"p_locker":"WD-01","p_secret":"…","p_state":"closed"}
-POST /rest/v1/rpc/device_door   {"p_locker":"WD-01","p_secret":"…","p_state":"left_open"}   اختياري، باب مفتوح مدة طويلة
-→ {"ok":true,"item_id":"<uuid>","purpose":"deposit"|"pickup"}   (الرد بدون item_id إذا ما في رمز صالح)
-   purpose=pickup يعني صاحب الغرض يستلم: لا تنتظر صورة، الغرض يصير "رجع لصاحبه" عند فتح الباب.
-   item_id يجي عند فتح باب برمز صالح، وعند إغلاق باب إيداع
-```
-أرسل `open` خلال 60 ثانية من نجاح `device_verify_code`، ولازم يكون الرمز اتحقق منه على الكيباد أول، وإلا الباب ما ينسب لأي غرض.
+{"p_state":"closed","p_item":true}     p_item = حساس الغرض شاف شي داخل (اختياري)
+→ {"ok":true,"item_id":"…","purpose":"deposit"}                 الكاميرا تصوّر
+→ {"ok":true,"item_id":"…","purpose":"deposit","empty":true}    تسكّر وهو فاضي، الإيداع ما انحسب
+→ {"ok":true,"item_id":"…","purpose":"pickup","left_inside":true}   الغرض للحين داخل، صاحبه يقدر ياخذ رمز ثاني
 
-### آلة الحالات
-| الحالة | LCD | الانتقال |
-|---|---|---|
-| IDLE | `ادخل الرمز` | أول رقم → CODE_ENTRY |
-| CODE_ENTRY | `****` (يظهر ما انكتب) | 4 أرقام → VERIFYING، `#` يمسح |
-| VERIFYING | `...` | ok → UNLOCKED، invalid → `رمز خطأ` ثم IDLE، locked → `مقفل دقيقتين` ثم IDLE |
-| UNLOCKED | `افتح الباب` | فتح القفل unlock_ms، الباب يفتح → DOOR_OPEN، انتهت المدة بدون فتح → IDLE |
-| DOOR_OPEN | `حط الغرض وسكّر` | الباب يسكر → DOOR_CLOSED |
-| DOOR_CLOSED | `نوثّق الإيداع…` | بعد إرسال `closed` وقفل القفل → IDLE (والكاميرا تكمل) |
+{"p_state":"left_open"}                الباب مفتوح أكثر من دقيقة
+```
+إذا انقطع النت، الكود يحفظ خبر الباب ويرسله لما يرجع، و`open` دايم قبل `closed`.
 
-## ESP32-CAM
+### الكاميرا
+```
+device_photo_job     {} → {} أو {"item_id":"…"}          كل ثانيتين
+POST /storage/v1/object/deposit-photos/<item_id>-<millis>.jpg     Content-Type: image/jpeg، أقل من 2MB
+device_photo_saved   {"p_item_id":"…","p_path":"<item_id>-<millis>.jpg"} → {"ok":true}
+device_photo_failed  {"p_item_id":"…"} → {"ok":true,"retry":true}   بعد 3 مرات ينزل الغرض وعليه «يحتاج مراجعة»
+```
 
-### حلقة الكاميرا (كل ثانيتين)
-```
-POST /rest/v1/rpc/device_photo_job   {"p_locker":"WD-01","p_secret":"…"}
-→ {}                         ما في شي
-→ {"item_id":"<uuid>"}       التقط صورة
-```
-### رفع الصورة (JPEG، أقل من 2MB، واسم الملف `<item_id>-<millis>.jpg` فقط وإلا يُرفض)
-```
-POST /storage/v1/object/deposit-photos/<item_id>-<millis>.jpg
-apikey: <ANON>
-Authorization: Bearer <ANON>
-Content-Type: image/jpeg
-<bytes>
-→ 200 {"Key":"deposit-photos/…"}
-```
-### نجاح أو فشل
-```
-POST /rest/v1/rpc/device_photo_saved
-{"p_locker":"WD-01","p_secret":"…","p_item_id":"<uuid>","p_path":"<item_id>-<millis>.jpg"}
-→ {"ok":true}                                  الغرض صار متاح في الموقع
-
-POST /rest/v1/rpc/device_photo_failed
-{"p_locker":"WD-01","p_secret":"…","p_item_id":"<uuid>"}
-→ {"ok":true,"retry":true}                     جرّب مرة ثانية
-→ {"ok":true,"retry":false}                    فشل 3 مرات، الغرض يصير متاح مع علامة "يحتاج مراجعة"
-```
-`p_path` هو المسار داخل الـbucket بدون اسم الـbucket.
-
-### حساس وجود الغرض (اختياري، بعد تشغيل migration_002)
-```
-POST /rest/v1/rpc/device_item_detected
-{"p_locker":"WD-01","p_secret":"…","p_detected":true}
-→ {"ok":true}
-```
-يتخزن ويسجل فقط. ما يغيّر حالة أي غرض حالياً.
+## كم غرض يشيل الصندوق
+غرض واحد، لأن الباب واحد. لو صار فيه خانات لها أبواب، كل خانة صف جديد في `lockers`.
 
 ## تغيير السر
-في Supabase SQL Editor:
-```sql
-update lockers set device_secret_hash = encode(extensions.digest('سرك-الجديد','sha256'),'hex') where id = 'WD-01';
-```
-
-## اختبار بدون جهاز
-افتح `dev-device.html`، نفس الطلبات بأزرار. أو من الطرفية:
-```
-curl -X POST "$BASE/rest/v1/rpc/device_heartbeat" -H "apikey: $ANON" -H "Content-Type: application/json" -d '{"p_locker":"WD-01","p_secret":"wadeea-dev-secret"}'
-```
-
-## ملاحظات ESP32
-- استخدم `WiFiClientSecure` مع `setCACert` لشهادة الجذر (أو `setInsecure()` للتجربة فقط).
-- حط timeout للطلبات 8 ثواني، وأعد المحاولة عند فشل الشبكة. الدوال آمنة للتكرار.
-- ما تحتاج مكتبة JSON كبيرة. `ArduinoJson` يكفي.
+نشغّل `supabase/setup_new_project.sql` مرة ثانية بالسر الجديد. الأغراض والطلبات تبقى زي ما هي.
