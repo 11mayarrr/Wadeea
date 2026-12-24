@@ -1855,7 +1855,7 @@ function pinErr(){const seen={},bad=[];let m='';
  $('e-pins').textContent=m;return bad.length}
 const flags=()=>`<div class="chk">${[['relay','القفل مفتوح دايم، ويقفل لما نضغط A. <b>نفصل محوّل الـ12V فورًا.</b>'],['door','الشاشة تكتب OPEN والباب مسكّر'],['item','الشاشة تكتب YES وما فيه شي داخل'],['none','ما عندنا حساس غرض']].map(([k,t])=>`<label><input type="checkbox" data-f="${k}" ${S.f[k]?'checked':''}><span>${t}</span></label>`).join('')}</div>`;
 const fix=(rows,extra='')=>({rows,extra});
-const open=f=>`من مجلد <code>3_arduino</code> نفتح <code>${f}</code>، نمسح اللي فيه، ونلصق ${PR?'مكانه الكود من <code>START-HERE.html</code>.':'هذا الكود مكانه:'}`;
+const open=f=>`من مجلد <code>firmware</code> نفتح <code>${f}</code>، نمسح اللي فيه، ونلصق ${PR?'مكانه الكود من <code>guide.html</code>.':'هذا الكود مكانه:'}`;
 const up=b=>`من <code>Tools</code> ثم <code>Board</code> نختار <code>${b}</code>، ومن <code>Port</code> نختار المنفذ اللي طلع، ونضغط <code>Upload</code>.`;
 const BOOT=['<code>Failed to connect</code> وقت الرفع','نضغط زر <code>BOOT</code> على القطعة لين يبدأ الرفع. ونتأكد إن السلك ينقل بيانات، مو شحن بس.'];
 
@@ -1875,7 +1875,7 @@ const STEPS=[
  'نجرّب كل شي: نضغط الأزرار، نفتح الباب ونسكّره، نحط غرض ونشيله، ونضغط <code>A</code> عشان القفل.'],
  ok:'كل حركة تغيّر الكلام في الشاشة، وزر A يفتح القفل ثانيتين.',pic:()=>lcd('DOOR:CLOSED KEY5','ITEM:NO'),
  fix:()=>fix([['كلمة ما تتغير في الشاشة','رقم سلكها غلط، أو السلك مرتخي. نعدّل الرقم فوق، ننسخ الكود من جديد، ونرفعه.'],['الشاشة منوّرة وفاضية','نلف البرغي الصغير وراها لين يبان الكلام.'],BOOT],
-  PR?'<p class="note">لو شي يشتغل بالعكس، نعلّم عليه في <code>START-HERE.html</code> وينعدل الكود لحاله.</p>':`<p style="margin-top:12px"><b>شي يشتغل بالعكس؟</b> نعلّم عليه، ننسخ الكود من جديد، ونرفعه:</p>${flags()}`)},
+  PR?'<p class="note">لو شي يشتغل بالعكس، نعلّم عليه في <code>guide.html</code> وينعدل الكود لحاله.</p>':`<p style="margin-top:12px"><b>شي يشتغل بالعكس؟</b> نعلّم عليه، ننسخ الكود من جديد، ونرفعه:</p>${flags()}`)},
 
 {t:'نسوي مشروع Supabase جديد',lead:'هذا المكان اللي يكلمه الموقع والصندوق. مجاني.',do:()=>[
  'ندخل <a href="https://supabase.com/dashboard">supabase.com/dashboard</a> ونضغط <code>New project</code>.',
@@ -1888,26 +1888,26 @@ const STEPS=[
 {t:'نشغّل ملف قاعدة البيانات',lead:'مرة وحدة بس، ويجهّز كل شي داخل Supabase.',do:()=>[
  '<p>نختار كلمتين سر، ونكتب مكان الصندوق اللي بيطلع في الموقع. نحفظ السرّين عندنا، لأننا بنحتاجهم بعدين.</p>'+(PR?'<p class="note">سر الصندوق يعرفه الـESP32 بس. كلمة سر المشرفة تدخل فيها صفحة المشرفة.</p>':'')+vals('box','admin','place','hint'),
  'في Supabase نفتح <code>SQL Editor</code>.',
- `<p>${PR?'ننسخ الكود من <code>START-HERE.html</code>، نلصقه هناك، ونضغط <code>Run</code>.':'ننسخ هذا كامل، نلصقه هناك، ونضغط <code>Run</code>:'}</p>`+code('sql','setup_new_project.sql','supabase/setup_new_project.sql',['box','admin','place','hint']),
+ `<p>${PR?'ننسخ الكود من <code>guide.html</code>، نلصقه هناك، ونضغط <code>Run</code>.':'ننسخ هذا كامل، نلصقه هناك، ونضغط <code>Run</code>:'}</p>`+code('sql','setup_new_project.sql','supabase/setup_new_project.sql',['box','admin','place','hint']),
  'إذا طلع تنبيه إن فيه أوامر حذف نكمّل، لأن المشروع جديد وفاضي.'],
  ok:'تطلع 7 خانات، وكلها <code>true</code>.'},
 
 {t:'ننسخ الرابط والمفتاح',lead:'هذي القيمتين هي الربط كله. الموقع والصندوق ياخذون نفسهم بالضبط.',do:()=>[
  'في Supabase نضغط زر <code>Connect</code> فوق.',
- 'ننسخ <code>Project URL</code> و<code>Publishable key</code>'+(PR?'، ونلصقهم في <code>START-HERE.html</code>.':'، ونلصقهم هنا:')+vals('url','key')],
+ 'ننسخ <code>Project URL</code> و<code>Publishable key</code>'+(PR?'، ونلصقهم في <code>guide.html</code>.':'، ونلصقهم هنا:')+vals('url','key')],
  ok:'المفتاح يبدأ بـ <code>sb_publishable_</code>. اللي يبدأ بـ <code>sb_secret_</code> ما نستخدمه ولا نرسله لأحد.'},
 
 {t:'نربط الموقع وننشره',lead:'بعدها يصير له رابط يفتح من أي جوال.',do:()=>[
- 'في مجلد <code>2_website</code> ثم <code>js</code>، نفتح <code>supabase.js</code> ببرنامج Notepad، أو TextEdit في الماك.',
- `<p>نمسح كل اللي فيه، ونلصق ${PR?'مكانه الكود من <code>START-HERE.html</code>، ونحفظ.':'هذا مكانه، ونحفظ:'}</p>`+code('site','supabase.js','js/supabase.js'),
- 'نسوي حساب في <a href="https://app.netlify.com/drop">app.netlify.com/drop</a>، ونسحب مجلد <code>2_website</code> كامل للصفحة.',
+ 'في مجلد <code>js</code> نفتح <code>supabase.js</code> ببرنامج Notepad، أو TextEdit في الماك.',
+ `<p>نمسح كل اللي فيه، ونلصق ${PR?'مكانه الكود من <code>guide.html</code>، ونحفظ.':'هذا مكانه، ونحفظ:'}</p>`+code('site','supabase.js','js/supabase.js'),
+ 'نسوي حساب في <a href="https://app.netlify.com/drop">app.netlify.com/drop</a>، ونسحب مجلد المشروع كامل للصفحة، اللي داخله <code>index.html</code>.',
  'يعطينا رابط الموقع. '+(PR?'نحفظه.':'ننسخه ونحطه هنا عشان ما يضيع:')+vals('site')],
  ok:'الرابط يفتح من الجوال، وتحت رسمة الصندوق مكتوب «غير متصل». طبيعي، لأن الصندوق دوره في الخطوة الجاية.',
  fix:()=>fix([['مكتوب «الموقع ما انربط»','ملف <code>supabase.js</code> ما انحفظ. نحفظه، وفي Netlify نفتح <code>Deploys</code> ونسحب المجلد مرة ثانية.']])},
 
 {t:'نربط الصندوق بالموقع',lead:'هنا يلتقون. نفس الرابط ونفس المفتاح ينزلون في كود الـESP32.',do:()=>[
  'نشغّل hotspot من الجوال. في الآيفون: <code>Settings</code> ثم <code>Personal Hotspot</code>، ونشغّل <code>Maximize Compatibility</code>. شبكة الجامعة اللي تطلب تسجيل دخول ما تنفع.',
- (PR?'نكتب اسم الـhotspot وكلمة سره في <code>START-HERE.html</code>، زي ما هم حرف حرف.':'<p>نكتب اسمه وكلمة سره، زي ما هم حرف حرف:</p>')+vals('wifi','wpass'),
+ (PR?'نكتب اسم الـhotspot وكلمة سره في <code>guide.html</code>، زي ما هم حرف حرف.':'<p>نكتب اسمه وكلمة سره، زي ما هم حرف حرف:</p>')+vals('wifi','wpass'),
  `<p>${open('wadeea_box.ino')}</p>`+code('box','wadeea_box.ino','firmware/wadeea_box/wadeea_box.ino',['wifi','wpass'],true),
  up('ESP32 Dev Module')],
  ok:'الشاشة تكتب ENTER CODE، والموقع يتغير لحاله لـ«فاضي وجاهز». كذا انربطوا.',
@@ -1949,8 +1949,8 @@ const intro=()=>`<section><h1 tabindex="-1">نربط الصندوق بالموق
  <p class="lead">القطع مركّبة، وباقي الربط: ${N} خطوات ورا بعض. نخلص وحدة ونروح للي بعدها.</p>
  <div class="sim" style="margin-top:22px">${pic(both('نفس الرابط والمفتاح')+phone({h:'الموقع',rows:['لقيت غرض','ضاع مني غرض']})+box({lcd:['WADEEA','ENTER CODE']}),'الموقع والصندوق كل واحد مربوط بـSupabase بنفس الرابط والمفتاح')}
  <p>الموقع والصندوق ما يكلمون بعض. الاثنين يكلمون Supabase، وهو اللي يقول الرمز صح أو غلط. فالربط كله إننا نحط <b>نفس الرابط والمفتاح</b> في الاثنين.</p></div>
- <h3 style="margin-top:26px">قبل ما نبدأ</h3><ul class="need"><li>لابتوب، وسلك USB ينقل بيانات</li><li>ملف <code>wadeea-files.zip</code> بعد ما نفك ضغطه. داخله <code>1_supabase</code> و<code>2_website</code> و<code>3_arduino</code></li><li>جوال نشغّل منه hotspot</li></ul>
- <p class="note pr">هذي نسخة للقراءة. وقت الشغل نفتح <code>START-HERE.html</code> من نفس الملف: نفس الخطوات، ونكتب قيمنا مرة وحدة وتنزل في الكود، وكل كود له زر نسخ.</p>
+ <h3 style="margin-top:26px">قبل ما نبدأ</h3><ul class="need"><li>لابتوب، وسلك USB ينقل بيانات</li><li>ملفات المشروع من GitHub: زر <code>Code</code> ثم <code>Download ZIP</code>، ونفك الضغط</li><li>جوال نشغّل منه hotspot</li></ul>
+ <p class="note pr">هذي نسخة للقراءة. وقت الشغل نفتح <code>guide.html</code> من نفس الملف: نفس الخطوات، ونكتب قيمنا مرة وحدة وتنزل في الكود، وكل كود له زر نسخ.</p>
  <div class="nav no" style="grid-template-columns:1fr"><button type="button" class="btn fill" data-go="next">${S.done.length?'نكمّل':'نبدأ'}</button></div>
  <details class="more" id="how" ${PR?'open':''}><summary>كيف يشتغل النظام؟</summary><div>
   <div class="sim no"><svg class="pic" id="scene" viewBox="0 0 340 322" role="img"></svg><div>
@@ -1961,7 +1961,7 @@ const intro=()=>`<section><h1 tabindex="-1">نربط الصندوق بالموق
  </div></details></section>`;
 
 function hand(){const d=S.done.length,pub=['url','key','site'].filter(good),ch=Object.keys(DEF).filter(k=>+S.p[k]!==DEF[k]),fl=[['relay','القفل بالعكس'],['door','حساس الباب بالعكس'],['item','حساس الغرض بالعكس'],['none','ما عندنا حساس غرض']].filter(f=>S.f[f[0]]).map(f=>f[1]);
- return [`وديعة: وقفنا عند الخطوة ${S.at} من ${N}: ${STEPS[S.at-1].t}`,d?`اللي خلص: ${[...S.done].sort((a,b)=>a-b).join('، ')}`:'','افتحي START-HERE.html من ملف wadeea-files.zip، واضغطي على رقم الخطوة وكمّلي.',
+ return [`وديعة: وقفنا عند الخطوة ${S.at} من ${N}: ${STEPS[S.at-1].t}`,d?`اللي خلص: ${[...S.done].sort((a,b)=>a-b).join('، ')}`:'','افتحي guide.html من ملفات المشروع في GitHub، واضغطي على رقم الخطوة وكمّلي.',
  ...pub.map(k=>`${FIELDS[k][0]}: ${val(k)}`),ch.length?`أسلاك غيّرنا أرقامها في الخطوة 2: ${ch.map(k=>`${PINNAME[k]} ${S.p[k]}`).join('، ')}`:'',fl.length?`وعلّمنا في الخطوة 2 تحت «ما ضبطت؟»: ${fl.join('، ')}`:'',S.at>4||S.done.includes(4)?'اطلبي مني لحالنا: سر الصندوق، وكلمة سر المشرفة، والدخول على Supabase.':''].filter(Boolean).join('\n')}
 
 function render(focus){
