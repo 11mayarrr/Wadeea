@@ -270,7 +270,7 @@ void setup() {
     if (Wire.endTransmission() == 0) { lcd = new LiquidCrystal_I2C(address, 16, 2); break; }
   }
   if (lcd) { lcd->init(); lcd->backlight(); }
-  else Serial.println("LCD not found: check SDA 21, SCL 22, 5V, GND");
+  else Serial.println("LCD not found: check the SDA, SCL, 5V and GND wires");
   show("WADEEA", "STARTING...");
 
 #if ESP_ARDUINO_VERSION_MAJOR >= 4

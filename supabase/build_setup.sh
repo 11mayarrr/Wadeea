@@ -7,7 +7,7 @@ cat <<'SQL'
 -- ============================================================
 -- وديعة: قاعدة البيانات كاملة في ملف واحد، لمشروع Supabase جديد.
 --
--- 1) غيّر السطرين اللي تحت: سر الصندوق وكلمة سر المشرف (8 حروف أو أكثر، إنجليزي وأرقام).
+-- 1) غيّر الأسطر الأربعة اللي تحت: سر الصندوق، وكلمة سر المشرف (8 حروف أو أكثر، إنجليزي وأرقام)، ومكان الصندوق.
 -- 2) انسخ الملف كامل في SQL Editor واضغط Run.
 -- 3) النتيجة لازم تكون كلها true.
 --
@@ -17,6 +17,8 @@ cat <<'SQL'
 begin;
 select set_config('wadeea.device_secret',  'DEVICE-SECRET-HERE',  true);
 select set_config('wadeea.admin_password', 'ADMIN-PASSWORD-HERE', true);
+select set_config('wadeea.place',          'مبنى 3 · الدور الأرضي', true);
+select set_config('wadeea.place_hint',     'جنب مدخل المكتبة', true);
 
 do $$ begin
   if current_setting('wadeea.device_secret') = 'DEVICE-SECRET-HERE' or current_setting('wadeea.admin_password') = 'ADMIN-PASSWORD-HERE' then
@@ -37,9 +39,10 @@ cat <<'SQL'
 
 -- >>>>>>>>>> the box itself (no sample items: a new box starts empty)
 insert into lockers (id, name, location, location_hint, device_secret_hash)
-values ('WD-01', 'صندوق وديعة 1', 'مبنى 3 · الدور الأرضي', 'جنب مدخل المكتبة', '-')
+values ('WD-01', 'صندوق وديعة 1', '-', '-', '-')
 on conflict (id) do nothing;
-update lockers set device_secret_hash = encode(extensions.digest(current_setting('wadeea.device_secret'), 'sha256'), 'hex') where id = 'WD-01';
+update lockers set location = current_setting('wadeea.place'), location_hint = current_setting('wadeea.place_hint'),
+  device_secret_hash = encode(extensions.digest(current_setting('wadeea.device_secret'), 'sha256'), 'hex') where id = 'WD-01';
 update app_secrets set hash = encode(extensions.digest(current_setting('wadeea.admin_password'), 'sha256'), 'hex') where key = 'admin';
 commit;
 

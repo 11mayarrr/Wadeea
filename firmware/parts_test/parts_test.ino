@@ -44,7 +44,7 @@ void setup() {
     }
   }
   if (lcd) { lcd->init(); lcd->backlight(); }
-  else Serial.println("LCD not found: check SDA 21, SCL 22, 5V, GND");
+  else Serial.println("LCD not found: check the SDA, SCL, 5V and GND wires");
   Serial.println("Press any key. Press A to open the lock for 2 seconds.");
 }
 
@@ -68,7 +68,7 @@ void loop() {
   bool doorClosed = digitalRead(PIN_DOOR) == DOOR_CLOSED;
   bool itemInside = digitalRead(PIN_ITEM) == ITEM_SEEN;
   char line1[17], line2[17];
-  snprintf(line1, 17, "DOOR:%-6s KEY:%c", doorClosed ? "CLOSED" : "OPEN", lastKey);
+  snprintf(line1, 17, "DOOR:%-6s KEY%c", doorClosed ? "CLOSED" : "OPEN", lastKey);
   snprintf(line2, 17, "ITEM:%-11s", itemInside ? "YES" : "NO");
   if (lcd) {
     lcd->setCursor(0, 0); lcd->print(line1);

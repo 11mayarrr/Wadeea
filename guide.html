@@ -4,222 +4,151 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خطوات تشغيل وديعة</title>
-<meta name="claude:search" content="دليل عربي خطوة خطوة لتشغيل مشروع وديعة، صندوق المفقودات الذكي. فيه رسمة تفاعلية تشرح كيف يتكلم الموقع مع Supabase والصندوق، وخطوات من الصفر لمشروع Supabase جديد وربط الـESP32 بالمنصة، ومعها الكود كامل وزر نسخ، وتوصيل الأسلاك، وحل المشاكل. Step-by-step setup guide, project checklist, smart lost and found box, ESP32. خلفية فاتحة ولون بنفسجي واحد.">
+<meta name="claude:search" content="دليل عربي من 10 خطوات ورا بعض لربط صندوق وديعة (ESP32) بالموقع عن طريق Supabase. يبدأ من صندوق قطعه مركّبة وينتهي بيوم العرض، وفي كل خطوة الكود جاهز وزر نسخ. Linear setup guide, smart lost and found box, ESP32, Supabase. خلفية فاتحة ولون بنفسجي واحد.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
-:root{color-scheme:light;--bg:#FFFEFB;--ink:#1D1A2B;--soft:#4F4A63;--accent:#20115E;--tint:#F1EEFA;--line:#D9D4E6;
+:root{color-scheme:light;--bg:#FFFEFB;--ink:#1D1A2B;--soft:#4F4A63;--accent:#20115E;--tint:#F1EEFA;--line:#D9D4E6;--bad:#A32018;
   --display:'Readex Pro','IBM Plex Sans Arabic',system-ui,sans-serif;--body:'IBM Plex Sans Arabic',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:20px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 var(--body);overflow-x:clip}
-.wrap{max-width:1040px;margin-inline:auto;padding-inline:max(20px,4vw)}
-section{padding-block:clamp(36px,6vw,68px);border-top:1px solid var(--line)}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.85 var(--body);overflow-x:clip}
 h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
-h1{font-size:clamp(32px,6vw,50px);line-height:1.25;color:var(--accent)}
-h2{font-size:clamp(25px,4vw,34px);line-height:1.4;margin-bottom:8px}
-h3{font-size:19px;line-height:1.6}
-p{margin:0;max-width:62ch}
+h1,.step h2{font-size:clamp(29px,5vw,42px);line-height:1.35;color:var(--accent)}
+h2:focus,h1:focus{outline:none}
+p{margin:0;max-width:60ch}
 a{color:var(--accent);text-underline-offset:4px}
-.lead{color:var(--soft);font-size:18px}
+b{font-weight:600}
 code{font:600 .87em/1.6 var(--mono);direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere;color:var(--accent)}
 button{font:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+[hidden]{display:none!important}
 
-/* المشهد */
-header{padding-block:clamp(26px,4vw,48px) clamp(28px,5vw,56px)}
-.head{margin-bottom:26px}.head h1{margin-bottom:12px}
-.sim{display:grid;gap:22px}
-.scene{width:100%;height:auto;display:block;max-width:560px;margin-inline:auto}
-.scene text{font-family:var(--body)}
-.scene .m{font-family:var(--mono)}
+.page{max-width:1080px;margin-inline:auto;padding:clamp(18px,3vw,44px) max(20px,4vw) 60px;display:grid;gap:26px}
+.top{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;border:0;background:none;padding:0;color:var(--ink);font-weight:600;text-align:start}
+.top i{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.top i::before{content:"";display:block;height:100%;width:var(--w,0);background:var(--accent);transition:width .3s}
+.top u{color:var(--accent);text-underline-offset:4px}
+.rail ol{list-style:none;margin:0;padding:0;display:none}
+.rail.open ol{display:block;border-top:1px solid var(--line);margin-top:8px}
+.rail li button{position:relative;width:100%;min-height:48px;display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:center;border:0;background:none;color:var(--soft);text-align:start;padding:7px 8px;border-radius:12px;font-size:16px;line-height:1.5}
+.rail li button>span:first-child{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:600;color:var(--ink)}
+.rail li .fin>span:first-child{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/18px no-repeat;border-color:var(--accent);color:transparent}
+.rail li [aria-current]{background:var(--tint);color:var(--ink);font-weight:600}
+
+.lead{color:var(--soft);font-size:19px;margin-top:10px}
+.do{list-style:none;counter-reset:s;margin:24px 0 0;padding:0;display:grid;gap:18px}
+.do>li{counter-increment:s;display:grid;grid-template-columns:32px 1fr;gap:0 12px}
+.do>li::before{content:counter(s);font:700 20px/1.65 var(--display);color:var(--accent);text-align:center}
+.do>li>*{grid-column:2}
+.ok{margin-top:28px;border:1.5px solid var(--accent);border-radius:16px;padding:16px 20px;display:grid;gap:14px}
+.ok>div>b{color:var(--accent);display:block;font-family:var(--display)}
+.lcd{direction:ltr;background:#DDD3FA;border:9px solid var(--accent);border-radius:12px;font:600 16px/1.6 var(--mono);white-space:pre;padding:8px 14px;width:max-content;max-width:100%;color:var(--ink);overflow:hidden}
+.pic{width:100%;max-width:330px;height:auto;display:block}
+.pic text{font-family:var(--body)}.pic .m{font-family:var(--mono)}
+details.more{margin-top:14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+details.more+details.more{margin-top:0;border-top:0}
+.more>summary{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;cursor:pointer;list-style:none}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary::after{content:"";width:10px;height:10px;border:solid var(--accent);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-3px,-3px);flex:none}
+.more[open]>summary::after{transform:rotate(-135deg) translate(-3px,-3px)}
+.more>div{padding-bottom:20px}
+.fix{margin:0}
+.fix div{padding-block:12px;border-top:1px dashed var(--line);display:grid;gap:0 20px}
+.fix div:first-child{border-top:0}
+.fix dt{font-weight:600}.fix dd{margin:0;color:var(--soft)}
+.chk{display:grid;gap:4px;margin-top:6px}
+.chk label{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:center;min-height:48px;cursor:pointer}
+.chk input{appearance:none;-webkit-appearance:none;width:28px;height:28px;margin:0;border:2px solid var(--accent);border-radius:9px;background:var(--bg);cursor:pointer}
+.chk input:checked{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/20px no-repeat}
+.vals{display:grid;gap:14px;margin-top:10px}
+.vals label{font-weight:600;display:block;font-size:16px}
+input.t{width:100%;min-height:50px;border:1.5px solid #8E87A8;border-radius:12px;background:#fff;color:var(--ink);font:400 16px var(--mono);direction:ltr;text-align:left;padding:0 14px}
+input.t.ar{font-family:var(--body);direction:rtl;text-align:right}
+input.t:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--tint)}
+input[aria-invalid=true]{border-color:var(--bad)!important}
+.err{color:var(--bad);font-size:15px;display:block}
+.note{font-size:16px;color:var(--soft);margin-top:6px}
+.pins{display:grid;gap:0;margin-top:10px;border-top:1px solid var(--line)}
+.pins>div{border-bottom:1px solid var(--line);padding-block:10px;display:grid;gap:6px 20px;align-items:center}
+.pins h3{font-size:17px;line-height:1.5}
+.pins h3 small{display:block;font:400 15px/1.5 var(--body);color:var(--soft)}
+.pins .row{display:flex;flex-wrap:wrap;gap:8px 12px}
+.pins .kp{display:grid;grid-template-columns:repeat(4,minmax(0,56px));gap:8px;direction:ltr;justify-content:end}
+.pins .kp input{width:100%}
+.pins label{display:grid;justify-items:center;font-size:14px;color:var(--soft);line-height:1.6}
+.pins input{width:56px;min-height:46px;border:1.5px solid #8E87A8;border-radius:10px;background:#fff;color:var(--ink);text-align:center;font:600 17px var(--mono)}
+.pins input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--tint)}
+.box{border:1px solid var(--line);border-radius:14px;margin-top:10px;overflow:hidden;background:var(--tint)}
+.box>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:600;font-size:16px}
+.box pre{margin:0;padding:12px 16px;height:168px;overflow:auto;direction:ltr;text-align:left;font:400 13px/1.7 var(--mono)}
+.btn{min-height:52px;border-radius:14px;border:1.5px solid var(--accent);background:none;color:var(--accent);font-weight:600;padding:6px 20px}
+.btn.fill{background:var(--accent);color:#fff}
+.btn:disabled{opacity:.35;cursor:default}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.box .btn{min-height:46px;border-radius:12px}
+.nav{display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:28px}
+.hand{margin-top:18px}
+.hand pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 12px;background:var(--tint);border-radius:14px;padding:14px 16px;font:400 16px/1.8 var(--body)}
+.need{list-style:none;margin:16px 0 0;padding:0}
+.need li{border-top:1px solid var(--line);padding-block:10px}
+.need li:last-child{border-bottom:1px solid var(--line)}
+.sim{display:grid;gap:16px}
 .seg{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--accent);border-radius:14px;overflow:hidden}
 .seg button{min-height:50px;border:0;background:none;color:var(--accent);font-weight:600;padding:6px 10px}
 .seg [aria-pressed=true]{background:var(--accent);color:#fff}
-.dots{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-block:16px 12px}
-.dots button{height:44px;padding:0;border:0;background:none;display:grid;place-items:center}
-.dots button::before{content:"";width:100%;height:5px;border-radius:3px;background:var(--line)}
-.dots button.on::before{background:var(--accent)}
-.say{min-height:190px}
-.say h2{margin-bottom:4px;font-size:clamp(23px,3.4vw,29px)}
-.behind{margin-top:10px;color:var(--soft);font-size:15px}
-.nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-.btn{min-height:52px;border-radius:14px;border:1.5px solid var(--accent);background:none;color:var(--accent);font-weight:600;padding:6px 18px}
-.btn.fill{background:var(--accent);color:#fff}
-.btn:disabled{opacity:.35;cursor:default}
-.flow{stroke-dasharray:7 7;animation:go 1s linear infinite}
-@keyframes go{to{stroke-dashoffset:-14}}
-@media (prefers-reduced-motion:reduce){.flow{animation:none}}
-
-/* الفلو */
-.gaps{display:grid;gap:0;margin:22px 0 0;padding:0;list-style:none}
-.gaps li{border-top:1px solid var(--line);padding-block:20px;display:grid;gap:6px 32px}
-.gaps li:last-child{border-bottom:1px solid var(--line)}
-.gaps b{font-weight:700}
-.done{margin-top:26px;color:var(--soft)}
-
-/* الخريطة */
-.map{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-block:22px 8px}
-.map button{min-height:64px;border:1.5px solid var(--line);border-radius:14px;background:none;color:var(--ink);text-align:start;padding:8px 14px;line-height:1.5;font-weight:600;font-size:16px}
-.map button small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
-.map button{grid-column:1/-1}.map .m2{grid-column:1;grid-row:2}.map .m3{grid-column:1;grid-row:3}.map .m4{grid-column:2;grid-row:2/4}
-.map button.ok{background:var(--tint);border-color:var(--accent)}
-.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-block:18px 6px}
-.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
-.count{font-weight:600}
-.note{font-size:15px;color:var(--soft)}
-
-/* المراحل */
-details.stage{border-top:1px solid var(--line)}
-details.stage:last-of-type{border-bottom:1px solid var(--line)}
-.stage>summary{list-style:none;display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding-block:18px;cursor:pointer}
-.stage>summary::-webkit-details-marker{display:none}
-.num{font:700 30px/1 var(--display);color:var(--accent);width:1.1em;text-align:center}
-.stage summary span:nth-child(2) small{display:block;color:var(--soft);font-size:15px;font-weight:400;font-family:var(--body);line-height:1.6}
-.stage summary strong{font:600 20px/1.5 var(--display)}
-.frac{font-weight:600;color:var(--soft);white-space:nowrap;font-size:15px}
-.inner{padding-block:4px 30px}
-.warn{border:1.5px solid var(--accent);border-radius:14px;padding:14px 18px;margin-bottom:16px;max-width:none}
-.step{display:grid;grid-template-columns:44px 1fr;gap:4px 10px;padding-block:18px;border-top:1px dashed var(--line)}
-.step:first-of-type{border-top:0}
-.step input{appearance:none;-webkit-appearance:none;width:28px;height:28px;margin:2px 0 0;border:2px solid var(--accent);border-radius:9px;background:var(--bg);cursor:pointer;position:relative}
-.step input::after{content:"";position:absolute;inset:-8px}
-.step input:checked{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/20px no-repeat}
-.step label{font:600 18px/1.7 var(--display);cursor:pointer;display:block}
-.step:has(input:checked) label{color:var(--soft)}
-.step p+p,.step .good{margin-top:6px}
-.good{color:var(--ink)}
-.good b{color:var(--accent)}
-.codebox{border:1px solid var(--line);border-radius:14px;margin-top:12px;overflow:hidden;background:var(--tint)}
-.codebox pre{margin:0;padding:14px 16px;overflow-x:auto;direction:ltr;text-align:left;font:400 13.5px/1.75 var(--mono);color:var(--ink)}
-.codebox pre.ar{direction:rtl;text-align:right;white-space:pre-wrap;font:400 16px/1.8 var(--body)}
-.codebox div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 16px;border-bottom:1px solid var(--line);font-size:15px;font-weight:600}
-.copy{min-height:44px;border:0;background:none;color:var(--accent);font-weight:700;padding-inline:8px}
-.parts{margin:6px 0 20px;padding:0;list-style:none}
-.parts li{display:grid;grid-template-columns:1fr auto;gap:0 14px;padding-block:12px;border-top:1px solid var(--line)}
-.parts li:first-child{border-top:0}
-.parts span:last-child{grid-column:1/-1;color:var(--soft);font-size:16px}
-.parts code{text-align:right}.parts b{font-weight:600}.parts b+b{color:var(--accent);font-size:16px}
-figure{margin:8px 0 20px}
-figure svg{width:100%;max-width:560px;height:auto;display:block;margin-inline:auto}
-figcaption{color:var(--soft);font-size:16px;margin-top:8px;max-width:62ch}
-ol.files{margin:8px 0 0;padding-inline-start:22px}
-.tests{list-style:none;margin:0;padding:0}
-.tests li{display:grid;gap:0 24px;padding-block:12px;border-top:1px solid var(--line)}
-.tests li:first-child{border-top:0}
-.tests b{font-weight:600}
-.vals{display:grid;gap:14px;margin-top:12px;border:1.5px solid var(--accent);border-radius:14px;padding:16px 18px}
-.vals label{font-weight:600;display:block;font-size:16px}
-.vals input{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:400 16px var(--mono);direction:ltr;text-align:left;padding:0 14px}
-.vals input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--tint)}
-.vals input[aria-invalid=true]{border-color:#A32018}
-.vals small{color:#A32018;font-size:15px;display:block}
-.vals small.keep{color:var(--soft)}
-.miss{padding:10px 16px;border-bottom:1px solid var(--line);font-size:15px;margin:0;max-width:none;background:#fff}
-.codebox pre.long{max-height:420px;overflow:auto}
-.tbl{width:100%;border-collapse:collapse;margin:8px 0 20px;font-size:16px}
-.tbl th,.tbl td{text-align:start;padding:10px 0 10px 14px;border-top:1px solid var(--line);vertical-align:top}
-.tbl th{font-weight:600;color:var(--soft);border-top:0;font-size:15px}
-.tbl td:last-child,.tbl th:last-child{padding-inline-end:0}
-.tbl td:first-child code,.tbl.w code{white-space:nowrap}
-.tbl.w td{padding-block:6px}
-.tbl b{font-weight:600}
-.src{font-size:15px;color:var(--soft)}
-.src ul{padding-inline-start:20px;margin:8px 0 0}
-@media(min-width:760px){
-  .sim{grid-template-columns:1.12fr 1fr;align-items:center;gap:44px}
-  .sim .scene{order:-1}
-  .gaps li{grid-template-columns:1fr 1.2fr 1.2fr}
-  .map{grid-template-columns:repeat(6,1fr)}
-  .map button{grid-column:auto;grid-row:1/3}
-  .map .m2{grid-column:2;grid-row:1}.map .m3{grid-column:3;grid-row:1}.map .m4{grid-column:2/4;grid-row:2}
-  .parts li{grid-template-columns:1.1fr 1fr 2fr}
-  .parts span:last-child{grid-column:auto}
-  .tests li{grid-template-columns:1fr 1.2fr}
+.say{min-height:170px}
+.say h3{font-size:21px}
+@media(min-width:900px){
+  .page{grid-template-columns:290px 1fr;gap:64px}
+  .rail{position:sticky;top:32px;align-self:start}
+  .rail ol,.rail.open ol{display:block;border-top:0;margin-top:14px}
+  .top{cursor:default}.top u{display:none}
+  .fix div{grid-template-columns:1fr 1.5fr}
+  .pins>div{grid-template-columns:170px 1fr}
+  .pins .kp{grid-template-columns:repeat(8,minmax(0,44px));gap:5px}
+  .ok.two{grid-template-columns:1fr auto;align-items:center}
+  .sim{grid-template-columns:300px 1fr;align-items:center;gap:32px}
 }
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
-/* ملف الـPDF */
-.print .nav,.print .seg,.print .dots,.print .map,.print .bar,.print .count,.print .note.js,.print .copy,.print .sim,.print .vals,.print .miss{display:none!important}
-.pf{display:none}.print .pf{display:block}
-.print{--bg:#fff}.print body{font-size:15px;line-height:1.75}
-.print section{border-top:0;padding-block:0 26px}
-.print .stage{border-top:0!important;border-bottom:0!important;break-before:page}
-.print .stage>summary{padding-block:0 12px}.print .frac{display:none}
-.print .step,.print .parts li,.print .tests li,.print .tbl tr,.print .gaps li,.print figure,.print .fs{break-inside:avoid}
-.print .codebox pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:9.6px;line-height:1.55;overflow:visible;max-height:none;padding:10px 12px}
-.print .codebox{overflow:visible;border-radius:0;border-inline:0}
-.print .codebox:not(.full){break-inside:avoid}
-.print .fs{padding-block:0 8px;margin-bottom:10px;border-bottom:1px solid var(--line)}
-.print .fs svg{max-width:262px;margin-inline:auto;display:block}
-.print .fs h3{margin-top:4px;font-size:17px}.print .fs p{font-size:14px;line-height:1.65}
-.print .tbl.w{break-inside:avoid}.print #stages .stage:first-child{break-before:auto}.print .src{break-before:page}
-.print h2,.print h3{break-after:avoid}
-.pb{break-before:page}
+/* نسخة القراءة PDF */
+.pr{display:none}
+.print{--bg:#fff}
+.print body{font-size:14.5px;line-height:1.68}
+.pn{display:grid;justify-items:center;line-height:1.35}.pn small{font-size:12px;color:var(--soft)}.pn b{font-size:15px;color:var(--accent)}
+.print .page{display:block;padding:0 22px}
+.print .rail,.print .nav,.print .hand,.print .vals,.print .chk,.print .no{display:none!important}
+.print .pr{display:block}
+.print .step{break-before:page}
+.print .step h2,.print h1{font-size:27px}
+.print .kick{color:var(--soft);font-weight:600}
+.print .lead{font-size:15px;margin-top:4px}
+.print .do{gap:7px;margin-top:12px}
+.print .do>li,.print .ok,.print .fix div,.print .pins>div,.print .need li{break-inside:avoid}
+.print .do>li::before{font-size:17px}
+.print .ok{margin-top:14px;padding:10px 16px}
+.print .pic{max-width:216px;margin-inline:auto}
+.print .lcd{font-size:14px;margin-inline:auto}
+.print .more>summary::after{display:none}
+.print .more>summary{min-height:0;padding-top:12px;break-after:avoid;color:var(--accent)}
+.print .more{border:0!important}
+.print .fix{font-size:14px;line-height:1.6}.print .fix div{padding-block:5px}.print .more{margin-top:4px}.print .more>div{padding-bottom:0}.print .note{font-size:14px}.print .do .fix dt{font-size:14px}
+.print .pins b{font-family:var(--mono)}
+.print .pins .kp{grid-template-columns:repeat(8,minmax(0,24px));gap:2px 4px;justify-content:end}
+.print .pins>div{padding-block:5px;grid-template-columns:116px 1fr;gap:4px 10px;display:grid}
+.print .pins h3{font-size:14.5px}.print .pins h3 small{font-size:12.5px;line-height:1.4}
 </style>
 <script>if(/[?&]print/.test(location.search))document.documentElement.classList.add('print')</script>
 </head>
 <body>
-<header class="wrap">
-  <div class="head">
-    <h1>كيف نشغّل وديعة من الصفر</h1>
-    <p class="lead">وديعة صندوق مفقودات: اللي تلقى غرض تحطه فيه برمز، وصاحبته تستلمه برمز ثاني. نفهم الفكرة من الرسمة أول، وبعدها ننزل للخطوات. الكود كله مكتوب وجاهز، بس نغيّر قيمنا ونرفعه.</p>
-  </div>
-  <div class="sim">
-    <svg class="scene" id="scene" viewBox="0 0 340 322" role="img" aria-label="رسمة: الجوال والصندوق، وSupabase بينهم"></svg>
-    <div>
-      <div class="seg" role="group" aria-label="نختار مين نتابع">
-        <button type="button" id="m-f" aria-pressed="true">لقيت غرض</button>
-        <button type="button" id="m-o" aria-pressed="false">ضاع مني غرض</button>
-      </div>
-      <div class="dots" id="dots" role="group" aria-label="خطوات الفلو"></div>
-      <div class="say" aria-live="polite"><h2 id="s-t"></h2><p id="s-p"></p><p class="behind" id="s-b"></p></div>
-      <div class="nav"><button type="button" class="btn" id="prev">السابق</button><button type="button" class="btn fill" id="next">التالي</button></div>
-    </div>
-  </div>
-</header>
-
-<main>
-<section class="pf"><div class="wrap" id="flowprint"></div></section>
-<section><div class="wrap">
-  <h2>القاعدة اللي نبني عليها كل شي</h2>
-  <p>الموقع والصندوق <b>ما يكلمون بعض أبدًا</b>. كل واحد يكلم Supabase بس، وهو اللي يقرر: الرمز صح أو غلط، والباب يفتح أو لا. عشان كذا نقدر نجرّب الموقع بدون صندوق، ونجرّب الصندوق بدون موقع.</p>
-</div></section>
-
-<section><div class="wrap">
-  <h2>لو صار شي مو متوقع</h2>
-  <p>هذي المواقف كلها جرّبناها في الكود، والنظام يتصرف فيها لحاله.</p>
-  <ul class="gaps" id="gaps"></ul>
-</div></section>
-
-<section id="steps"><div class="wrap">
-  <h2>خطوات البدء</h2>
-  <p>نشتغل فريقين بنفس الوقت: فريق الموقع يمشي على المرحلة 2 و3، وفريق القطع يمشي على 4. نلتقي كلنا في المرحلة 5، وفيها ينربط الصندوق بالمنصة.</p>
-  <div class="map" id="map"></div>
-  <div class="bar" aria-hidden="true"><i id="bar"></i></div>
-  <p><span class="count" id="count"></span> <span class="note js">العلامات تنحفظ على جهازك أنتِ بس.</span></p>
-  <div id="stages" style="margin-top:20px"></div>
-</div></section>
-
-<section class="pf"><div class="wrap" id="codeprint"></div></section>
-
-<section class="src"><div class="wrap">
-  <h2>المصادر</h2>
-  <p>المعلومات اللي أخذناها من برّا المشروع:</p>
-  <ul>
-    <li><a href="https://supabase.com/docs/guides/platform/free-project-pausing">Supabase: متى توقف المشاريع المجانية وكيف نرجّعها</a></li>
-    <li><a href="https://supabase.com/docs/guides/platform/billing-on-supabase">Supabase: الخطة المجانية فيها مشروعين شغّالين</a></li>
-    <li><a href="https://supabase.com/docs/guides/getting-started/api-keys">Supabase: مفتاح publishable ومفتاح secret</a></li>
-    <li><a href="https://www.adafruit.com/product/1512">Adafruit: قفل 12V مصمم لتشغيل من 1 إلى 10 ثواني، ويسحب 650mA</a></li>
-    <li><a href="https://www.makerguides.com/fix-brownout-of-esp32-cam/">Makerguides: كهرباء الـESP32-CAM</a></li>
-    <li><a href="https://randomnerdtutorials.com/esp32-pinout-reference-gpios/">Random Nerd Tutorials: أرجل الـESP32</a></li>
-    <li><a href="https://randomnerdtutorials.com/upload-code-esp32-cam-mb-usb/">Random Nerd Tutorials: رفع الكود للكاميرا بقاعدة الـUSB</a> و<a href="https://randomnerdtutorials.com/program-upload-code-esp32-cam/">بقطعة FTDI</a></li>
-    <li><a href="https://font.thmanyah.com/licenses">ثمانية: رخصة الخط</a></li>
-    <li><a href="https://support.apple.com/en-us/119837">Apple: خيار Maximize Compatibility في الـhotspot</a></li>
-    <li><a href="https://www.wilkes.edu/campus-life/safety-security/lost-and-found/index.aspx">Wilkes University</a>: ما يسلّمون الغرض إلا لما صاحبه يوصفه بتفاصيل كافية</li>
-    <li><a href="https://ucpd.berkeley.edu/services/lost-and-found">UC Berkeley</a>: مثال على سياسة جامعة للأغراض اللي ما أحد طلبها</li>
-  </ul>
-</div></section>
-</main>
+<div class="page">
+  <nav class="rail" id="rail" aria-label="الخطوات">
+    <button type="button" class="top" id="top" aria-expanded="false" aria-controls="list"><span id="pos"></span><i aria-hidden="true"></i><u>كل الخطوات</u></button>
+    <ol id="list"></ol>
+  </nav>
+  <main id="main"></main>
+</div>
 
 <!-- الملفات نفسها، يحطها tools/build_guide.py -->
 <script type="text/plain" data-file="firmware/parts_test/parts_test.ino">
@@ -269,7 +198,7 @@ void setup() {
     }
   }
   if (lcd) { lcd->init(); lcd->backlight(); }
-  else Serial.println("LCD not found: check SDA 21, SCL 22, 5V, GND");
+  else Serial.println("LCD not found: check the SDA, SCL, 5V and GND wires");
   Serial.println("Press any key. Press A to open the lock for 2 seconds.");
 }
 
@@ -293,7 +222,7 @@ void loop() {
   bool doorClosed = digitalRead(PIN_DOOR) == DOOR_CLOSED;
   bool itemInside = digitalRead(PIN_ITEM) == ITEM_SEEN;
   char line1[17], line2[17];
-  snprintf(line1, 17, "DOOR:%-6s KEY:%c", doorClosed ? "CLOSED" : "OPEN", lastKey);
+  snprintf(line1, 17, "DOOR:%-6s KEY%c", doorClosed ? "CLOSED" : "OPEN", lastKey);
   snprintf(line2, 17, "ITEM:%-11s", itemInside ? "YES" : "NO");
   if (lcd) {
     lcd->setCursor(0, 0); lcd->print(line1);
@@ -577,7 +506,7 @@ void setup() {
     if (Wire.endTransmission() == 0) { lcd = new LiquidCrystal_I2C(address, 16, 2); break; }
   }
   if (lcd) { lcd->init(); lcd->backlight(); }
-  else Serial.println("LCD not found: check SDA 21, SCL 22, 5V, GND");
+  else Serial.println("LCD not found: check the SDA, SCL, 5V and GND wires");
   show("WADEEA", "STARTING...");
 
 #if ESP_ARDUINO_VERSION_MAJOR >= 4
@@ -762,7 +691,7 @@ void loop() {
 -- ============================================================
 -- وديعة: قاعدة البيانات كاملة في ملف واحد، لمشروع Supabase جديد.
 --
--- 1) غيّر السطرين اللي تحت: سر الصندوق وكلمة سر المشرف (8 حروف أو أكثر، إنجليزي وأرقام).
+-- 1) غيّر الأسطر الأربعة اللي تحت: سر الصندوق، وكلمة سر المشرف (8 حروف أو أكثر، إنجليزي وأرقام)، ومكان الصندوق.
 -- 2) انسخ الملف كامل في SQL Editor واضغط Run.
 -- 3) النتيجة لازم تكون كلها true.
 --
@@ -772,6 +701,8 @@ void loop() {
 begin;
 select set_config('wadeea.device_secret',  'DEVICE-SECRET-HERE',  true);
 select set_config('wadeea.admin_password', 'ADMIN-PASSWORD-HERE', true);
+select set_config('wadeea.place',          'مبنى 3 · الدور الأرضي', true);
+select set_config('wadeea.place_hint',     'جنب مدخل المكتبة', true);
 
 do $$ begin
   if current_setting('wadeea.device_secret') = 'DEVICE-SECRET-HERE' or current_setting('wadeea.admin_password') = 'ADMIN-PASSWORD-HERE' then
@@ -1748,9 +1679,10 @@ notify pgrst, 'reload schema';
 
 -- >>>>>>>>>> the box itself (no sample items: a new box starts empty)
 insert into lockers (id, name, location, location_hint, device_secret_hash)
-values ('WD-01', 'صندوق وديعة 1', 'مبنى 3 · الدور الأرضي', 'جنب مدخل المكتبة', '-')
+values ('WD-01', 'صندوق وديعة 1', '-', '-', '-')
 on conflict (id) do nothing;
-update lockers set device_secret_hash = encode(extensions.digest(current_setting('wadeea.device_secret'), 'sha256'), 'hex') where id = 'WD-01';
+update lockers set location = current_setting('wadeea.place'), location_hint = current_setting('wadeea.place_hint'),
+  device_secret_hash = encode(extensions.digest(current_setting('wadeea.device_secret'), 'sha256'), 'hex') where id = 'WD-01';
 update app_secrets set hash = encode(extensions.digest(current_setting('wadeea.admin_password'), 'sha256'), 'hex') where key = 'admin';
 commit;
 
@@ -1792,40 +1724,87 @@ export async function readBox() {
 export const isRealPhoto = (p) => typeof p === 'string' && /^[0-9a-f-]{36}\.jpg$/.test(p);
 export const photoUrl = (path) => `${SUPABASE_URL}/storage/v1/object/public/item-photos/${encodeURIComponent(path)}`;
 </script>
-
 <script>
 {
-const $=i=>document.getElementById(i);
-const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const $=i=>document.getElementById(i),PR=document.documentElement.classList.contains('print');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const file=n=>document.querySelector(`script[data-file="${n}"]`).textContent.replace(/^\n/,'');
 
-/* ---------- الرسمة ---------- */
+/* ---------- اللي ينحفظ ---------- */
+/* الأسرار تروح لما نسكّر الصفحة. الباقي يبقى على نفس الجهاز. */
+const SECRET=['box','admin','wpass'];
+const DEF={sda:21,scl:22,k1:13,k2:14,k3:27,k4:26,k5:25,k6:33,k7:32,k8:4,door:18,item:19,relay:23};
+const S={at:0,done:[],v:{},p:{...DEF},f:{}},X={};
+const read=(st,k)=>{try{return JSON.parse(st.getItem(k)||'{}')}catch{return{}}};
+if(!PR){const o=read(localStorage,'wadeea_steps');S.at=o.at|0;S.done=o.done||[];S.v=o.v||{};S.p={...DEF,...o.p};S.f=o.f||{};Object.assign(X,read(sessionStorage,'wadeea_secret'))}
+const save=()=>{if(PR)return;try{localStorage.setItem('wadeea_steps',JSON.stringify(S));sessionStorage.setItem('wadeea_secret',JSON.stringify(X))}catch{}};
+const val=k=>(SECRET.includes(k)?X:S.v)[k]||'';
+const FIELDS={
+ box:['سر الصندوق','box-7431-noura',v=>v.length<8?'8 حروف أو أكثر.':/^[A-Za-z0-9_-]+$/.test(v)?'':'حروف إنجليزية وأرقام بس، بدون مسافات.'],
+ admin:['كلمة سر المشرفة','admin-9025-sara',v=>v.length<8?'8 حروف أو أكثر.':''],
+ place:['المبنى والدور','مثل: مبنى 3، الدور الأرضي',()=>'','ar'],
+ hint:['وين بالضبط','مثل: جنب مدخل المكتبة',()=>'','ar'],
+ url:['Project URL','https://xxxx.supabase.co',v=>/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(v)?'':'لازم يكون كذا: https://xxxx.supabase.co'],
+ key:['Publishable key','sb_publishable_...',v=>/^sb_secret_/.test(v)?'هذا المفتاح السري، ما نستخدمه. ناخذ اللي يبدأ بـ sb_publishable_':/^sb_publishable_\S+$/.test(v)?'':'لازم يبدأ بـ sb_publishable_'],
+ wifi:['اسم الـhotspot','iPhone Noura',()=>''],
+ wpass:['كلمة سر الـhotspot','',v=>v.length<8?'8 حروف أو أكثر.':''],
+ site:['رابط الموقع','https://wadeea.netlify.app',v=>/^https:\/\/[^\s/]+$/.test(v)?'':'ننسخ أول الرابط بس، زي: https://wadeea.netlify.app']};
+const good=k=>val(k)&&!FIELDS[k][2](val(k));
+const field=k=>{const[l,ph,,ar]=FIELDS[k];return `<div><label for="v-${k}">${l}</label><input class="t ${ar||''}" id="v-${k}" data-v="${k}" value="${esc(val(k))}" placeholder="${ph}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="e-${k}"><small class="err" id="e-${k}"></small></div>`};
+const vals=(...ks)=>`<div class="vals">${ks.map(field).join('')}</div>`;
+
+/* ---------- الكود ينزل فيه اللي كتبناه ---------- */
+const cs=v=>`"${v.replace(/\\/g,'\\\\').replace(/"/g,'\\"')}"`,ss=v=>`'${v.replace(/'/g,"''")}'`,js=v=>`'${v}'`;
+const SWAP=[['url',"'YOUR_PROJECT_URL'",js],['key',"'YOUR_PUBLISHABLE_KEY'",js],
+ ['url','"https://xxxx.supabase.co"',cs],['key','"sb_publishable_xxxx"',cs],['wifi','"WIFI-NAME"',cs],['wpass','"WIFI-PASSWORD"',cs],['box','"DEVICE-SECRET-HERE"',cs],
+ ['box',"'DEVICE-SECRET-HERE',  true",v=>ss(v)+', true'],['admin',"'ADMIN-PASSWORD-HERE', true",v=>ss(v)+', true'],
+ ['place',"'مبنى 3 · الدور الأرضي', true",v=>ss(v)+', true'],['hint',"'جنب مدخل المكتبة', true",v=>ss(v)+', true']];
+const PIN=[['PIN_SDA = 21, PIN_SCL = 22',p=>`PIN_SDA = ${p.sda}, PIN_SCL = ${p.scl}`],['PIN_DOOR = 18',p=>`PIN_DOOR = ${p.door}`],['PIN_ITEM = 19',p=>`PIN_ITEM = ${p.item}`],['PIN_RELAY = 23',p=>`PIN_RELAY = ${p.relay}`],
+ ['rowPins[4] = {13, 14, 27, 26}',p=>`rowPins[4] = {${p.k1}, ${p.k2}, ${p.k3}, ${p.k4}}`],['colPins[4] = {25, 33, 32, 4}',p=>`colPins[4] = {${p.k5}, ${p.k6}, ${p.k7}, ${p.k8}}`]];
+const FLAG=[['relay','RELAY_ON = LOW','RELAY_ON = HIGH'],['door','DOOR_CLOSED = LOW','DOOR_CLOSED = HIGH'],['item','ITEM_SEEN = LOW','ITEM_SEEN = HIGH'],['none','HAS_ITEM_SENSOR = true','HAS_ITEM_SENSOR = false']];
+const needs=t=>[...new Set(SWAP.filter(s=>t.includes(s[1])).map(s=>s[0]))];
+function fill(t,pins){
+ for(const[k,a,f]of SWAP)if(good(k))t=t.replace(a,()=>f(val(k)));
+ if(pins){for(const[a,f]of PIN)t=t.replace(a,()=>f(S.p));for(const[k,a,b]of FLAG)if(S.f[k])t=t.replace(a,b)}
+ return t}
+const CODE={};
+/* own = الخانات اللي في نفس الخطوة. الناقص من خطوات قبل يطلع فوق الكود. */
+const code=(id,name,path,own=[],pins=false)=>{const t=file(path);CODE[id]={t,pins,need:needs(t)};
+ if(PR)return '';
+ const lost=CODE[id].need.filter(k=>!own.includes(k)&&!good(k));
+ return (lost.length?`<p class="note"><b>ناقصنا من الخطوات اللي قبل:</b></p>${vals(...lost)}`:'')
+ +`<div class="box" data-c="${id}"><div><span>${name}</span><button type="button" class="btn fill copy"></button></div><pre tabindex="0" aria-label="${name}"></pre></div>`};
+function refill(){document.querySelectorAll('[data-c]').forEach(b=>{const c=CODE[b.dataset.c],miss=c.need.filter(k=>!good(k)),bt=b.querySelector('.copy');
+ b.querySelector('pre').textContent=fill(c.t,c.pins);bt.textContent=miss.length?'نكتب القيم أول':'نسخ الكود كامل';bt.classList.toggle('fill',!miss.length);bt.dataset.miss=miss[0]||''})}
+
+/* ---------- الرسمات ---------- */
 const FLOW={
 f:[
- {t:'نوصف الغرض في الموقع',p:'نكتب اسمه ونوعه ووين لقيناه، ونصوّره. الصورة تتموّه قبل ما تنرفع، عشان ما أحد يعرف شكله ويدّعي إنه له.',b:'<code>create_item</code> تحفظ الغرض وحالته «ينتظر الإيداع».',
+ {t:'نوصف الغرض في الموقع',p:'نكتب اسمه ونوعه ووين لقيناه، ونصوّره. الصورة تتموّه قبل ما تنرفع، عشان ما أحد يعرف شكله ويدّعي إنه له.',
   ph:{h:'سلّم غرض',rows:['سماعة','المكتبة','صورة'],btn:'التالي'},link:'pd',lab:'الوصف والصورة',lcd:['WADEEA','ENTER CODE']},
- {t:'نوصل الصندوق ونطلب الرمز',p:'نضغط «أنا عند الصندوق، عطني الرمز». Supabase يتأكد إن الصندوق متصل وبابه مسكّر وفاضي، وبعدها يعطينا رمز يشتغل 5 دقايق.',b:'<code>request_deposit_code</code> تسوي الرمز وتحفظه مشفّر.',
+ {t:'نوصل الصندوق ونطلب الرمز',p:'نضغط «أنا عند الصندوق، عطني الرمز». Supabase يتأكد إن الصندوق متصل وبابه مسكّر وفاضي، وبعدها يعطينا رمز يشتغل 5 دقايق.',
   ph:{h:'هذا رمزك',code:'4827',sub:'باقي 5:00'},link:'dp',lab:'رمز من 4 أرقام',lcd:['WADEEA','ENTER CODE']},
- {t:'نكتب الرمز على الصندوق',p:'الصندوق ما يعرف الرمز الصح. ياخذ الأرقام ويسأل Supabase عنها. بعد 5 محاولات غلط تتقفل الأزرار دقيقتين.',b:'<code>device_verify_code</code> ترد: صح، غلط، منتهي، أو مقفل.',
+ {t:'نكتب الرمز على الصندوق',p:'الصندوق ما يعرف الرمز الصح. ياخذ الأرقام ويسأل Supabase عنها. بعد 5 محاولات غلط تتقفل الأزرار دقيقتين.',
   ph:{h:'بانتظار الرمز',code:'4827',sub:'باقي 4:12'},link:'bd',lab:'هذا الرمز صح؟',lcd:['CODE: 4827','CHECKING...'],keys:1},
- {t:'القفل يفتح ونحط الغرض',p:'عندنا 10 ثواني نفتح الباب. نحط الغرض ونسكّر. الموقع يتغير لحاله ويقول «حط الغرض وسكّر الباب».',b:'<code>device_door</code> ترسل إن الباب انفتح.',
+ {t:'القفل يفتح ونحط الغرض',p:'عندنا 10 ثواني نفتح الباب. نحط الغرض ونسكّر. الموقع يتغير لحاله ويقول «حط الغرض وسكّر الباب».',
   ph:{h:'الصندوق مفتوح',rows:['حط الغرض','وسكّر الباب']},link:'db',lab:'الرمز صح، افتح',lcd:['PUT THE ITEM IN','CLOSE THE DOOR'],door:1,item:1},
- {t:'الصندوق يتأكد ويصوّر',p:'حساس الباب يقول «تسكّر»، وحساس الغرض يقول «فيه شي داخل». بعدها الكاميرا تاخذ صورة واضحة ما يشوفها إلا المشرفة.',b:'<code>device_door</code> ومعها قراءة الحساس، ثم <code>device_photo_saved</code>.',
+ {t:'الصندوق يتأكد ويصوّر',p:'حساس الباب يقول «تسكّر»، وحساس الغرض يقول «فيه شي داخل». بعدها الكاميرا تاخذ صورة واضحة ما يشوفها إلا المشرفة.',
   ph:{h:'نوثّق الإيداع',rows:['ثواني بس']},link:'bd',lab:'صورة الإيداع',lcd:['THANK YOU!','SAVING PHOTO'],item:1,cam:1},
- {t:'تم، والغرض نزل في الموقع',p:'يطلع لنا رقم الغرض، ويصير موجود في صفحة الأغراض عشان تلقاه صاحبته.',b:'الحالة تصير <code>available</code>.',
+ {t:'تم، والغرض نزل في الموقع',p:'يطلع لنا رقم الغرض، ويصير موجود في صفحة الأغراض عشان تلقاه صاحبته.',
   ph:{h:'تم الإيداع',tick:1,sub:'LF-0142'},link:'dp',lab:'الغرض في الصندوق',lcd:['WADEEA','ENTER CODE'],item:1}
 ],
 o:[
- {t:'ندوّر على غرضنا',p:'نفتح صفحة الأغراض، ونبحث بالاسم أو النوع. نشوف الاسم والمكان وصورة مموّهة بس.',b:'<code>public_items</code> ما تعرض الوصف لأحد.',
+ {t:'ندوّر على غرضنا',p:'نفتح صفحة الأغراض، ونبحث بالاسم أو النوع. نشوف الاسم والمكان وصورة مموّهة بس.',
   ph:{h:'الأغراض',rows:['سماعة','بطاقة','كتاب']},link:'dp',lab:'الأغراض الموجودة',lcd:['WADEEA','ENTER CODE'],item:1},
- {t:'نثبت إنه لنا',p:'نضغط «هذا غرضي» ونكتب تفاصيل ما تبان في الصورة: خدش، ملصق، لون من داخل. ومعها الاسم والرقم الجامعي.',b:'<code>claim_item</code> ترسل الطلب للمشرفة.',
+ {t:'نثبت إنه لنا',p:'نضغط «هذا غرضي» ونكتب تفاصيل ما تبان في الصورة: خدش، ملصق، لون من داخل. ومعها الاسم والرقم الجامعي.',
   ph:{h:'أثبت إنه لك',rows:['الاسم','الرقم الجامعي','التفاصيل'],btn:'أرسل'},link:'pd',lab:'تفاصيل الإثبات',lcd:['WADEEA','ENTER CODE'],item:1},
- {t:'المشرفة تقارن وتوافق',p:'تشوف وصف اللي لقته جنب كلام صاحبته، ومعهم صورة الإيداع الواضحة. إذا تطابقوا توافق، وإذا لا ترفض.',b:'<code>admin_decide_claim</code> من صفحة <code>admin.html</code>.',
+ {t:'المشرفة تقارن وتوافق',p:'تشوف وصف اللي لقته جنب كلام صاحبته، ومعهم صورة الإيداع الواضحة. إذا تطابقوا توافق، وإذا لا ترفض.',
   ph:{h:'المشرفة',rows:['خدش تحت','خدش من تحت'],btn:'وافق'},link:'pd',lab:'موافقة',lcd:['WADEEA','ENTER CODE'],item:1},
- {t:'نوصل الصندوق ونطلب رمز الاستلام',p:'رمز جديد غير رمز اللي سلّمته، ويشتغل 5 دقايق. ما يطلع أبدًا قبل الموافقة.',b:'<code>request_pickup_code</code> تتأكد إن الطلب معتمد.',
+ {t:'نوصل الصندوق ونطلب رمز الاستلام',p:'رمز جديد غير رمز اللي سلّمته، ويشتغل 5 دقايق. ما يطلع أبدًا قبل الموافقة.',
   ph:{h:'هذا رمزك',code:'9163',sub:'باقي 5:00'},link:'dp',lab:'رمز الاستلام',lcd:['WADEEA','ENTER CODE'],item:1},
- {t:'نكتب الرمز وناخذ الغرض',p:'نفس الطريقة: نكتب الرمز، القفل يفتح، ناخذ غرضنا ونسكّر الباب.',b:'<code>device_verify_code</code> ثم <code>device_door</code>.',
+ {t:'نكتب الرمز وناخذ الغرض',p:'نفس الطريقة: نكتب الرمز، القفل يفتح، ناخذ غرضنا ونسكّر الباب.',
   ph:{h:'الصندوق مفتوح',rows:['خذ غرضك','وسكّر الباب']},link:'db',lab:'الرمز صح، افتح',lcd:['TAKE YOUR ITEM','CLOSE THE DOOR'],door:1,keys:1},
- {t:'الصندوق يرجع فاضي',p:'حساس الغرض يأكد إن ما فيه شي داخل، ويصير الصندوق جاهز لغرض جديد.',b:'الحالة تصير <code>returned</code>.',
+ {t:'الصندوق يرجع فاضي',p:'حساس الغرض يأكد إن ما فيه شي داخل، ويصير الصندوق جاهز لغرض جديد.',
   ph:{h:'رجع لصاحبته',tick:1,sub:'LF-0142'},link:'bd',lab:'فاضي وجاهز',lcd:['WADEEA','ENTER CODE']}
 ]};
 const A='#20115E',L='#C9C1E6',T='#F1EEFA',I='#1D1A2B';
@@ -1860,191 +1839,168 @@ function links(s){
   <text x="170" y="96" text-anchor="middle" font-size="15" font-weight="700" fill="${A}">${s.lab}</text>`;
 }
 const db=`<path d="M112 20v42c0 8 26 14 58 14s58-6 58-14V20z" fill="${T}" stroke="${A}" stroke-width="1.8"/><ellipse cx="170" cy="20" rx="58" ry="13" fill="#fff" stroke="${A}" stroke-width="1.8"/><text x="170" y="58" text-anchor="middle" font-size="15" font-weight="700" fill="${A}">Supabase</text>`;
-let who='f',at=0;
-function draw(){
-  const list=FLOW[who],s=list[at];
-  $('scene').innerHTML=links(s)+db+phone(s.ph)+box(s);
-  $('scene').setAttribute('aria-label',`${s.t}. ${s.lab}`);
-  $('s-t').textContent=s.t;$('s-p').textContent=s.p;$('s-b').innerHTML='ورا الكواليس: '+s.b;
-  $('dots').innerHTML=list.map((x,i)=>`<button type="button" class="${i<=at?'on':''}" data-i="${i}" aria-label="خطوة ${i+1}: ${x.t}" ${i===at?'aria-current="step"':''}></button>`).join('');
-  $('prev').disabled=at===0&&who==='f';$('next').disabled=at===5&&who==='o';
-  $('next').textContent=at===5&&who==='f'?'نشوف صاحبته':'التالي';
-  $('m-f').setAttribute('aria-pressed',who==='f');$('m-o').setAttribute('aria-pressed',who==='o');
-}
-$('m-f').onclick=()=>{who='f';at=0;draw()};$('m-o').onclick=()=>{who='o';at=0;draw()};
-$('next').onclick=()=>{if(at<5)at++;else if(who==='f'){who='o';at=0}draw()};
-$('prev').onclick=()=>{if(at>0)at--;else if(who==='o'){who='f';at=5}draw()};
-$('dots').onclick=e=>{const b=e.target.closest('button');if(b){at=+b.dataset.i;draw();$('dots').children[at].focus()}};
-draw();
-if(document.documentElement.classList.contains('print'))$('scene').innerHTML='',$('flowprint').innerHTML=['f','o'].map((w,j)=>`<h2${j?' class="pb"':''}>${j?'ضاع مني غرض':'لقيت غرض'}</h2>`+FLOW[w].map((x,i)=>`<div class="fs"><svg viewBox="0 0 340 322">${links(x)+db+phone(x.ph)+box(x)}</svg><h3>${i+1}. ${x.t}</h3><p>${x.p}</p></div>`).join('')).join('');
+const arrow=`<defs><marker id="ar" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0l10 5-10 5z" fill="${A}"/></marker></defs>`;
 
-/* ---------- التعديلات ---------- */
-$('gaps').innerHTML=[
- ['الصندوق فيه غرض ثاني','ما يطلع رمز إيداع، عشان ما أحد يفتح على أغراض غيره.','وصف الغرض يبقى محفوظ 24 ساعة. نرجع لما يفضى، أو نسلّمه لمكتب المفقودات.'],
- ['سكّرنا الباب وهو فاضي','حساس الغرض يقول «فاضي»، وما ينحسب إيداع.','الموقع يقول لنا ناخذ رمز جديد ونحط الغرض في النص.'],
- ['صاحبته فتحت وسكّرت ونسته داخل','الغرض يبقى باسمها.','تاخذ رمز ثاني وتفتح مرة ثانية.'],
- ['ما أحد جا ياخذه','بعد 48 ساعة تطلع علامة عند المشرفة.','تاخذ رمز من صفحتها، تفتح الصندوق، وتنقله لمكتب المفقودات. يبقى ظاهر في الموقع ومكتوب عليه وينه.'],
- ['انقطع النت والباب مفتوح','الصندوق يحفظ اللي صار، ويرسله أول ما يرجع النت.','ما نسوي شي.']
-].map(g=>`<li><h3>${g[0]}</h3><p>${g[1]}</p><p>${g[2]}</p></li>`).join('');
+const lcd=(a,b)=>`<div class="lcd" role="img" aria-label="شاشة الصندوق تكتب ${a} و${b}">${a.padEnd(16)}\n${b.padEnd(16)}</div>`;
+const pic=(s,l)=>`<svg class="pic" viewBox="0 0 340 322" role="img" aria-label="${l}">${s}</svg>`;
+const both=lab=>arrow+['M282 106V54q0-14-14-14h-34','M58 106V54q0-14 14-14h34'].map(d=>`<path d="${d}" fill="none" stroke="${A}" stroke-width="3" marker-start="url(#ar)" marker-end="url(#ar)"/>`).join('')+`<text x="170" y="96" text-anchor="middle" font-size="15" font-weight="700" fill="${A}">${lab}</text>`+db;
 
-/* ---------- المراحل ---------- */
-const file=n=>document.querySelector(`script[data-file="${n}"]`).textContent.replace(/^\n/,'');
-/* القيم: نكتبها مرة وحدة، وتنزل لحالها في كل كود */
-const V={url:'',key:'',box:'',admin:'',wifi:'',wpass:''},VK='wadeea_values';
-try{Object.assign(V,JSON.parse(sessionStorage.getItem(VK)||'{}'))}catch{}
-const FIELDS={
- box:['سر الصندوق','box-7431-noura',v=>v.length<8?'8 حروف أو أكثر.':/^[A-Za-z0-9_-]+$/.test(v)?'':'حروف إنجليزية وأرقام بس، بدون مسافات.'],
- admin:['كلمة سر المشرفة','admin-9025-sara',v=>v.length<8?'8 حروف أو أكثر.':''],
- url:['Project URL','https://xxxx.supabase.co',v=>/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(v)?'':'لازم يكون كذا: https://xxxx.supabase.co'],
- key:['Publishable key','sb_publishable_...',v=>/^sb_secret_/.test(v)?'هذا المفتاح السري. لا نستخدمه، ناخذ اللي يبدأ بـ sb_publishable_':/^sb_publishable_\S+$/.test(v)?'':'لازم يبدأ بـ sb_publishable_'],
- wifi:['اسم الواي فاي','iPhone Noura',v=>v?'':'نكتب الاسم زي ما هو، حرف حرف.'],
- wpass:['كلمة سر الواي فاي','',v=>v.length&&v.length<8?'كلمة سر الواي فاي ما تكون أقل من 8.':'']};
-const vals=(ks,note)=>`<div class="vals">${ks.map(k=>`<div><label for="v-${k}">${FIELDS[k][0]}</label><input id="v-${k}" data-v="${k}" value="${esc(V[k]).replace(/"/g,'&quot;')}" placeholder="${FIELDS[k][1]}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="e-${k}"><small id="e-${k}"></small></div>`).join('')}<small class="keep">${note}</small></div>`;
-const cstr=v=>v.replace(/\\/g,'\\\\').replace(/"/g,'\\"'),sstr=v=>v.replace(/'/g,"''");
-const SWAP=[['url',"'YOUR_PROJECT_URL'",v=>`'${v}'`],['key',"'YOUR_PUBLISHABLE_KEY'",v=>`'${v}'`],['url','"https://xxxx.supabase.co"',v=>`"${v}"`],['key','"sb_publishable_xxxx"',v=>`"${v}"`],['wifi','"WIFI-NAME"',v=>`"${cstr(v)}"`],['wpass','"WIFI-PASSWORD"',v=>`"${cstr(v)}"`],['box','"DEVICE-SECRET-HERE"',v=>`"${v}"`],
- ['box',"'wadeea.device_secret',  'DEVICE-SECRET-HERE'",v=>`'wadeea.device_secret',  '${sstr(v)}'`],['admin',"'wadeea.admin_password', 'ADMIN-PASSWORD-HERE'",v=>`'wadeea.admin_password', '${sstr(v)}'`]];
-const good=k=>V[k]&&!FIELDS[k][2](V[k]);
-function fill(t){const miss=new Set();for(const[k,a,f]of SWAP)if(t.includes(a)){if(good(k))t=t.replace(a,()=>f(V[k]));else miss.add(FIELDS[k][0])}return[t,[...miss]]}
-const CODES={};
-const code=(name,c,o='')=>{const id='c'+Object.keys(CODES).length;CODES[id]=c;return `<div class="codebox ${/long/.test(o)?'full':''}" data-c="${id}"><div><span>${name}</span><button type="button" class="copy">نسخ</button></div><p class="miss" hidden></p><pre class="${o}" tabindex="0" aria-label="${name}"></pre></div>`};
-/* في الـPDF الكود الكامل ينزل في آخر الملف، وفي الخطوة تطلع الأسطر الخمسة بس */
-const APP=[],PR=document.documentElement.classList.contains('print');
-function full(name,path){const c=file(path);if(!PR)return code(name+'، كامل',c,'long');APP.push([name,c]);
-  const five=c.split('\n').filter(l=>/^const char\* (WIFI|SUPABASE|BOX_SECRET)/.test(l)).join('\n');
-  return (five?code(name+'، الأسطر الخمسة',five):'')+`<p class="note">الكود كامل في آخر هذا الملف، وفي مجلد <code>3_arduino</code>.</p>`}
-function refill(){document.querySelectorAll('[data-c]').forEach(b=>{const[t,m]=fill(CODES[b.dataset.c]);b.querySelector('pre').textContent=t;const p=b.querySelector('.miss');p.hidden=!m.length;p.textContent=m.length?'باقي نكتب في الخطوات: '+m.join('، ')+'.':''})}
+const PINS=[['شاشة LCD','VCC على 5V، وGND على GND',[['SDA','sda'],['SCL','scl']]],['الكيباد','من اليسار لليمين',[1,2,3,4,5,6,7,8].map(i=>[i,'k'+i])],['حساس الباب','السلك الثاني على GND',[['سلك','door']]],['حساس الغرض IR','VCC على 3.3V، وGND على GND',[['OUT','item']]],['ريليه القفل','VCC على 5V، وGND على GND',[['IN','relay']]]];
+const PINNAME={sda:'SDA',scl:'SCL',door:'حساس الباب',item:'حساس الغرض',relay:'الريليه'};for(let i=1;i<9;i++)PINNAME['k'+i]='كيباد '+i;
+const pins=()=>`<div class="pins">${PINS.map(([t,s,r])=>`<div><h3>${t}<small>${s}</small></h3><div class="row ${r.length>2?'kp':''}">${r.map(([l,k])=>PR?`<span class="pn"><small>${l}</small><b>${S.p[k]}</b></span>`:`<label for="p-${k}">${l}<input id="p-${k}" data-p="${k}" inputmode="numeric" maxlength="2" value="${S.p[k]}"></label>`).join('')}</div></div>`).join('')}</div><small class="err" id="e-pins" role="status"></small>`;
+function pinErr(){const seen={},bad=[];let m='';
+ document.querySelectorAll('[data-p]').forEach(i=>{const k=i.dataset.p,n=+i.value,okp=/^\d+$/.test(i.value)&&([2,4,5,12,13,14,15,16,17,18,19,21,22,23,25,26,27,32,33].includes(n)||k==='item'&&[34,35,36,39].includes(n));
+  if(!okp){bad.push(i);m=`الرقم ${esc(i.value)||'الفاضي'} ما ينفع لهذا السلك على الـESP32.`}else if(seen[n]){bad.push(i,seen[n]);m=`الرقم ${n} مكتوب مرتين.`}else seen[n]=i});
+ document.querySelectorAll('[data-p]').forEach(i=>bad.includes(i)?i.setAttribute('aria-invalid','true'):i.removeAttribute('aria-invalid'));
+ $('e-pins').textContent=m;return bad.length}
+const flags=()=>`<div class="chk">${[['relay','القفل مفتوح دايم، ويقفل لما نضغط A. <b>نفصل محوّل الـ12V فورًا.</b>'],['door','الشاشة تكتب OPEN والباب مسكّر'],['item','الشاشة تكتب YES وما فيه شي داخل'],['none','ما عندنا حساس غرض']].map(([k,t])=>`<label><input type="checkbox" data-f="${k}" ${S.f[k]?'checked':''}><span>${t}</span></label>`).join('')}</div>`;
+const fix=(rows,extra='')=>({rows,extra});
+const open=f=>`من مجلد <code>3_arduino</code> نفتح <code>${f}</code>، نمسح اللي فيه، ونلصق ${PR?'مكانه الكود من <code>START-HERE.html</code>.':'هذا الكود مكانه:'}`;
+const up=b=>`من <code>Tools</code> ثم <code>Board</code> نختار <code>${b}</code>، ومن <code>Port</code> نختار المنفذ اللي طلع، ونضغط <code>Upload</code>.`;
+const BOOT=['<code>Failed to connect</code> وقت الرفع','نضغط زر <code>BOOT</code> على القطعة لين يبدأ الرفع. ونتأكد إن السلك ينقل بيانات، مو شحن بس.'];
 
-const wires=(t,rows)=>`<h3>${t}</h3><table class="tbl w"><thead><tr><th>من</th><th>إلى الـESP32</th></tr></thead><tbody>${rows.map(x=>`<tr><td><b>${x[0]}</b></td><td><code>${x[1]}</code>${x[2]?` ${x[2]}`:''}</td></tr>`).join('')}</tbody></table>`;
-const PARTS=`<h3>كل سلك وين يروح</h3><p class="note">الأرقام هذي مكتوبة في الكود. إذا الصندوق موصّل من قبل، نخلي أسلاكنا ونغيّر الأرقام في الكود.</p>`
-+wires('شاشة LCD مع I2C',[['VCC','5V (VIN)'],['GND','GND'],['SDA','GPIO 21'],['SCL','GPIO 22']])
-+wires('كيباد 4×4، من اليسار لليمين',[['1','GPIO 13'],['2','GPIO 14'],['3','GPIO 27'],['4','GPIO 26'],['5','GPIO 25'],['6','GPIO 33'],['7','GPIO 32'],['8','GPIO 4']])
-+wires('حساس الباب المغناطيسي',[['السلك الأول','GPIO 18'],['السلك الثاني','GND']])
-+wires('حساس الغرض IR',[['VCC','3.3V','مو 5V، عشان ما نضر الـESP32'],['GND','GND'],['OUT','GPIO 19']])
-+wires('ريليه يشتغل بإشارة 3.3V',[['VCC','5V (VIN)'],['GND','GND'],['IN','GPIO 23']]);
+/* ---------- الخطوات ---------- */
+const STEPS=[
+{t:'نجهّز Arduino IDE',lead:'لو البرنامج موجود وفيه esp32 والمكتبات الثلاث، نروح للخطوة اللي بعدها.',do:()=>[
+ 'ننزّله من <a href="https://www.arduino.cc/en/software">arduino.cc/en/software</a> ونفتحه.',
+ 'نفتح <code>Boards Manager</code> من الجنب، نبحث عن <code>esp32</code>، ونركّب اللي مكتوب عليه Espressif Systems.',
+ 'نفتح <code>Library Manager</code>، ونركّب ثلاث مكتبات: <code>Keypad</code> من Mark Stanley، و<code>LiquidCrystal I2C</code> من Frank de Brabander، و<code>ArduinoJson</code> من Benoit Blanchon. إذا سأل عن إضافات نختار <code>Install All</code>.'],
+ ok:'نلقى <code>ESP32 Dev Module</code> داخل <code>Tools</code> ثم <code>Board</code> ثم <code>esp32</code>.'},
 
-const WIRE=`<h3>القفل</h3><figure><svg viewBox="0 0 340 262" role="img" aria-label="توصيل القفل: محول 12V يمر على الريليه ثم القفل، والـESP32 يوصل بالريليه فقط">
-<g fill="none" stroke="${L}" stroke-width="2.5"><path d="M118 34H234M118 58H234M118 82H234"/></g>
-<g fill="none" stroke="${A}" stroke-width="3.5" stroke-linejoin="round"><path d="M34 98V190M94 98V144H278V178M108 226H232"/><path d="M190 144V170M190 200V226"/></g>
-<path d="M178 198h24l-12-24z" fill="${A}"/><path d="M177 172h26" stroke="${A}" stroke-width="4.5"/>
-<g fill="${T}" stroke="${A}" stroke-width="1.8"><rect x="8" y="12" width="110" height="86" rx="12"/><rect x="234" y="12" width="98" height="86" rx="12"/><rect x="8" y="190" width="100" height="60" rx="12"/><rect x="232" y="178" width="100" height="72" rx="12"/></g>
-<g font-family="IBM Plex Sans Arabic,sans-serif" fill="${I}" text-anchor="middle" font-size="13">
-<text x="63" y="48" font-size="16" font-weight="700">ريليه</text><text x="283" y="60" font-size="16" font-weight="700">ESP32</text><text x="58" y="217" font-size="15" font-weight="700">محوّل</text><text x="58" y="237" direction="ltr">12V 2A</text><text x="282" y="220" font-size="16" font-weight="700">القفل</text>
-<g direction="ltr"><text x="176" y="29">IN ← GPIO 23</text><text x="176" y="53">VCC ← 5V</text><text x="176" y="77">GND ← GND</text><text x="34" y="90">COM</text><text x="94" y="90">NO</text><text x="48" y="150" font-size="18" font-weight="700">+</text><text x="122" y="218" font-size="18" font-weight="700">−</text></g>
-<text x="216" y="166" text-anchor="start" direction="ltr">1N4007</text></g></svg>
-<figcaption>الـ12V تمشي في الخط الغامق بس: محوّل، ريليه، قفل. الـESP32 ما يلمس الـ12V أبدًا. الدايود يحمي الدائرة، وخطه الفضي جهة الـ +.</figcaption></figure>`;
+{t:'نتأكد إن الأسلاك زي الكود',lead:'الأسلاك تبقى مكانها. إذا الرقم عندنا غير، نغيّر الرقم هنا وينزل في كل الأكواد.',do:()=>[
+ '<p>نطالع كل سلك وين داخل في الـESP32، ونقارنه بهذي الأرقام:</p>'+pins(),
+ 'نوصّل الـESP32 باللابتوب بسلك USB.',
+ `<p>${open('parts_test.ino')}</p>`+code('test','parts_test.ino','firmware/parts_test/parts_test.ino',[],true),
+ up('ESP32 Dev Module'),
+ 'نجرّب كل شي: نضغط الأزرار، نفتح الباب ونسكّره، نحط غرض ونشيله، ونضغط <code>A</code> عشان القفل.'],
+ ok:'كل حركة تغيّر الكلام في الشاشة، وزر A يفتح القفل ثانيتين.',pic:()=>lcd('DOOR:CLOSED KEY5','ITEM:NO'),
+ fix:()=>fix([['كلمة ما تتغير في الشاشة','رقم سلكها غلط، أو السلك مرتخي. نعدّل الرقم فوق، ننسخ الكود من جديد، ونرفعه.'],['الشاشة منوّرة وفاضية','نلف البرغي الصغير وراها لين يبان الكلام.'],BOOT],
+  PR?'<p class="note">لو شي يشتغل بالعكس، نعلّم عليه في <code>START-HERE.html</code> وينعدل الكود لحاله.</p>':`<p style="margin-top:12px"><b>شي يشتغل بالعكس؟</b> نعلّم عليه، ننسخ الكود من جديد، ونرفعه:</p>${flags()}`)},
 
-const TESTS=`<ul class="tests">`+[
- ['نكتب رمز صحيح','القفل يفتح، ويقفل أول ما ينفتح الباب'],
- ['نكتب رمز غلط 5 مرات','الأزرار تتقفل دقيقتين'],
- ['ننتظر 5 دقايق وبعدها نكتب الرمز','الشاشة تقول CODE EXPIRED، والموقع يقول «خذ رمز جديد»'],
- ['نفتح ونسكّر بدون ما نحط شي','الشاشة تقول NOTHING INSIDE، والموقع يطلب رمز جديد'],
- ['نطلب رمز والصندوق فيه غرض','الموقع يقول «الصندوق فيه غرض ثاني»'],
- ['صاحبته تفتح وتسكّر والغرض داخل','الشاشة تقول ITEM STILL HERE، ويطلع لها رمز ثاني'],
- ['ثنتين يطلبون رمز بنفس الوقت','الثانية يطلع لها «فيه أحد يستخدم الصندوق»'],
- ['نطفي الـhotspot','بعد دقيقة الموقع يقول «غير متصل»، ويرجع لحاله لما نشغّله'],
- ['نفصل الكاميرا ونسوي إيداع','خلال 10 دقايق الغرض ينزل في الموقع، وعليه «يحتاج مراجعة» عند المشرفة'],
- ['المشرفة ترفض طلب','ما يطلع رمز استلام أبدًا'],
- ['المشرفة تفتح برمزها وتنقل الغرض','الصندوق يصير فاضي، والغرض مكتوب عليه «في مكتب المفقودات»'],
- ['نفصل الكهرباء والغرض داخل','الباب يبقى مقفول']
-].map(t=>`<li><b>${t[0]}</b><span>${t[1]}</span></li>`).join('')+`</ul>`;
+{t:'نسوي مشروع Supabase جديد',lead:'هذا المكان اللي يكلمه الموقع والصندوق. مجاني.',do:()=>[
+ 'ندخل <a href="https://supabase.com/dashboard">supabase.com/dashboard</a> ونضغط <code>New project</code>.',
+ 'نكتب الاسم <code>wadeea</code>، ونختار أقرب منطقة لنا.',
+ 'نخليه يولّد كلمة سر لقاعدة البيانات، ونحفظها عندنا.',
+ 'نستنى لين يخلص تجهيز.'],
+ ok:'صفحة المشروع تفتح واسمه wadeea.',
+ fix:()=>fix([['ما يخلينا نسوي مشروع جديد','الخطة المجانية فيها مشروعين شغّالين بس. نوقف واحد قديم من إعداداته، ونرجع نسوي الجديد.']])},
 
-const FIX=`<h3>لو ما ضبط</h3><table class="tbl"><thead><tr><th>اللي نشوفه</th><th>الحل</th></tr></thead><tbody>`+[
- ['<code>NO WIFI</code>','الاسم أو كلمة السر غلط، أو الشبكة 5GHz. الـESP32 يشتغل على 2.4GHz بس. في الآيفون نشغّل <code>Maximize Compatibility</code>.'],
- ['<code>KEY IS WRONG</code>','نعيد نسخ الـPublishable key من Supabase.'],
- ['<code>SECRET IS WRONG</code>','سر الصندوق في الكود غير اللي كتبناه في SQL. لازم نفس الحروف بالضبط.'],
- ['<code>DATABASE EMPTY</code>','ملف الـSQL ما اشتغل على هذا المشروع. نرجع للخطوة 3 في المرحلة 2.'],
- ['<code>NO ANSWER</code>','النت ضعيف، أو الـProject URL فيه حرف ناقص.'],
- ['الشاشة منوّرة وفاضية','نلف البرغي الصغير وراها لين يبان الكلام.'],
- ['<code>DOOR IS OPEN</code> والباب مسكّر','المغناطيس بعيد عن الحساس، أو سلك GPIO 18 مفصول.'],
- ['<code>NOTHING INSIDE</code> والغرض داخل','نلف برغي الحساس. وإذا يقرأ بالعكس نخلي <code>ITEM_SEEN = HIGH</code>. وإذا ما عندنا حساس نخلي <code>HAS_ITEM_SENSOR = false</code>.'],
- ['القفل مفتوح دايم ويقفل وقت الرمز','نفصل الـ12V فورًا، ونخلي <code>RELAY_ON = HIGH</code>.'],
- ['<code>Failed to connect</code> وقت الرفع','نضغط زر <code>BOOT</code> على القطعة لين يبدأ الرفع. ونتأكد إن السلك ينقل بيانات، مو شحن بس.'],
- ['الكاميرا تعيد التشغيل','نعطيها شاحن 5V 2A لحالها.']
-].map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('')+`</tbody></table>`;
+{t:'نشغّل ملف قاعدة البيانات',lead:'مرة وحدة بس، ويجهّز كل شي داخل Supabase.',do:()=>[
+ '<p>نختار كلمتين سر، ونكتب مكان الصندوق اللي بيطلع في الموقع. نحفظ السرّين عندنا، لأننا بنحتاجهم بعدين.</p>'+(PR?'<p class="note">سر الصندوق يعرفه الـESP32 بس. كلمة سر المشرفة تدخل فيها صفحة المشرفة.</p>':'')+vals('box','admin','place','hint'),
+ 'في Supabase نفتح <code>SQL Editor</code>.',
+ `<p>${PR?'ننسخ الكود من <code>START-HERE.html</code>، نلصقه هناك، ونضغط <code>Run</code>.':'ننسخ هذا كامل، نلصقه هناك، ونضغط <code>Run</code>:'}</p>`+code('sql','setup_new_project.sql','supabase/setup_new_project.sql',['box','admin','place','hint']),
+ 'إذا طلع تنبيه إن فيه أوامر حذف نكمّل، لأن المشروع جديد وفاضي.'],
+ ok:'تطلع 7 خانات، وكلها <code>true</code>.'},
 
-const LINKJS=file('js/supabase.js').split('\n').filter(l=>/^export const SUPABASE_/.test(l)).join('\n');
-const SQL=file('supabase/setup_new_project.sql'),SQL2=SQL.split('\n').filter(l=>/set_config\('wadeea/.test(l)).join('\n');
-const PLACE=`update lockers
-set location = 'مبنى 3 · الدور الأرضي',
-    location_hint = 'جنب مدخل المكتبة'
-where id = 'WD-01';`;
+{t:'ننسخ الرابط والمفتاح',lead:'هذي القيمتين هي الربط كله. الموقع والصندوق ياخذون نفسهم بالضبط.',do:()=>[
+ 'في Supabase نضغط زر <code>Connect</code> فوق.',
+ 'ننسخ <code>Project URL</code> و<code>Publishable key</code>'+(PR?'، ونلصقهم في <code>START-HERE.html</code>.':'، ونلصقهم هنا:')+vals('url','key')],
+ ok:'المفتاح يبدأ بـ <code>sb_publishable_</code>. اللي يبدأ بـ <code>sb_secret_</code> ما نستخدمه ولا نرسله لأحد.'},
 
-const STAGES=[
-{t:'نجهّز الملفات والبرامج',s:'كلنا مع بعض',steps:[
- ['a1','نفك ضغط ملف المشروع','الملف اسمه <code>wadeea-files.zip</code>. داخله ثلاث مجلدات: <code>1_supabase</code> و<code>2_website</code> و<code>3_arduino</code>.','نشوف الثلاث مجلدات.'],
- ['a2','فريق الموقع: ننزّل VS Code','من <a href="https://code.visualstudio.com">code.visualstudio.com</a>. نفتحه، ندخل <code>Extensions</code>، نبحث عن Live Server ونضغط <code>Install</code>.','يطلع زر <code>Go Live</code> تحت في طرف الشاشة.'],
- ['a3','فريق القطع: ننزّل Arduino IDE','من <a href="https://www.arduino.cc/en/software">arduino.cc/en/software</a>. بعدها ندخل <code>Boards Manager</code>، نبحث عن esp32، ونركّب اللي مكتوب عليه Espressif Systems. نختار أحدث نسخة.','نلقى <code>ESP32 Dev Module</code> داخل <code>Tools</code> ثم <code>Board</code> ثم <code>esp32</code>.'],
- ['a4','فريق القطع: نركّب 3 مكتبات','من <code>Library Manager</code> نبحث عن كل اسم ونضغط <code>Install</code>. إذا سألنا عن مكتبات إضافية نختار <code>Install All</code>.','الثلاث مكتوب عليها Installed.','<ol class="files"><li><code>Keypad</code> من Mark Stanley</li><li><code>LiquidCrystal I2C</code> من Frank de Brabander</li><li><code>ArduinoJson</code> من Benoit Blanchon، نسخة 7 أو أحدث</li></ol>'],
- ['a5','نقسم الشغل','فريق الموقع وSupabase، وفريق القطع، ووحدة تمسك الاختبار والعرض وتكتب كل مشكلة تطلع.','كل وحدة تعرف مرحلتها.']]},
-{t:'نسوي مشروع Supabase جديد',s:'فريق الموقع',steps:[
- ['b1','نفتح مشروع جديد','ندخل <a href="https://supabase.com/dashboard">supabase.com/dashboard</a> ونضغط <code>New project</code>. الاسم wadeea، ونختار أقرب منطقة لنا، ونخلي الموقع يولّد كلمة سر لقاعدة البيانات ونحفظها. الخطة المجانية تسمح بمشروعين شغّالين.','المشروع يخلص تجهيز ويفتح.'],
- ['b2','نختار سرّين ونحفظهم','سر الصندوق يعرفه الـESP32 بس. وكلمة سر المشرفة ندخل فيها صفحة المشرفة. نكتبهم في الملاحظات عندنا، وما نرسلهم في قروب فيه أحد غير الفريق.','السرّين محفوظين عندنا.',vals(['box','admin'],'اللي نكتبه هنا ينزل لحاله في الأكواد تحت. ما ينرسل لأحد، ويروح لما نسكّر الصفحة.')],
- ['b3','نشغّل ملف قاعدة البيانات','نفتح <code>SQL Editor</code> في Supabase، نلصق الملف كامل، ونضغط <code>Run</code>. إذا طلع تنبيه إن فيه أوامر حذف نكمّل، لأن المشروع جديد وفاضي.'+(PR?' الملف موجود في <code>1_supabase</code>، ونغيّر فيه هذي السطرين بس:':' الملف موجود كمان في <code>1_supabase</code>.'),'تطلع 7 خانات وكلها <code>true</code>.',PR?code('setup_new_project.sql، السطرين اللي نغيّرهم',SQL2):code('setup_new_project.sql',SQL,'long')],
- ['b4','نكتب مكان الصندوق الحقيقي','في <code>SQL Editor</code> نغيّر الكلام اللي بين العلامتين، ونضغط <code>Run</code>. هذا اللي يطلع في الموقع تحت رسمة الصندوق.','يطلع <code>Success</code>.',code('مكان الصندوق',PLACE)],
- ['b5','نربط الموقع بالمشروع','في Supabase نضغط <code>Connect</code> فوق، وننسخ <code>Project URL</code> و<code>Publishable key</code>. بعدها نفتح <code>2_website/js/supabase.js</code> ونغيّر السطرين هذي، ونحفظ الملف. المفتاح اللي يبدأ بـ <code>sb_secret_</code> ما ينحط في الموقع أبدًا.','السطرين صار فيهم الرابط والمفتاح.',vals(['url','key'],'نفس القيمتين بنحتاجهم في كود الـESP32، وبينزلون فيه لحالهم.')+code('js/supabase.js، السطرين اللي نغيّرهم',LINKJS)]]},
-{t:'نجرّب كل شي بدون صندوق',s:'فريق الموقع',steps:[
- ['c1','نشغّل الموقع','في VS Code نختار <code>File</code> ثم <code>Open Folder</code> ونفتح مجلد <code>2_website</code>. نفتح <code>index.html</code> ونضغط <code>Go Live</code>. لو فتحنا الملف بدبل كلك ما يشتغل.','الصفحة تفتح، ورسمة الصندوق مكتوب تحتها «غير متصل».'],
- ['c2','نشغّل الصندوق الوهمي','نفتح <code>dev-device.html</code> في صفحة ثانية، نكتب سر الصندوق، ونضغط «شغّل الصندوق».','تصير «فاضي وجاهز» في الصفحتين.'],
- ['c3','نسلّم غرض','في الموقع نضغط «سلّم الغرض»، نعبّي الصفحة، ثم «أنا عند الصندوق، عطني الرمز».','يطلع رمز من 4 أرقام وعدّاد 5 دقايق.'],
- ['c4','نلعب دور الصندوق','في الصندوق الوهمي نكتب الرمز، ونضغط الأزرار 2 ثم 3 ثم 4 ثم 5.','الموقع يتغير لحاله لين يقول «وصل الغرض».'],
- ['c5','نطلب الغرض كأننا صاحبته','من صفحة الأغراض نضغط «هذا غرضي»، ونكتب التفاصيل والاسم والرقم الجامعي. في التجربة نكتب بيانات وهمية.','تطلع «المشرف يراجع طلبك».'],
- ['c6','نوافق كأننا المشرفة','نفتح <code>admin.html</code> بكلمة سر المشرفة، ونضغط «وافق».','صفحة صاحبة الغرض تصير «وافق المشرف. تعال خذه».'],
- ['c7','نستلم الغرض','ناخذ رمز الاستلام. في الصندوق الوهمي نكتبه ونضغط 2 ثم 3، نشيل علامة «فيه غرض داخل الصندوق»، ثم 4.','يطلع «رجع لك غرضك». كذا فهمنا النظام كامل.']]},
-{t:'نوصّل القطع ونفحصها',s:'فريق القطع، بنفس وقت المرحلة 2 و3',pre:`<p class="warn"><b>قبل أي توصيل:</b> نفصل الكهرباء، نوصّل، نراجع الأسلاك، وبعدها نشغّل. وما نضيف قطعة جديدة إلا لما اللي قبلها تشتغل.</p>${PARTS}${WIRE}`,steps:[
- ['d1','نرفع كود الفحص','نفتح <code>3_arduino/parts_test/parts_test.ino</code>. نوصّل الـESP32 بالـUSB، ونختار <code>Tools</code> ثم <code>Board</code> ثم <code>ESP32 Dev Module</code>، ومن <code>Port</code> نختار المنفذ اللي طلع. نضغط <code>Upload</code>. هذا الكود ما يحتاج واي فاي.','مكتوب <code>Hard resetting</code> تحت، والرفع خلص.',full('parts_test.ino','firmware/parts_test/parts_test.ino')],
- ['d2','الشاشة','نوصّلها ونفتح <code>Serial Monitor</code> على سرعة 115200.','الشاشة تكتب DOOR وKEY وITEM. إذا منوّرة وفاضية، نلف البرغي الصغير وراها.'],
- ['d3','الكيباد','نضغط كل الأزرار.','كل زر يطلع رقمه الصح جنب KEY.'],
- ['d4','حساس الباب','نقرّب المغناطيس ونبعده.','تتغير بين CLOSED وOPEN.'],
- ['d5','حساس الغرض','نحط شي قدامه ونشيله.','تتغير بين YES وNO. إذا بالعكس، نخلي <code>ITEM_SEEN = HIGH</code> في الكودين.'],
- ['d6','الريليه بدون القفل','نضغط زر A.','نسمع تكّة، وبعد ثانيتين تكّة ثانية. إذا يشتغل بالعكس، نخلي <code>RELAY_ON = HIGH</code> في الكودين.'],
- ['d7','القفل مع محوّل 12V','نوصّله زي الرسمة، ونراجع اتجاه الدايود قبل ما نشغّل. بعدها نضغط A.','اللسان يدخل، ويرجع بعد ثانيتين.']]},
-{t:'نربط الصندوق بالمنصة',s:'الفريقين مع بعض',pre:`<p class="warn"><b>الربط كله في 5 أسطر.</b> الصندوق والموقع يكلمون نفس مشروع Supabase بنفس الرابط والمفتاح. وسر الصندوق هو اللي يخلي Supabase يثق فيه.</p>`,steps:[
- ['e1','نجهّز النت','نستخدم hotspot من الجوال، لأن شبكة الجامعة اللي تطلب تسجيل دخول ما تنفع مع الـESP32. في الآيفون: <code>Settings</code> ثم <code>Personal Hotspot</code>، ونشغّل <code>Maximize Compatibility</code>.','الـhotspot شغّال، ونعرف اسمه وكلمة سره بالضبط.',vals(['wifi','wpass'],'تنزل في كود الصندوق وكود الكاميرا.')],
- ['e2','نغيّر 5 أسطر في كود الصندوق','نفتح <code>3_arduino/wadeea_box/wadeea_box.ino</code>. الأسطر الخمسة في أول الكود، والباقي ما نلمسه.'+(PR?' لا ننسخ الكود من الـPDF، نفتح الملف نفسه.':' أو ننسخ الكود من هنا بعد ما نكتب قيمنا فوق، وينزل جاهز.'),'القيم الخمس حقتنا مكتوبة بين علامات التنصيص.',`<table class="tbl"><thead><tr><th>السطر</th><th>من وين نجيبه</th></tr></thead><tbody><tr><td><code>WIFI_NAME</code></td><td>اسم الـhotspot</td></tr><tr><td><code>WIFI_PASS</code></td><td>كلمة سر الـhotspot</td></tr><tr><td><code>SUPABASE_URL</code></td><td>Supabase، زر <code>Connect</code></td></tr><tr><td><code>SUPABASE_KEY</code></td><td>Supabase، زر <code>Connect</code>، ويبدأ بـ <code>sb_publishable_</code></td></tr><tr><td><code>BOX_SECRET</code></td><td>سر الصندوق اللي كتبناه في ملف الـSQL</td></tr></tbody></table>`+full('wadeea_box.ino','firmware/wadeea_box/wadeea_box.ino')],
- ['e3','نرفع الكود ونشوف الربط','نضغط <code>Upload</code>، ونفتح <code>Serial Monitor</code> على 115200. نسكّر صفحة الصندوق الوهمي أول، عشان ما يتداخلون.','يطلع <code>device_heartbeat -> 200</code>، والشاشة تكتب ENTER CODE، والموقع يقول «فاضي وجاهز».'],
- ['e4','نجرّب رمز حقيقي','نسوي إيداع من الموقع، ونكتب الرمز على الكيباد.','القفل يفتح، والموقع يتغير لحاله لـ«حط الغرض وسكّر الباب».'],
- ['e5','نرفع كود الكاميرا','نفتح <code>3_arduino/wadeea_cam/wadeea_cam.ino</code> ونغيّر نفس الأسطر الخمسة. نختار <code>AI Thinker ESP32-CAM</code> من <code>Board</code>. إذا عندنا قاعدة الـUSB نركّب الكاميرا عليها ونرفع. وإذا عندنا قطعة FTDI نوصّل زي الجدول.','<code>Serial Monitor</code> يكتب <code>camera OK</code> ثم <code>WiFi OK</code>.',`<table class="tbl"><thead><tr><th>FTDI على 5V</th><th>الكاميرا</th></tr></thead><tbody><tr><td><code>VCC</code></td><td><code>5V</code></td></tr><tr><td><code>GND</code></td><td><code>GND</code></td></tr><tr><td><code>TX</code></td><td><code>U0R</code></td></tr><tr><td><code>RX</code></td><td><code>U0T</code></td></tr><tr><td colspan="2">وقت الرفع بس نوصّل <code>GPIO0</code> مع <code>GND</code>. بعد الرفع نفصلهم ونضغط <code>RST</code>.</td></tr></tbody></table>`+full('wadeea_cam.ino','firmware/wadeea_cam/wadeea_cam.ino')],
- ['e6','نسوي إيداع كامل بالصورة','من أول الموقع لآخره، بدون الصندوق الوهمي.','الموقع يقول «وصل الغرض»، والصورة موجودة في Supabase داخل <code>Storage</code> ثم <code>deposit-photos</code>.']],post:FIX},
-{t:'نركّب الصندوق وننشر الموقع',s:'الفريقين مع بعض',steps:[
- ['f1','نثبّت القطع من داخل','الكاميرا فوق وتناظر لتحت، وحساس الغرض عند مكان الغرض، والمغناطيس على الباب، وأسلاك الـ12V بعيدة عن الباقي. الكاميرا تشغّل فلاشها لحالها.','صورة الإيداع واضحة والباب مسكّر.'],
- ['f2','نخلي فيه فتحة طوارئ','القفل يبقى مقفول لو طفت الكهرباء، فلازم مفتاح أو فتحة من ورا عند المشرفة.','نفصل الكهرباء ونقدر نطلّع الغرض.'],
- ['f3','نضيف خط ثمانية','صاحبة المشروع تنزّله من <a href="https://font.thmanyah.com">font.thmanyah.com</a> بإيميلها، وترسله لـClaude يدمجه في الموقع. واللي تعرف للـterminal تفتحه داخل <code>2_website</code> وتكتب <code>python3 tools/embed_thmanyah.py</code> وبعده مكان مجلد الخط. ملفات الخط نفسها ما نرفعها، لأن الرخصة تمنع.','العناوين يتغير شكلها على أي جهاز. وقبل هالخطوة الموقع يشتغل بخط ثاني.'],
- ['f4','ننشر الموقع','نسوي حساب في <a href="https://app.netlify.com/drop">app.netlify.com/drop</a> ونسحب مجلد <code>2_website</code> كامل للصفحة. لو عدّلنا شي بعدين، نسحبه مرة ثانية في صفحة <code>Deploys</code>.','الرابط يفتح من الجوال، والصندوق يطلع فيه «فاضي وجاهز».'],
- ['f5','نلصق التعليمات على الصندوق','QR لرابط الموقع، ورقم الصندوق WD-01، و4 خطوات: اكتب الرمز، افتح، حط الغرض، سكّر.','وحدة برّا الفريق تستخدمه بدون ما نشرح لها.']]},
-{t:'نختبر ونجهّز العرض',s:'كلنا مع بعض',pre:`<h3>نجرّب هذي الحالات كلها</h3>${TESTS}`,steps:[
- ['g1','نمشي على كل الحالات فوق','كل حالة ما تضبط نكتبها ونصلحها، وبعدها نعيدها.','كل النتائج زي المكتوب.'],
- ['g2','نصوّر فيديو احتياط','تسليم واستلام كامل، من الجوال ومن قدام الصندوق.','الفيديو محفوظ في الجوال، مو على النت بس.'],
- ['g3','نجهّز يوم العرض','قبلها بيوم نفتح Supabase، لأن الخطة المجانية توقف المشروع بعد أسبوع بدون استخدام. إذا لقيناه Paused نضغط <code>Resume project</code>. ناخذ معنا محوّل 12V، وشاحن 5V للكاميرا، وجوال للـhotspot، وغرض للتجربة.','جرّبنا الفلو كامل في نفس مكان العرض.']]}
+{t:'نربط الموقع وننشره',lead:'بعدها يصير له رابط يفتح من أي جوال.',do:()=>[
+ 'في مجلد <code>2_website</code> ثم <code>js</code>، نفتح <code>supabase.js</code> ببرنامج Notepad، أو TextEdit في الماك.',
+ `<p>نمسح كل اللي فيه، ونلصق ${PR?'مكانه الكود من <code>START-HERE.html</code>، ونحفظ.':'هذا مكانه، ونحفظ:'}</p>`+code('site','supabase.js','js/supabase.js'),
+ 'نسوي حساب في <a href="https://app.netlify.com/drop">app.netlify.com/drop</a>، ونسحب مجلد <code>2_website</code> كامل للصفحة.',
+ 'يعطينا رابط الموقع. '+(PR?'نحفظه.':'ننسخه ونحطه هنا عشان ما يضيع:')+vals('site')],
+ ok:'الرابط يفتح من الجوال، وتحت رسمة الصندوق مكتوب «غير متصل». طبيعي، لأن الصندوق دوره في الخطوة الجاية.',
+ fix:()=>fix([['مكتوب «الموقع ما انربط»','ملف <code>supabase.js</code> ما انحفظ. نحفظه، وفي Netlify نفتح <code>Deploys</code> ونسحب المجلد مرة ثانية.']])},
+
+{t:'نربط الصندوق بالموقع',lead:'هنا يلتقون. نفس الرابط ونفس المفتاح ينزلون في كود الـESP32.',do:()=>[
+ 'نشغّل hotspot من الجوال. في الآيفون: <code>Settings</code> ثم <code>Personal Hotspot</code>، ونشغّل <code>Maximize Compatibility</code>. شبكة الجامعة اللي تطلب تسجيل دخول ما تنفع.',
+ (PR?'نكتب اسم الـhotspot وكلمة سره في <code>START-HERE.html</code>، زي ما هم حرف حرف.':'<p>نكتب اسمه وكلمة سره، زي ما هم حرف حرف:</p>')+vals('wifi','wpass'),
+ `<p>${open('wadeea_box.ino')}</p>`+code('box','wadeea_box.ino','firmware/wadeea_box/wadeea_box.ino',['wifi','wpass'],true),
+ up('ESP32 Dev Module')],
+ ok:'الشاشة تكتب ENTER CODE، والموقع يتغير لحاله لـ«فاضي وجاهز». كذا انربطوا.',
+ pic:()=>pic(both('مربوطين')+phone({h:'الموقع',tick:1,sub:'فاضي وجاهز'})+box({lcd:['WADEEA','ENTER CODE']}),'الجوال يقول فاضي وجاهز، وشاشة الصندوق تكتب ENTER CODE'),
+ fix:()=>fix([['الشاشة: <code>NO WIFI</code>','اسم الـhotspot أو كلمة سره غلط، أو الجوال على 5GHz. نتأكد من <code>Maximize Compatibility</code>.'],['الشاشة: <code>KEY IS WRONG</code>','نعيد نسخ الـPublishable key من Supabase.'],['الشاشة: <code>SECRET IS WRONG</code>','سر الصندوق هنا غير اللي كتبناه في الخطوة 4.'],['الشاشة: <code>DATABASE EMPTY</code>','ملف قاعدة البيانات ما اشتغل. نرجع للخطوة 4.'],['الشاشة: <code>NO ANSWER</code>','النت ضعيف، أو الرابط فيه حرف ناقص.'],['الشاشة: <code>DOOR IS OPEN</code> والباب مسكّر','المغناطيس بعيد عن الحساس، أو سلكه مفصول.'],BOOT])},
+
+{t:'نربط الكاميرا',lead:'تصوّر الغرض وهو داخل الصندوق، والصورة ما يشوفها إلا المشرفة. ما عندنا كاميرا؟ نروح للخطوة الجاية، والغرض ينزل في الموقع بعد 10 دقايق وعليه «يحتاج مراجعة».',do:()=>[
+ 'نركّب الكاميرا على قاعدة الـUSB، ونوصّلها باللابتوب.',
+ `<p>${open('wadeea_cam.ino')}</p>`+code('cam','wadeea_cam.ino','firmware/wadeea_cam/wadeea_cam.ino'),
+ up('AI Thinker ESP32-CAM'),
+ 'نفتح <code>Serial Monitor</code> على 115200، ونضغط زر <code>RST</code> في الكاميرا.'],
+ ok:'يكتب <code>camera OK</code> ثم <code>WiFi OK</code>.',
+ fix:()=>fix([['الكاميرا تعيد التشغيل كل شوي','نعطيها شاحن 5V 2A لحالها.'],BOOT],'<p style="margin-top:12px"><b>عندنا قطعة FTDI بدل القاعدة؟</b> نخليها على 5V ونوصّل كذا:</p><p><code>VCC</code> مع <code>5V</code>، و<code>GND</code> مع <code>GND</code>، و<code>TX</code> مع <code>U0R</code>، و<code>RX</code> مع <code>U0T</code>.</p><p class="note">وقت الرفع بس نوصّل <code>GPIO0</code> مع <code>GND</code>. بعد الرفع نفصلهم ونضغط <code>RST</code>.</p>')},
+
+{t:'نجرّب تسليم واستلام كامل',lead:'من الجوال ومن قدام الصندوق، زي أي وحدة بتستخدمه.',do:()=>[
+ 'في الموقع نضغط «سلّم الغرض»، نعبّي الصفحة، ثم «أنا عند الصندوق، عطني الرمز».',
+ 'نكتب الرمز على الصندوق، نحط الغرض، ونسكّر الباب. الموقع يقول «وصل الغرض».',
+ 'من صفحة الأغراض نضغط «هذا غرضي»، ونكتب التفاصيل ونرسل.',
+ `نفتح صفحة المشرفة ${good('site')?`<a href="${esc(val('site'))}/admin.html">${esc(val('site').replace('https://',''))}/admin.html</a>`:'(رابط الموقع وبعده <code>/admin.html</code>)'} بكلمة سر المشرفة، ونضغط «وافق».`,
+ 'نرجع لصفحة الطلب، ناخذ رمز الاستلام، نفتح الصندوق، وناخذ الغرض.'],
+ ok:'الموقع يقول «رجع لك غرضك».',
+ fix:()=>fix([['الشاشة: <code>NOTHING INSIDE</code> والغرض داخل','نلف برغي حساس الغرض لين يشوفه. وإذا ما عندنا حساس، نعلّم عليه في الخطوة 2 ونرفع كود الخطوة 7 من جديد.'],['الرمز صح والقفل ما يفتح','محوّل الـ12V مفصول، أو سلك الريليه مرتخي. نرجع لكود الخطوة 2 ونضغط A.'],['الموقع واقف على «نوثّق الإيداع»','الكاميرا ما صوّرت. نتأكد من الخطوة 8.']])},
+
+{t:'نختبر ونجهّز يوم العرض',lead:'نسوي الغلط بأنفسنا، ونتأكد إن الصندوق يتصرف صح.',do:()=>[
+ '<p>نجرّب هذي الحالات:</p><dl class="fix">'+[['رمز غلط 5 مرات','الأزرار تتقفل دقيقتين.'],['ننتظر 5 دقايق ثم نكتب الرمز','الشاشة تكتب CODE EXPIRED.'],['نفتح ونسكّر بدون ما نحط شي','الشاشة تكتب NOTHING INSIDE، والموقع يطلب رمز جديد.'],['نطلب رمز والصندوق فيه غرض','الموقع يقول إن فيه غرض ثاني.'],['صاحبته تسكّر والغرض للحين داخل','الشاشة تكتب ITEM STILL HERE، وتقدر تاخذ رمز ثاني.'],['نطفي الـhotspot','بعد دقيقة الموقع يقول «غير متصل»، ويرجع لحاله.'],['نفصل الكهرباء والغرض داخل','الباب يبقى مقفول، فلازم فتحة طوارئ من ورا.']].map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')+'</dl>',
+ 'نصوّر فيديو احتياط لتسليم واستلام كامل، ونحفظه في الجوال.',
+ 'قبل العرض بيوم نفتح Supabase، لأن المشروع المجاني يوقف بعد أسبوع بدون استخدام. لو لقيناه Paused نضغط <code>Resume project</code>.',
+ 'ناخذ معنا: محوّل الـ12V، شاحن الكاميرا، جوال الـhotspot، وغرض للتجربة.'],
+ ok:'كل الحالات طلعت زي المكتوب، وجرّبناه في نفس مكان العرض.'}
 ];
-const KEY='wadeea_guide_v2';let done={};
-try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
-const total=STAGES.reduce((n,s)=>n+s.steps.length,0);
-const n=s=>s.steps.filter(x=>done[x[0]]).length;
-function build(){
-  $('stages').innerHTML=STAGES.map((s,i)=>`<details class="stage" id="stage-${i+1}"><summary><span class="num">${i+1}</span><span><strong>${s.t}</strong><small>${s.s}</small></span><span class="frac"></span></summary><div class="inner">${s.pre||''}${s.steps.map(x=>`<div class="step"><input type="checkbox" id="${x[0]}" ${done[x[0]]?'checked':''}><div><label for="${x[0]}">${x[1]}</label><p>${x[2]}</p>${x[4]||''}<p class="good"><b>ضبطت إذا:</b> ${x[3]}</p></div></div>`).join('')}${s.post||''}</div></details>`).join('');
-  $('map').innerHTML=STAGES.map((s,i)=>`<button type="button" data-s="${i+1}" class="m${i+1}">${i+1}. ${s.t}<small>${s.s.split('،')[0]}</small></button>`).join('');
-  const first=STAGES.findIndex(s=>n(s)<s.steps.length);
-  if(PR){document.querySelectorAll('.stage').forEach(d=>d.open=true);$('codeprint').innerHTML=APP.map((a,i)=>`<div class="pb"><h2>${i?a[0]:'الكود كامل'}</h2>${i?'':'<p>للقراءة بس. وقت الرفع نفتح الملف نفسه، لأن النسخ من الـPDF يخرّب الأسطر.</p>'}${code(a[0],a[1],'long')}</div>`).join('')}else $('stage-'+((first<0?0:first)+1)).open=true;
-  refill();
-  document.querySelectorAll('[data-v]').forEach(i=>{if(i.value)check(i)});
-}
-function check(i){const k=i.dataset.v,m=V[k]?FIELDS[k][2](V[k]):'';$('e-'+k).textContent=m;m?i.setAttribute('aria-invalid','true'):i.removeAttribute('aria-invalid')}
-function tally(){
-  const d=STAGES.reduce((a,s)=>a+n(s),0);
-  $('bar').style.width=d/total*100+'%';$('count').textContent=`خلّصنا ${d} من ${total}.`;
-  STAGES.forEach((s,i)=>{$('stage-'+(i+1)).querySelector('.frac').textContent=`${n(s)} من ${s.steps.length}`;$('map').children[i].classList.toggle('ok',n(s)===s.steps.length)});
-}
-build();tally();
-$('stages').addEventListener('input',e=>{const i=e.target.closest('[data-v]');if(!i)return;V[i.dataset.v]=i.dataset.v==='wifi'||i.dataset.v==='wpass'?i.value:i.value.trim().replace(i.dataset.v==='url'?/\/+$/:/$^/,'');try{sessionStorage.setItem(VK,JSON.stringify(V))}catch{}if(i.getAttribute('aria-invalid'))check(i);refill()});
-$('stages').addEventListener('focusout',e=>{const i=e.target.closest('[data-v]');if(i)check(i)});
-$('stages').addEventListener('change',e=>{if(e.target.type!=='checkbox')return;done[e.target.id]=e.target.checked;try{localStorage.setItem(KEY,JSON.stringify(done))}catch{}tally()});
-$('map').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=$('stage-'+b.dataset.s);d.open=true;d.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
-document.addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;const pre=b.closest('.codebox').querySelector('pre');
-  try{await navigator.clipboard.writeText(pre.textContent);b.textContent='انتسخ'}catch{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='حدّدناه، انسخيه'}
-  setTimeout(()=>b.textContent='نسخ',2200)});
-const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({done,who,at}));
-hot?.ready?.(d=>{if(!d)return;if(d.done&&Object.keys(d.done).length>Object.keys(done).length){done=d.done;build();tally()}if(FLOW[d.who]&&d.at>=0&&d.at<6){who=d.who;at=d.at;draw()}});
+const N=STEPS.length;
+
+/* ---------- الصفحة ---------- */
+const fixHtml=f=>`<details class="more" ${PR?'open':''}><summary>ما ضبطت؟</summary><div><dl class="fix">${f.rows.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl>${f.extra}</div></details>`;
+const stepHtml=(s,i)=>`<section class="step"><p class="kick pr">الخطوة ${i} من ${N}</p><h2 tabindex="-1">${s.t}</h2><p class="lead">${s.lead}</p>
+ <ol class="do">${s.do().map(x=>`<li><div>${x}</div></li>`).join('')}</ol>
+ <div class="ok ${s.pic?'two':''}"><div><b>ضبطت إذا</b>${s.ok}</div>${s.pic?s.pic():''}</div>${s.fix?fixHtml(s.fix()):''}`;
+const intro=()=>`<section><h1 tabindex="-1">نربط الصندوق بالموقع</h1>
+ <p class="lead">القطع مركّبة، وباقي الربط: ${N} خطوات ورا بعض. نخلص وحدة ونروح للي بعدها.</p>
+ <div class="sim" style="margin-top:22px">${pic(both('نفس الرابط والمفتاح')+phone({h:'الموقع',rows:['لقيت غرض','ضاع مني غرض']})+box({lcd:['WADEEA','ENTER CODE']}),'الموقع والصندوق كل واحد مربوط بـSupabase بنفس الرابط والمفتاح')}
+ <p>الموقع والصندوق ما يكلمون بعض. الاثنين يكلمون Supabase، وهو اللي يقول الرمز صح أو غلط. فالربط كله إننا نحط <b>نفس الرابط والمفتاح</b> في الاثنين.</p></div>
+ <h3 style="margin-top:26px">قبل ما نبدأ</h3><ul class="need"><li>لابتوب، وسلك USB ينقل بيانات</li><li>ملف <code>wadeea-files.zip</code> بعد ما نفك ضغطه. داخله <code>1_supabase</code> و<code>2_website</code> و<code>3_arduino</code></li><li>جوال نشغّل منه hotspot</li></ul>
+ <p class="note pr">هذي نسخة للقراءة. وقت الشغل نفتح <code>START-HERE.html</code> من نفس الملف: نفس الخطوات، ونكتب قيمنا مرة وحدة وتنزل في الكود، وكل كود له زر نسخ.</p>
+ <div class="nav no" style="grid-template-columns:1fr"><button type="button" class="btn fill" data-go="next">${S.done.length?'نكمّل':'نبدأ'}</button></div>
+ <details class="more" id="how" ${PR?'open':''}><summary>كيف يشتغل النظام؟</summary><div>
+  <div class="sim no"><svg class="pic" id="scene" viewBox="0 0 340 322" role="img"></svg><div>
+   <div class="seg" role="group" aria-label="نختار مين نتابع"><button type="button" data-w="f">لقيت غرض</button><button type="button" data-w="o">ضاع مني غرض</button></div>
+   <div class="say" aria-live="polite" style="margin-top:14px"><h3 id="s-t"></h3><p id="s-p"></p></div>
+   <div class="nav" style="margin-top:0;grid-template-columns:1fr 1fr"><button type="button" class="btn" id="prev">السابق</button><button type="button" class="btn fill" id="next">التالي</button></div></div></div>
+  <div class="pr">${['f','o'].map(w=>`<h3 style="margin-top:10px">${w==='f'?'وحدة لقت غرض':'صاحبة الغرض'}</h3><ol style="margin:4px 0 0;padding-inline-start:20px">${FLOW[w].map(x=>`<li>${x.t}</li>`).join('')}</ol>`).join('')}</div>
+ </div></details></section>`;
+
+function hand(){const d=S.done.length,pub=['url','key','site'].filter(good),ch=Object.keys(DEF).filter(k=>+S.p[k]!==DEF[k]),fl=[['relay','القفل بالعكس'],['door','حساس الباب بالعكس'],['item','حساس الغرض بالعكس'],['none','ما عندنا حساس غرض']].filter(f=>S.f[f[0]]).map(f=>f[1]);
+ return [`وديعة: وقفنا عند الخطوة ${S.at} من ${N}: ${STEPS[S.at-1].t}`,d?`اللي خلص: ${[...S.done].sort((a,b)=>a-b).join('، ')}`:'','افتحي START-HERE.html من ملف wadeea-files.zip، واضغطي على رقم الخطوة وكمّلي.',
+ ...pub.map(k=>`${FIELDS[k][0]}: ${val(k)}`),ch.length?`أسلاك غيّرنا أرقامها في الخطوة 2: ${ch.map(k=>`${PINNAME[k]} ${S.p[k]}`).join('، ')}`:'',fl.length?`وعلّمنا في الخطوة 2 تحت «ما ضبطت؟»: ${fl.join('، ')}`:'',S.at>4||S.done.includes(4)?'اطلبي مني لحالنا: سر الصندوق، وكلمة سر المشرفة، والدخول على Supabase.':''].filter(Boolean).join('\n')}
+
+function render(focus){
+ if(PR){$('main').innerHTML=intro()+STEPS.map((s,i)=>stepHtml(s,i+1)+'</section>').join('');return}
+ S.at=Math.min(Math.max(S.at,0),N);save();
+ $('main').innerHTML=S.at?stepHtml(STEPS[S.at-1],S.at)
+  +`<div class="nav"><button type="button" class="btn" data-go="prev">السابق</button><button type="button" class="btn fill" data-go="done">${S.at<N?'خلصتها، التالي':S.done.length>=N-1?'خلصنا كل شي':'خلصتها'}</button></div>
+  <details class="more hand"><summary>بتكمّل وحدة ثانية؟</summary><div><p style="margin-bottom:10px">ننسخ هذي الرسالة ونرسلها لها. الأسرار مو مكتوبة فيها.</p><pre id="msg"></pre><button type="button" class="btn" id="msgc">نسخ الرسالة</button></div></details></section>`:intro();
+ $('list').innerHTML=STEPS.map((s,i)=>`<li><button type="button" data-s="${i+1}" class="${S.done.includes(i+1)?'fin':''}" ${S.at===i+1?'aria-current="step"':''}><span>${i+1}</span><span>${s.t}${S.done.includes(i+1)?'<span class="vh"> (خلصت)</span>':''}</span></button></li>`).join('');
+ $('pos').textContent=S.at?`الخطوة ${S.at} من ${N}`:`${N} خطوات`;$('top').style.setProperty('--w',S.done.length/N*100+'%');
+ $('rail').classList.remove('open');$('top').setAttribute('aria-expanded','false');
+ refill();document.querySelectorAll('[data-v]').forEach(check);if(!S.at)draw();else $('msg').textContent=hand();
+ if(focus){scrollTo(0,0);$('main').querySelector('h1,h2').focus({preventScroll:true})}}
+function check(i){const k=i.dataset.v,m=val(k)?FIELDS[k][2](val(k)):'';$('e-'+k).textContent=m;m?i.setAttribute('aria-invalid','true'):i.removeAttribute('aria-invalid')}
+
+const go=n=>{S.at=n;render(true)};
+$('top').onclick=()=>{const o=$('rail').classList.toggle('open');$('top').setAttribute('aria-expanded',o)};
+$('list').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.s)};
+async function copy(text,b,pre){const old=b.textContent;try{await navigator.clipboard.writeText(text);b.textContent='انتسخ'}catch{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent=document.execCommand('copy')?'انتسخ':'حدّدناه، ننسخه من الكيبورد'}setTimeout(()=>{b.textContent=old},2200)}
+$('main').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.go==='next')return go(Math.min(N,[...Array(N).keys()].map(i=>i+1).find(i=>!S.done.includes(i))||N));
+ if(b.dataset.go==='prev')return go(S.at-1);
+ if(b.dataset.go==='done'){if(!S.done.includes(S.at))S.done.push(S.at);if(S.at<N)return go(S.at+1);render();return}
+ if(b.classList.contains('copy')){if(b.dataset.miss){$('v-'+b.dataset.miss).focus();return}if($('e-pins')&&pinErr()){document.querySelector('[data-p][aria-invalid]').focus();return}const pre=b.closest('.box').querySelector('pre');return copy(pre.textContent,b,pre)}
+ if(b.id==='msgc')return copy($('msg').textContent,b,$('msg'));
+ if(b.dataset.w){who=b.dataset.w;at=0;return draw()}
+ if(b.id==='next'){if(at<5)at++;else if(who==='f'){who='o';at=0}return draw()}
+ if(b.id==='prev'){if(at>0)at--;else if(who==='o'){who='f';at=5}return draw()}});
+$('main').addEventListener('input',e=>{const t=e.target,k=t.dataset.v;
+ if(k){(SECRET.includes(k)?X:S.v)[k]=k==='wifi'||k==='wpass'?t.value:t.value.trim().replace(/\/+$/,'');save();if(t.getAttribute('aria-invalid'))check(t)}
+ else if(t.dataset.p){S.p[t.dataset.p]=t.value.trim();pinErr();save()}
+ else if(t.dataset.f){S.f[t.dataset.f]=t.checked;save()}else return;
+ refill();if($('msg'))$('msg').textContent=hand()});
+$('main').addEventListener('focusout',e=>{if(e.target.dataset?.v)check(e.target)});
+let who='f',at=0;
+function draw(){const l=FLOW[who],s=l[at];$('scene').innerHTML=links(s)+db+phone(s.ph)+box(s);$('scene').setAttribute('aria-label',`${s.t}. ${s.lab}`);
+ $('s-t').textContent=`${at+1}. ${s.t}`;$('s-p').textContent=s.p;document.querySelectorAll('[data-w]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===who));
+ $('prev').disabled=!at&&who==='f';$('next').disabled=at===5&&who==='o';$('next').textContent=at===5&&who==='f'?'نشوف صاحبته':'التالي'}
+render();
 }
 </script>
 </body>
