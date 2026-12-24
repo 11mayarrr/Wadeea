@@ -1,5 +1,5 @@
 // Owner: prove the item is yours -> the admin decides -> a pickup code at the box.
-import { supabase, configured, readBox } from './supabase.js';
+import { supabase, configured, readBox, NOT_LINKED } from './supabase.js';
 import { busy, shake, enter, celebrate, liveValidate, counter } from './ui.js';
 import { mountBox, setBox, boxState, MINE } from './box.js';
 import { codeBox, steps, note } from './code.js';
@@ -94,7 +94,7 @@ $('show-code').addEventListener('click', async () => {
 
 // ---------- start ----------
 (async function start() {
-  if (!configured) return show('gone');
+  if (!configured) { $('none-h').textContent = 'الموقع ما انربط للحين'; $('none-p').textContent = NOT_LINKED; return show('none'); }
   const mine = myClaims();
   if (!ref) {
     if (mine.length === 1) return follow(mine[0]);
