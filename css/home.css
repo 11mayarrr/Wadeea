@@ -127,3 +127,33 @@ h2{font-size:28px}
 
 .hero .glow-bg{top:-20px}
 .empty{color:var(--text-2);padding:var(--s-4) 0}
+
+/* glow no longer clipped by the hero box */
+.hero{overflow:visible}
+main{overflow-x:clip}
+.t-coral{background:var(--brand)}
+.brand img{display:block;height:36px;width:auto}
+.t-photo{padding:0;overflow:hidden}.t-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.bubble{display:flex;align-items:center;justify-content:center}
+
+/* Opening sequence: one orchestrated, staggered entrance (<=900ms). `backwards` fill keeps content visible if animation never runs. */
+@media (prefers-reduced-motion:no-preference){
+  .hero-text>*,.hero-art,.bento .tile{animation:rise .5s cubic-bezier(.2,.8,.2,1) backwards}
+  .hero-text>.kicker{animation-delay:.05s}
+  .hero-text>h1{animation-delay:.12s}
+  .hero-text>.lead{animation-delay:.2s}
+  .cta-row .btn{animation:rise .45s cubic-bezier(.2,.8,.2,1) backwards}
+  .cta-row .btn:nth-child(1){animation-delay:.3s}
+  .cta-row .btn:nth-child(2){animation-delay:.36s}
+  .hero-text>.cta-row{animation:none}
+  .hero-art{animation:art-in .6s .22s cubic-bezier(.2,.8,.2,1) backwards}
+  .bento .tile{animation-duration:.4s}
+  .bento .tile:nth-child(1){animation-delay:.3s}
+  .bento .tile:nth-child(2){animation-delay:.34s}
+  .bento .tile:nth-child(3){animation-delay:.38s}
+  .bento .tile:nth-child(4){animation-delay:.42s}
+  .bento .tile:nth-child(5){animation-delay:.46s}
+}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes art-in{from{opacity:0;transform:translateY(20px) scale(.94)}}
+.bottom-nav{grid-template-columns:repeat(3,1fr)}

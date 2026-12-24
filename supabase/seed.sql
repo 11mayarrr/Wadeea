@@ -3,7 +3,7 @@
 insert into lockers (id, name, location, location_hint, device_secret_hash, last_seen_at)
 values ('WD-01', 'صندوق وديعة 1', 'مبنى 3 · الدور الأرضي', 'جنب مدخل المكتبة',
         encode(extensions.digest('wadeea-dev-secret', 'sha256'), 'hex'), now())
-on conflict (id) do update set device_secret_hash = excluded.device_secret_hash;
+on conflict (id) do nothing;  -- never overwrite a secret you already changed
 
 insert into items (ref, name, category, description, found_location, photo_path, status, deposited_at) values
  ('LF-0001','سماعة بيضاء','إلكترونيات','سماعة لاسلكية بعلبة شحن','المكتبة','seed/placeholder.jpg','available', now() - interval '2 hours'),

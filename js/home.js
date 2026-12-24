@@ -1,5 +1,6 @@
 // Home: reads public_items + locker_status from Supabase; falls back to mock data until js/supabase.js is configured.
-import { supabase, configured, photoUrl } from './supabase.js';
+import { supabase, configured, photoUrl, isRealPhoto } from './supabase.js';
+import { categoryPhoto } from './icons.js';
 
 const steps = [
   { n: '01', t: 'صف الغرض', d: 'اسمه ونوعه ووين لقيته. التفاصيل الدقيقة تخليها لصاحبه يثبت فيها إنه له.' },
@@ -43,12 +44,12 @@ function render({ items, locker, real }) {
   const recent = items.slice(0, 8);
   $('recent').innerHTML = recent.length
     ? recent.map((r, i) => {
-        const bg = real && r.photo_path && !r.photo_path.startsWith('seed/')
-          ? `url('${photoUrl(r.photo_path)}') center/cover, ${grads[i % grads.length]}`
-          : grads[i % grads.length];
+        const hasPhoto = real && isRealPhoto(r.photo_path);
+        const bg = `url('${hasPhoto ? photoUrl(r.photo_path) : categoryPhoto(r.category)}') center/cover, ${grads[i % grads.length]}`;
         return `<a href="items.html" class="bubble" aria-label="${esc(r.name)}" title="${esc(r.name)}" style="--s:${sizes[i % sizes.length]}px;background:${bg}"></a>`;
       }).join('')
     : '<p class="empty">ما فيه أغراض الحين. كن أول من يسلّم غرض!</p>';
+  if ($('avail-n')) $('avail-n').textContent = real ? items.length : '—';
   $('see-all').textContent = `شوف الكل (${items.length})`;
 
   const line = recent.map((r) => esc(r.name)).slice(0, 7).join(' <i aria-hidden="true">●</i> ') || 'ما فيه أغراض بعد';

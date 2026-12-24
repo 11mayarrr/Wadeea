@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="سلّم غرض لقيته في صندوق وديعة بثلاث خطوات.">
+<meta name="theme-color" content="#20115E">
+<meta property="og:title" content="وديعة">
+<meta property="og:description" content="سلّم غرض لقيته في صندوق وديعة بثلاث خطوات.">
+<meta property="og:locale" content="ar_SA">
+<link rel="icon" type="image/svg+xml" href="assets/logo/wadeea-icon.svg">
+<title>وديعة · سلّم غرض</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/found.css">
+</head>
+<body>
+<div class="wrap">
+<header class="bar">
+  <a class="icon-btn" href="index.html" aria-label="رجوع"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+  <span class="bar-t">سلّم غرض · خطوة <span id="stepn">1</span> من 3</span>
+</header>
+<ol class="stepper" aria-label="الخطوات" id="stepper"><li aria-current="step">الوصف</li><li>فتح الصندوق</li><li>تم</li></ol>
+
+<main>
+<form id="form" novalidate>
+  <div><span class="script">خطوة سهلة.</span><h1>وش الغرض اللي لقيته؟</h1></div>
+
+  <div class="field"><label class="label" for="name">اسم الغرض <small>(مطلوب)</small></label>
+    <input id="name" class="input" maxlength="80" autocomplete="off" aria-describedby="name-h name-e">
+    <span class="counter" id="name-c" aria-hidden="true"></span>
+    <span class="hint" id="name-h">لا تكتب التفاصيل الدقيقة (اللون الداخلي، الملصقات). نسأل عنها صاحبه نتأكد إنه له.</span>
+    <span class="error-msg" id="name-e" hidden></span></div>
+
+  <fieldset class="field cat"><legend class="label">النوع <small>(مطلوب)</small></legend>
+    <div class="chips" id="chips"></div>
+    <span class="error-msg" id="cat-e" hidden></span></fieldset>
+
+  <div class="field"><label class="label" for="desc">وصف مختصر <small>(مطلوب)</small></label>
+    <textarea id="desc" class="textarea" maxlength="500" aria-describedby="desc-e"></textarea>
+    <span class="counter" id="desc-c" aria-hidden="true"></span>
+    <span class="error-msg" id="desc-e" hidden></span></div>
+
+  <div class="field"><label class="label" for="loc">وين لقيته؟ <small>(مطلوب)</small></label>
+    <input id="loc" class="input" maxlength="120" placeholder="مثال: جنب المكتبة" autocomplete="off" aria-describedby="loc-e">
+    <span class="error-msg" id="loc-e" hidden></span></div>
+
+  <div class="field"><label class="label" for="photo">صورة الغرض <small>(مطلوبة)</small></label>
+    <input id="photo" class="input file" type="file" accept="image/*" aria-describedby="photo-e">
+    <div class="preview-wrap" id="preview-wrap" hidden><img id="preview" class="preview" alt="معاينة الصورة"><button type="button" class="preview-rm" id="photo-rm" aria-label="إزالة الصورة"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <span class="error-msg" id="photo-e" hidden></span></div>
+
+  <span class="error-msg" id="form-e" role="alert" hidden></span>
+  <div class="cta"><button class="btn btn-primary btn-cta" id="submit" type="submit"><span id="submit-t">التالي: افتح الصندوق</span><span class="btn-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></button></div>
+</form>
+
+<section id="open" hidden>
+  <div><span class="script">قرّبنا.</span><h1>اتجه للصندوق</h1></div>
+  <div class="locker" id="locker">
+    <div class="locker-top"><span class="locker-id" id="lk-id">WD-01</span><span class="pill" id="lk-pill" role="status"><span class="dot"></span><span id="lk-st">...</span></span></div>
+    <span class="locker-loc" id="lk-loc"></span>
+    <span class="locker-hint" id="lk-hint"></span>
+  </div>
+  <p class="hint" id="open-msg" role="status"></p>
+
+  <div id="code-box" hidden>
+    <div class="code" id="code" role="img"></div>
+    <button class="btn btn-ghost copy-btn" id="copy-code" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>انسخ الرمز</span></button>
+    <div class="ring" id="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-bg" cx="50" cy="50" r="44"/><circle class="ring-fg" id="ring-fg" cx="50" cy="50" r="44" pathLength="1"/></svg><div class="code-timer" id="timer">5:00</div></div>
+    <ol class="steps"><li>اكتب الرمز على الصندوق</li><li>افتح الباب</li><li>حط الغرض</li><li>سكّر الباب</li></ol>
+    <p class="live-st" id="live-st" role="status"></p>
+  </div>
+  <button class="btn btn-primary btn-cta" id="show-code" type="button"><span id="show-t">أظهر الرمز</span><span class="btn-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></button>
+</section>
+
+<section id="done" hidden>
+  <div class="ok-badge" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/></svg></div>
+  <span class="script">تم الإيداع.</span>
+  <h1>الغرض الحين في الصندوق</h1>
+  <p class="ref-line">رقم الغرض <span class="numeral" id="ref"></span></p>
+  <p class="hint">شكراً لك. صاحب الغرض يقدر يلاقيه ويستلمه من نفس الصندوق.</p>
+  <a class="btn btn-primary btn-cta" href="index.html"><span>الرئيسية</span><span class="btn-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></a>
+  <a class="btn btn-secondary btn-cta" href="found.html"><span>سلّم غرض ثاني</span><span class="btn-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></a>
+</section>
+</main>
+</div>
+<script type="module" src="js/found.js"></script>
+</body>
+</html>

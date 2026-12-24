@@ -9,9 +9,19 @@ img,svg{max-width:100%}
 :focus-visible{outline:3px solid var(--brand);outline-offset:3px}
 ::placeholder{color:#6E6A7C}
 .script{font-family:var(--font-script);font-weight:700;color:var(--brand)}
-.glow-word{font-family:var(--font-script);font-weight:700;background:var(--glow);-webkit-background-clip:text;background-clip:text;color:transparent}
+.glow-word{font-family:var(--font-script);font-weight:700;background:linear-gradient(90deg,var(--brand),var(--lavender));-webkit-background-clip:text;background-clip:text;color:transparent}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .glow-bg{position:absolute;inset-inline-end:-80px;top:-120px;width:340px;height:300px;border-radius:50%;pointer-events:none;
   background:radial-gradient(closest-side,rgba(124,58,237,.35),rgba(219,39,119,.18) 55%,rgba(255,255,255,0));filter:blur(10px);animation:drift 14s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translate(30px,20px) scale(1.08)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Page-to-page transitions: cross-document View Transitions, soft fade fallback elsewhere */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-old(root){animation:vt-out .16s ease both}
+  ::view-transition-new(root){animation:vt-in .26s ease both}
+  @supports not (view-transition-name:a){body{animation:vt-in .26s ease backwards}}
+}
+@keyframes vt-out{to{opacity:0}}
+@keyframes vt-in{from{opacity:0}}

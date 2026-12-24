@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="وديعة: صندوق مفقودات ذكي. سلّم الغرض اللي لقيته أو دوّر على غرضك.">
+<meta name="theme-color" content="#20115E">
+<meta property="og:title" content="وديعة">
+<meta property="og:description" content="وديعة: صندوق مفقودات ذكي. سلّم الغرض اللي لقيته أو دوّر على غرضك.">
+<meta property="og:locale" content="ar_SA">
+<link rel="icon" type="image/svg+xml" href="assets/logo/wadeea-icon.svg">
 <title>وديعة · الرئيسية</title>
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/base.css">
@@ -11,11 +17,11 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="index.html"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>وديعة</a>
+  <a class="brand" href="index.html" aria-label="وديعة، الرئيسية"><img src="assets/logo/wadeea-full.svg" alt="" width="85" height="36"></a>
   <nav class="top-nav" aria-label="الرئيسي">
-    <a href="items.html">الأغراض</a><a href="#how">كيف تشتغل</a><a href="#locker">الصناديق</a><a href="#">طلباتي</a>
+    <a href="items.html">الأغراض</a><a href="#how">كيف تشتغل</a><a href="#locker">الصناديق</a>
   </nav>
-  <a class="top-login" href="#">دخول بالرقم الجامعي</a>
+  <a class="top-login" href="found.html">سلّم غرض</a>
 </header>
 
 <main>
@@ -27,24 +33,19 @@
     <p class="lead">صف الغرض، خذ رمز يفتح صندوق وديعة، وخلّه فيه. صاحبه يثبت إنه له ويستلمه من نفس الصندوق.</p>
     <div class="cta-row">
       <a class="btn btn-primary btn-cta" href="found.html">سلّم غرض لقيته<span class="btn-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></a>
-      <a class="btn btn-secondary btn-cta" href="#search">أدوّر على غرضي<span class="btn-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg></span></a>
+      <a class="btn btn-secondary btn-cta" href="items.html">أدوّر على غرضي<span class="btn-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg></span></a>
     </div>
-    <form class="search" id="search" role="search" action="items.html">
-      <label for="q" class="sr-only">ابحث عن غرض</label>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
-      <input id="q" name="q" type="search" placeholder="سماعة، بطاقة جامعية، مفتاح…">
-    </form>
   </div>
-  <div class="hero-art" role="img" aria-label="صورة ثلاثية الأبعاد لصندوق وديعة (مؤقتة)">
+  <div class="hero-art" role="img" aria-label="صندوق وديعة">
     <div class="box3d"><span class="box3d-id">WD-01</span><span class="box3d-led"></span><i></i><i></i><i></i><i></i></div>
-    <small>3D LOCKER · PLACEHOLDER</small>
+    
   </div>
 </section>
 
 <section class="bento" aria-label="لمحة عن وديعة">
-  <div class="tile t-wide"><span class="pill pill-ok">+ غرض جديد اليوم</span><p><b>238</b> غرض رجع لصاحبه</p></div>
+  <div class="tile t-wide"><span class="pill pill-ok">متاح الحين</span><p><b id="avail-n">…</b> غرض بانتظار أصحابه</p></div>
   <div class="tile t-coral" aria-hidden="true"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg></div>
-  <div class="tile t-photo" role="img" aria-label="صورة طالبة تستلم غرضها (مؤقتة)"><small>PHOTO</small></div>
+  <div class="tile t-photo"><img src="assets/img/photos/locker.jpg" alt="باب صندوق معدني آمن" loading="lazy"></div>
   <div class="tile t-glass"><p><span class="script">صندوق ذكي</span> في قلب الجامعة، يفتح برمز مؤقت.</p></div>
   <div class="tile t-num"><b>5:00</b><span>دقايق يشتغل فيها رمز الفتح، عشان ما يفتح الصندوق أحد غيرك.</span></div>
 </section>
@@ -63,7 +64,7 @@
 <section class="wrap how" id="how">
   <div class="how-head"><span class="script kicker">خطوتين وبس.</span><h2>كيف تشتغل وديعة؟</h2></div>
   <ol class="steps" id="steps"></ol>
-  <a class="locker locker-link" id="locker" href="#" aria-label="تفاصيل صندوق WD-01">
+  <a class="locker locker-link" id="locker" href="#locker" aria-label="تفاصيل صندوق WD-01">
     <div class="locker-top"><span class="locker-id" id="lk-id">WD-01</span><span class="pill pill-ok live" id="lk-status"><span class="dot"></span><span id="lk-status-t">متاح للتسليم</span></span></div>
     <div class="locker-loc" id="lk-loc">مبنى 3 · الدور الأرضي</div>
     <div class="locker-hint" id="lk-hint">جنب مدخل المكتبة</div>
@@ -84,7 +85,7 @@
 <footer class="foot">
   <div class="wrap foot-in">
     <div><b>كل غرض يرجع لصاحبه.</b><p>خدمة مفقودات ذكية لطلاب الجامعة.</p></div>
-    <nav aria-label="روابط"><a href="items.html">الأغراض</a><a href="#locker">الصناديق</a><a href="#how">كيف تشتغل</a><a href="#">تواصل معنا</a></nav>
+    <nav aria-label="روابط"><a href="items.html">الأغراض</a><a href="#locker">الصناديق</a><a href="#how">كيف تشتغل</a></nav>
   </div>
   <div class="foot-word" aria-hidden="true">وديعة</div>
 </footer>
@@ -92,8 +93,7 @@
 <nav class="bottom-nav" aria-label="التنقل الرئيسي">
   <a href="index.html" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>الرئيسية</a>
   <a href="items.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>الأغراض</a>
-  <a href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-3-6 3V5a1 1 0 0 1 1-1z"/></svg>طلباتي</a>
-  <a href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>حسابي</a>
+  <a href="found.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>سلّم غرض</a>
 </nav>
 <script type="module" src="js/home.js"></script>
 </body>
